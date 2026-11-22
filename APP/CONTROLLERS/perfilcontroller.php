@@ -27,6 +27,7 @@ class PerfilController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ci_usu) {
             $nuevoNombre = $_POST['nombre'] ?? '';
             $nuevoPassword = $_POST['password'] ?? '';
+            $has_pwd = password_hash($nuevoPassword,PASSWORD_DEFAULT);
 
             try {
                 if (!empty($nuevoPassword)) {
