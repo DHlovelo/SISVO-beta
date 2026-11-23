@@ -1,64 +1,93 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$listaBecas = $becas ?? ($GLOBALS['becas'] ?? []);
 ?>
-<div style="max-width: 1000px; margin: 0 auto; padding: 0 15px;">
+<link rel="stylesheet" href="/SISVOX/PUBLIC/CSS/becas.css">
 
-    <div style="text-align: center; margin-bottom: 40px;">
-        <h2 style="font-size: 32px; font-weight: 700; color: #ffffff; margin-bottom: 10px;">Becas y Apoyo Académico</h2>
-        <p style="color: #94a3b8; font-size: 16px;">Consulta las oportunidades de descuento, programas de excelencia e incentivos económicos disponibles.</p>
+<section class="becas-pagina">
+
+    <div class="becas-encabezado">
+        <span class="becas-badge">💡 Oportunidades y Apoyo Estudiantil</span>
+        <h1>Becas y Apoyo Académico</h1>
+        <p>Consulta las oportunidades de descuento, programas de excelencia e incentivos económicos disponibles.</p>
     </div>
- <div style="margin-bottom: 30px; display: flex; justify-content: center;">
-        <input type="text" placeholder="Buscar por tipo de beca o institución..." style="width: 100%; max-width: 500px; background: #141414; border: 1px solid rgba(255, 255, 255, 0.1); padding: 14px 20px; border-radius: 30px; color: #fff; font-size: 14px; outline: none;">
+
+    <div class="becas-controles">
+        <input type="text" id="buscadorBecas" class="becas-buscador" placeholder="🔍 Buscar por tipo de beca o institución..." onkeyup="filtrarBecas()">
     </div>
 
-
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; padding: 20px 0;">
-    
-    <?php if (empty($becas)): ?>
-        <div style="grid-column: 1 / -1; text-align: center; padding: 50px; background: #141414; border-radius: 16px; border: 1px dashed rgba(255,255,255,0.1);">
-            <p style="color: #9ca3af; font-size: 15px; margin: 0;">No hay programas de becas disponibles en este momento.</p>
-        </div>
-    <?php else: ?>
-        <?php foreach ($becas as $beca): ?>
-            <div style="background: #141414; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.2s;">
-                
-                <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <span style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-transform: uppercase;">
-                            <?= htmlspecialchars($beca['nombre_institucion'] ?? 'Institución') ?>
-                        </span>
-                        <span style="background: rgba(16, 185, 129, 0.1); color: #10b981; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px;">Beca</span>
-                    </div>
-
-                    <h3 style="color: #ffffff; font-size: 18px; font-weight: 600; margin-bottom: 10px; line-height: 1.4;">
-                        <?= htmlspecialchars($beca['titulo']) ?>
-                    </h3>
-
-                    <p style="color: #9ca3af; font-size: 13px; line-height: 1.6; margin-bottom: 16px;">
-                        <?= nl2br(htmlspecialchars($beca['descripcion'])) ?>
-                    </p>
-
-                    <?php if (!empty($beca['requisitos'])): ?>
-                        <div style="background: #0b0b0b; border: 1px solid rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 8px; margin-bottom: 20px;">
-                            <span style="display: block; color: #3b82f6; font-size: 11px; font-weight: 600; margin-bottom: 4px; text-transform: uppercase;">Requisitos:</span>
-                            <p style="color: #d1d5db; font-size: 12px; margin: 0; line-height: 1.4;"><?= nl2br(htmlspecialchars($beca['requisitos'])) ?></p>
-                        </div>
-                    <?php endif; ?>
-                </div>
-
-                <div style="border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 16px; display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <span style="display: block; color: #6b7280; font-size: 10px; text-transform: uppercase; font-weight: 600;">Cierre</span>
-                        <span style="color: #e5e7eb; font-size: 12px; font-weight: 500;"><?= htmlspecialchars($beca['fecha_cierre']) ?></span>
-                    </div>
-                    <a href="#" style="background: #10b981; color: #ffffff; padding: 8px 16px; border-radius: 8px; font-size: 12px; text-decoration: none; font-weight: 600; transition: background 0.2s;">
-                        Postularse &rarr;
-                    </a>
-                </div>
+    <div class="becas-grid">
+        <?php if (empty($listaBecas)): ?>
+            <div class="becas-vacio">
+                <p style="font-size: 16px; margin-bottom: 8px;">🎓 No hay programas de becas disponibles en este momento.</p>
+                <p style="font-size: 14px; color: #64748b; margin: 0;">Las instituciones abren postulaciones periódicamente. Vuelve a revisar pronto.</p>
             </div>
-            <br>
-            <div style="margin-top: 40px; text-align: center;">
-    <a href="/SISVOX/public/index.php?route=inicio_estudiante" class="btn-primary" style="display:inline-block; text-decoration: none; background-color: #ffffff; color: #0b0b0b; padding: 12px 28px; border-radius: 30px; font-weight: 600; font-size: 15px;">← Volver al inicio</a>
-</div>
-        <?php endforeach; ?>
-    <?php endif; ?>
-</div>
+        <?php else: ?>
+            <?php foreach ($listaBecas as $beca): ?>
+                <?php
+                    $textoBusqueda = mb_strtolower(htmlspecialchars(
+                        ($beca['titulo'] ?? '') . ' ' .
+                        ($beca['nombre_institucion'] ?? '') . ' ' .
+                        ($beca['descripcion'] ?? '') . ' ' .
+                        ($beca['requisitos'] ?? '')
+                    ));
+                ?>
+                <article class="beca-card beca-item" data-texto="<?= $textoBusqueda ?>">
+                    <div>
+                        <div class="beca-card-top">
+                            <span class="beca-badge-inst">
+                                🏛️ <?= htmlspecialchars($beca['nombre_institucion'] ?? 'Institución') ?>
+                            </span>
+                            <span class="beca-badge-tipo">Beca</span>
+                        </div>
+
+                        <h3><?= htmlspecialchars($beca['titulo']) ?></h3>
+
+                        <p class="beca-descripcion">
+                            <?= nl2br(htmlspecialchars($beca['descripcion'])) ?>
+                        </p>
+
+                        <?php if (!empty($beca['requisitos'])): ?>
+                            <div class="beca-requisitos">
+                                <span class="beca-requisitos-label">📋 Requisitos:</span>
+                                <p><?= nl2br(htmlspecialchars($beca['requisitos'])) ?></p>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="beca-footer">
+                        <div>
+                            <span class="beca-fecha-label">Cierre</span>
+                            <span class="beca-fecha-valor">⏳ <?= htmlspecialchars($beca['fecha_cierre'] ?? 'Vigente') ?></span>
+                        </div>
+                        <a href="#" class="beca-btn">
+                            Postularse &rarr;
+                        </a>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
+
+    <div style="margin-top: 35px; text-align: center;">
+        <a href="/SISVOX/PUBLIC/index.php?route=inicio_estudiante" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #94a3b8; font-size: 14px; font-weight: 500;">
+            &larr; Volver al inicio
+        </a>
+    </div>
+
+</section>
+
+<script>
+function filtrarBecas() {
+    const input = document.getElementById('buscadorBecas').value.toLowerCase().trim();
+    const tarjetas = document.getElementsByClassName('beca-item');
+
+    for (let i = 0; i < tarjetas.length; i++) {
+        const textoBusqueda = tarjetas[i].getAttribute('data-texto') || '';
+        tarjetas[i].style.display = (input === '' || textoBusqueda.includes(input)) ? "flex" : "none";
+    }
+}
+</script>

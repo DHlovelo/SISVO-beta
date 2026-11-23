@@ -28,11 +28,10 @@ class PerfilController {
             $nuevoNombre = $_POST['nombre'] ?? '';
             $nuevoPassword = $_POST['password'] ?? '';
             $has_pwd = password_hash($nuevoPassword,PASSWORD_DEFAULT);
-
             try {
                 if (!empty($nuevoPassword)) {
                     $stmtUpdate = $pdo->prepare("UPDATE nuevo_usu SET nombre_c_usu = ?, contrasena = ? WHERE ci_usu = ?");
-                    $stmtUpdate->execute([$nuevoNombre, $nuevoPassword, $ci_usu]);
+                    $stmtUpdate->execute([$nuevoNombre, $has_pwd, $ci_usu]);
                 } else {
                     // Si dejó la contraseña en blanco, solo actualizamos nombre_c_usu
                     $stmtUpdate = $pdo->prepare("UPDATE nuevo_usu SET nombre_c_usu = ? WHERE ci_usu = ?");

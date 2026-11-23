@@ -199,6 +199,48 @@ case 'instituciones':
         (new PanelInstitucionController())->deleteSede();
         break;
 
+    // --- PANEL DE ADMINISTRACIÓN
+    case 'admin_dashboard':
+        require_once __DIR__ . '/../config/sisvo_conexion.php'; // Asegura que $pdo exista
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->index();
+        break;
+
+    case 'admin_listado':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->listado();
+        break;
+
+    case 'admin_editar':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->editar();
+        break;
+
+    case 'admin_guardar':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->guardar();
+        break;
+
+    case 'admin_eliminar':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->eliminar();
+        break;
+
+    case 'admin_bitacora':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->bitacora();
+        break;
+
+    case 'admin_bitacora_csv':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->bitacoraCsv();
+        break;
 
 // --- ubi ---
     default:

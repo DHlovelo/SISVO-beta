@@ -1,14 +1,14 @@
 <?php
 
 require_once __DIR__ . '/../MODELS/usuario.php';
-require_once __DIR__ . '/../HELPERS/mailer.php'; // [NUEVO]
+require_once __DIR__ . '/../HELPERS/mailer.php';
+require_once __DIR__ . '/../HELPERS/bitacora.php';
 
 class AuthController
 {
-
     private function enviarVerificacion($ci, $nombre, $email): bool
     {
-        $token = bin2hex(random_bytes(32));                    // 64 caracteres hex
+        $token = bin2hex(random_bytes(32)); // 64 caracteres hex
         Usuario::guardarTokenVerificacion($ci, hash('sha256', $token));
 
         $cfg    = configCorreo();
@@ -23,8 +23,7 @@ class AuthController
         return enviarCorreo($email, $nombre, 'Verifica tu correo en SISVO', $cuerpo);
     }
 
-    
-    //----Pantalla "revisa tu correo"
+    // ---- Pantalla "revisa tu correo"
     public function verificacionPendiente()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -73,6 +72,12 @@ class AuthController
             Usuario::marcarCorreoVerificado($usuario['CI_usu']);
             $estado = 'exito';
 
+            bitacora_registrar_seguro('correo_verificado', 'usuarios', $usuario['CI_usu'], null, null, null, [
+                'ci'     => $usuario['CI_usu'],
+                'nombre' => $usuario['nombre_c_usu'],
+                'rol'    => $usuario['rol'] ?? 'usuario',
+            ]);
+
             $cfg    = configCorreo();
             $cuerpo = renderizarCorreo('bienvenida', [
                 'nombre'   => $usuario['nombre_c_usu'],
@@ -84,7 +89,7 @@ class AuthController
         require_once __DIR__ . '/../../VIEWS/AUTH/verificacion.php';
     }
 
-    //----Boton de Reenviar correo d
+    // ---- Botón de reenviar correo
     public function reenviarVerificacion()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -109,8 +114,8 @@ class AuthController
             $this->enviarVerificacion($usuario['CI_usu'], $usuario['nombre_c_usu'], $usuario['correo']);
         }
 
-        $_SESSION['ultimo_reenvio']       = time();
-        $_SESSION['verificacion_correo']  = $email;
+        $_SESSION['ultimo_reenvio']      = time();
+        $_SESSION['verificacion_correo'] = $email;
 
         header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente&reenviado=1");
         exit();
@@ -139,14 +144,14 @@ class AuthController
         require_once __DIR__ . '/../../VIEWS/AUTH/login.php';
     }
 
-   public function authenticate()
+    public function authenticate()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
-        $email = trim($_POST['correo'] ?? $_POST['email'] ?? '');
-        $password = trim($_POST['password'] ?? '');
+        $email      = trim($_POST['correo'] ?? $_POST['email'] ?? '');
+        $password   = trim($_POST['password'] ?? '');
         $tipoAcceso = trim($_POST['tipo_acceso'] ?? 'usuario');
 
         if (empty($email) || empty($password)) {
@@ -169,30 +174,42 @@ class AuthController
                 exit();
             }
 
-            // [NUEVO] No dejar entrar si no verificó el correo
+            // No dejar entrar si no verificó el correo
             if ((int) ($usuario['email_verificado'] ?? 0) !== 1) {
                 $_SESSION['verificacion_correo'] = $usuario['correo'];
                 header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente&error=correo_no_verificado");
                 exit();
             }
 
-            $_SESSION['CI_usu'] = $usuario['CI_usu'];
-            $_SESSION['nombre'] = $usuario['nombre_c_usu']; // Para que el dashboard muestre el nombre
+            // No dejar entrar si la cuenta está desactivada
+            if ((int) ($usuario['activo'] ?? 1) !== 1) {
+                bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
+                    'Cuenta desactivada', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_c_usu'], 'rol' => $rolReal]);
+                header("Location: /SISVOX/PUBLIC/index.php?route=login&tipo=" . urlencode($tipoAcceso) . "&error=cuenta_inactiva");
+                exit();
+            }
+
+            session_regenerate_id(true);
+            $_SESSION['CI_usu']   = $usuario['CI_usu'];
+            $_SESSION['nombre']   = $usuario['nombre_c_usu'];
             $_SESSION['user_rol'] = $rolReal;
-            $_SESSION['usuario'] = [
-                'ci' => $usuario['CI_usu'] ?? null,
+            $_SESSION['usuario']  = [
+                'ci'     => $usuario['CI_usu'] ?? null,
                 'nombre' => $usuario['nombre_c_usu'] ?? '',
-                'email' => $usuario['correo'] ?? ''
+                'email'  => $usuario['correo'] ?? '',
+                'rol'    => $rolReal,
             ];
 
+            bitacora_registrar_seguro('login_ok', 'usuarios', $usuario['CI_usu']);
             $this->redirigirSegunRol($rolReal);
-
         } else {
-            // Si la contraseña o el correo fallan, devolver al login con error
+            bitacora_registrar_seguro('login_fallido', 'usuarios', $usuario['CI_usu'] ?? null, null, null,
+                'Correo intentado: ' . mb_substr($email, 0, 100), ['ci' => $usuario['CI_usu'] ?? null, 'nombre' => null, 'rol' => null]);
             header("Location: /SISVOX/PUBLIC/index.php?route=login&tipo=" . urlencode($tipoAcceso) . "&error=credenciales_incorrectas");
             exit();
         }
     }
+
     public function registro()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -208,13 +225,13 @@ class AuthController
             session_start();
         }
 
-        $ci = trim($_POST['CI_usu'] ?? '');
-        $nombre = trim($_POST['nombre_c_usu'] ?? '');
-        $telefono = trim($_POST['telefono'] ?? '');
-        $email = trim($_POST['correo'] ?? '');
+        $ci               = trim($_POST['CI_usu'] ?? '');
+        $nombre           = trim($_POST['nombre_c_usu'] ?? '');
+        $telefono         = trim($_POST['telefono'] ?? '');
+        $email            = trim($_POST['correo'] ?? '');
         $fecha_nacimiento = trim($_POST['fecha_nacimiento'] ?? '');
-        $password = $_POST['password'] ?? '';
-        $rol = 'usuario'; 
+        $password         = $_POST['password'] ?? '';
+        $rol              = 'usuario';
 
         if (empty($ci) || empty($nombre) || empty($email) || empty($password)) {
             header("Location: /SISVOX/PUBLIC/index.php?route=registro&error=campos_vacios");
@@ -232,6 +249,12 @@ class AuthController
             $creado = Usuario::crear($ci, $nombre, $telefono, $email, $fecha_nacimiento, $passwordHash, $rol);
 
             if ($creado) {
+                bitacora_registrar_seguro('registro_usuario', 'usuarios', $ci, null, null, null, [
+                    'ci'     => $ci,
+                    'nombre' => $nombre,
+                    'rol'    => $rol,
+                ]);
+
                 if (!$this->enviarVerificacion($ci, $nombre, $email)) {
                     error_log("Usuario registrado pero falló el correo de verificación: " . $email);
                 }
@@ -253,20 +276,25 @@ class AuthController
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-        
+
+        if (isset($_SESSION['CI_usu'])) {
+            bitacora_registrar_seguro('logout', 'usuarios', $_SESSION['CI_usu']);
+        }
+
         session_unset();
         session_destroy();
-        
+
         header("Location: /SISVOX/PUBLIC/index.php?route=home&mensaje=sesion_cerrada");
         exit();
     }
-//--- ROLES
+
+    // --- ROLES ---
 
     private function redirigirSegunRol($rol)
     {
         switch ($rol) {
             case 'admin':
-                header("Location: /SISVOX/PUBLIC/index.php?route=admin/dashboard");
+                header("Location: /SISVOX/PUBLIC/index.php?route=admin_dashboard");
                 break;
             case 'institucion':
                 header("Location: /SISVOX/PUBLIC/index.php?route=institucion/dashboard");
@@ -278,7 +306,8 @@ class AuthController
         }
         exit();
     }
-//--- PARA INSTITUCIONES ---
+
+    // --- PARA INSTITUCIONES ---
 
     public function loginInstitucion()
     {
@@ -294,7 +323,7 @@ class AuthController
             session_start();
         }
 
-        $email = trim($_POST['correo'] ?? '');
+        $email    = trim($_POST['correo'] ?? '');
         $password = trim($_POST['password'] ?? '');
 
         if (empty($email) || empty($password)) {
@@ -310,48 +339,78 @@ class AuthController
                 exit();
             }
 
-            // No dejar entrar si no verificó el correo
             if ((int) ($usuario['email_verificado'] ?? 0) !== 1) {
                 $_SESSION['verificacion_correo'] = $usuario['correo'];
                 header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente&error=correo_no_verificado");
                 exit();
             }
 
-            $_SESSION['CI_usu'] = $usuario['CI_usu'];
-            $_SESSION['nombre'] = $usuario['nombre_c_usu'];
+            if ((int) ($usuario['activo'] ?? 1) !== 1) {
+                bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
+                    'Cuenta desactivada', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_c_usu'], 'rol' => 'institucion']);
+                header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=cuenta_inactiva");
+                exit();
+            }
+
+            session_regenerate_id(true);
+            $_SESSION['CI_usu']   = $usuario['CI_usu'];
+            $_SESSION['nombre']   = $usuario['nombre_c_usu'];
             $_SESSION['user_rol'] = 'institucion';
-            $_SESSION['usuario'] = [
-                'ci' => $usuario['CI_usu'] ?? null,
+            $_SESSION['usuario']  = [
+                'ci'     => $usuario['CI_usu'] ?? null,
                 'nombre' => $usuario['nombre_c_usu'] ?? '',
-                'email' => $usuario['correo'] ?? ''
+                'email'  => $usuario['correo'] ?? '',
+                'rol'    => 'institucion',
             ];
 
+            bitacora_registrar_seguro('login_ok', 'usuarios', $usuario['CI_usu']);
             header("Location: /SISVOX/PUBLIC/index.php?route=panel_institucion");
             exit();
         } else {
+            bitacora_registrar_seguro('login_fallido', 'usuarios', $usuario['CI_usu'] ?? null, null, null,
+                'Correo intentado: ' . mb_substr($email, 0, 100), ['ci' => $usuario['CI_usu'] ?? null, 'nombre' => null, 'rol' => null]);
             header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=credenciales_incorrectas");
             exit();
         }
     }
-   public function procesarRegistroInstitucion()
-{
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $tipoInstitucion = trim($_POST['tipo_institucion'] ?? '');
+
+    public function procesarRegistroInstitucion()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones");
+            exit();
+        }
+
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $tipoInstitucion  = trim($_POST['tipo_institucion'] ?? '');
         $nombreInstitucion = trim($_POST['nombre_institucion'] ?? '');
-        $correo = trim($_POST['correo'] ?? '');
-        $password = trim($_POST['password'] ?? '');
+        $correo           = trim($_POST['correo'] ?? '');
+        $password         = trim($_POST['password'] ?? '');
         $infoVerificacion = trim($_POST['info_verificacion'] ?? '');
 
+        if (empty($nombreInstitucion) || empty($correo) || empty($password)) {
+            header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=campos_vacios");
+            exit();
+        }
+
+        if (Usuario::buscarPorEmail($correo)) {
+            header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=email_duplicado");
+            exit();
+        }
+
         // Generamos un identificador único temporal para la institución
-        $ciUsu = 'INS' . rand(10000, 99999); 
-        $telefono = ''; 
+        $ciUsu          = 'INS' . rand(10000, 99999);
+        $telefono       = '';
         $contrasenaHash = password_hash($password, PASSWORD_DEFAULT);
-        $rol = 'institucion';
+        $rol            = 'institucion';
 
         require_once __DIR__ . '/../../config/sisvo_conexion.php';
 
         global $pdo;
-        $db = $pdo; 
+        $db = $pdo;
 
         try {
             $db->beginTransaction();
@@ -366,20 +425,25 @@ class AuthController
 
             $db->commit();
 
-            if (session_status() === PHP_SESSION_NONE) {
-                session_start();
-            }
+            bitacora_registrar_seguro('registro_institucion', 'instituciones', $ciUsu, null, null, null, [
+                'ci'               => $ciUsu,
+                'nombre'           => $nombreInstitucion,
+                'tipo_institucion' => $tipoInstitucion,
+                'rol'              => $rol,
+            ]);
+
             if (!$this->enviarVerificacion($ciUsu, $nombreInstitucion, $correo)) {
                 error_log("Institución registrada pero falló el correo de verificación: " . $correo);
             }
             $_SESSION['verificacion_correo'] = $correo;
             header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente");
             exit();
-
         } catch (Exception $e) {
-            $db->rollBack();
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
             echo "Error al registrar la institución: " . $e->getMessage();
+            exit();
         }
     }
-}
 }
