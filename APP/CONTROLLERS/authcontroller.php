@@ -121,21 +121,12 @@ class AuthController
         exit();
     }
 
-    public function seleccionarRol()
-    {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        require_once __DIR__ . '/../../VIEWS/AUTH/seleccionar_rol.php';
-    }
-
     public function login()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
-        // Capturamos qué opción eligió en la pantalla anterior ('usuario' o 'institucion')
         $tipoAcceso = $_GET['tipo'] ?? 'usuario';
         if (!in_array($tipoAcceso, ['usuario', 'institucion'])) {
             $tipoAcceso = 'usuario';
@@ -143,6 +134,13 @@ class AuthController
 
         require_once __DIR__ . '/../../VIEWS/AUTH/login.php';
     }
+    public function seleccionarRol()
+        {
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+            require_once __DIR__ . '/../../VIEWS/AUTH/seleccionar_rol.php';
+        }
 
     public function authenticate()
     {

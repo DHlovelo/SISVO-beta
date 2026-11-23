@@ -178,6 +178,9 @@ $route = $_GET['route'] ?? 'home';
             <a href="/SISVOX/public/index.php?route=mi_cuenta" class="nav-link <?= ($_GET['route'] ?? '') === 'mi_cuenta' ? 'active' : '' ?>">Mi cuenta</a>
 
             <?php if (isset($_SESSION['CI_usu'])): ?>
+                <?php if (($_SESSION['user_rol'] ?? '') === 'admin'): ?>
+                    <a href="/SISVOX/PUBLIC/index.php?route=admin_dashboard" style="color: #38bdf8; font-weight: 600;">Panel Admin</a>
+                <?php endif; ?>
                 <a href="/SISVOX/PUBLIC/index.php?route=logout" style="color: #ef4444;">Salir (<?php echo htmlspecialchars($_SESSION['nombre'] ?? ''); ?>)</a>
             <?php else: ?>
                 <a href="/SISVOX/PUBLIC/index.php?route=login" class="<?php echo ($route === 'login') ? 'active' : ''; ?>">Ingresar</a>

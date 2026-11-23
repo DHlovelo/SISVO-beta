@@ -8,24 +8,23 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+require_once __DIR__ . '/../config/sisvo_conexion.php';
+
 $route = $_GET['route'] ?? 'home';
 if ($route === 'registro_instituciones') {
-    // Probamos primero con minúsculas
     $rutaMin = __DIR__ . '/../views/auth/registro_instituciones.php';
-    // Probamos por si tu carpeta está en mayúsculas
     $rutaMay = __DIR__ . '/../VIEWS/auth/registro_instituciones.php';
 
     if (file_exists($rutaMin)) {
         require_once $rutaMin;
-        exit(); // Corta la ejecución para que NUNCA llegue al home de los dos botones
+        exit();
     } elseif (file_exists($rutaMay)) {
         require_once $rutaMay;
-        exit(); // Corta la ejecución
+        exit();
     } else {
         die("Error crítico: No se encontró el archivo registro_instituciones.php en ninguna de las rutas.");
     }
 }
-
 switch ($route) {
     case 'home':
         require_once __DIR__ . '/../APP/Controllers/AuthController.php';
@@ -141,15 +140,13 @@ case 'instituciones':
         break; 
     
   case 'registro_institucion':
-        // Carga directa de la vista de registro (asegúrate de que la ruta de la carpeta sea la correcta)
         $archivoRegistro = __DIR__ . '/../views/auth/registro_instituciones.php';
         if (file_exists($archivoRegistro)) {
             require_once $archivoRegistro;
         } else {
-            // Si tu carpeta se llama VIEWS en mayúsculas, cámbiala aquí también:
             require_once __DIR__ . '/../VIEWS/auth/registro_instituciones.php';
         }
-        exit(); // ¡Muy importante este exit para evitar que el script siga bajando y cargue el home!
+        exit();
         break;
 
     case 'procesar_registro_institucion':

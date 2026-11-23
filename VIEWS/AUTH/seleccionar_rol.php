@@ -104,5 +104,7 @@ if (session_status() === PHP_SESSION_NONE) {
         </a>
     </div>
 
+    <p style="margin-top: 25px; color: #64748b; font-size: 0.9rem;">¿Eres administrador? Puedes acceder desde el ingreso de <a href="/SISVOX/PUBLIC/index.php?route=login" style="color: #38bdf8; text-decoration: underline;">Estudiante / Usuario</a>.</p>
+
 </body>
 </html>

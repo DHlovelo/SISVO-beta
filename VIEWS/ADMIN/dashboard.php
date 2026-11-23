@@ -18,6 +18,10 @@ $colorAccion = function (string $a): string {
     <div class="alert error">La tabla <b>bitacora</b> no existe todavía. Ejecuta <code>config/migracion_admin_bitacora.sql</code> en phpMyAdmin.</div>
 <?php endif; ?>
 
+<?php if (isset($directorioListo) && !$directorioListo): ?>
+    <div class="alert info">La tabla <b>directorio_instituciones</b> no existe todavía. Si deseas ver las universidades en el panel, ejecuta <code>config/migracion_directorio.sql</code> en phpMyAdmin.</div>
+<?php endif; ?>
+
 <div class="stats">
     <a class="stat" href="<?= $baseAdm ?>?route=admin_listado&e=usuarios"><b><?= $stats['usuarios'] ?></b><span>Usuarios registrados</span></a>
     <a class="stat" href="<?= $baseAdm ?>?route=admin_listado&e=directorio"><b><?= $stats['directorio'] ?></b><span>Universidades en el directorio</span></a>

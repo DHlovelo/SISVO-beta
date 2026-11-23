@@ -149,7 +149,7 @@ class AdminController
         }
 
         $ci = $_SESSION['CI_usu'] ?? null;
-        if (!$ci) {
+        if ($ci === null || trim((string) $ci) === '') {
             $this->ir('login');
         }
 
@@ -163,7 +163,7 @@ class AdminController
             exit('Falta preparar la base de datos: ejecuta config/migracion_admin_bitacora.sql en phpMyAdmin.');
         }
 
-        if (!$u || $u['rol'] !== 'admin' || (int) $u['activo'] !== 1) {
+        if (!$u || $u['rol'] !== 'admin' || (int) ($u['activo'] ?? 1) !== 1) {
             bitacora_registrar_seguro('acceso_denegado', 'ruta', $_GET['route'] ?? '', null, null,
                 'Intento de acceso al panel de administración');
             $this->ir('home');
@@ -268,7 +268,13 @@ class AdminController
 
     public function index(): void
     {
-        $conteo = fn(string $sql) => (int) $this->pdo->query($sql)->fetchColumn();
+        $conteo = function (string $sql): int {
+            try {
+                return (int) $this->pdo->query($sql)->fetchColumn();
+            } catch (PDOException $e) {
+                return 0;
+            }
+        };
 
         $stats = [
             'usuarios'        => $conteo("SELECT COUNT(*) FROM nuevo_usu"),
@@ -287,6 +293,13 @@ class AdminController
             $ultimos = $this->pdo->query("SELECT * FROM bitacora ORDER BY id DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
             $bitacoraLista = false;
+        }
+
+        $directorioListo = true;
+        try {
+            $this->pdo->query("SELECT 1 FROM directorio_instituciones LIMIT 1");
+        } catch (PDOException $e) {
+            $directorioListo = false;
         }
 
         $admin = $this->admin;
@@ -313,18 +326,23 @@ class AdminController
             $where = 'WHERE (' . implode(' OR ', $partes) . ')';
         }
 
-        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM {$cfg['from']} $where");
-        $stmt->execute($params);
-        $total = (int) $stmt->fetchColumn();
-        $paginas = max(1, (int) ceil($total / self::POR_PAGINA));
-        $pagina = min($pagina, $paginas);
-        $offset = ($pagina - 1) * self::POR_PAGINA;
+        try {
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM {$cfg['from']} $where");
+            $stmt->execute($params);
+            $total = (int) $stmt->fetchColumn();
+            $paginas = max(1, (int) ceil($total / self::POR_PAGINA));
+            $pagina = min($pagina, $paginas);
+            $offset = ($pagina - 1) * self::POR_PAGINA;
 
-        $stmt = $this->pdo->prepare(
-            "SELECT {$cfg['select']} FROM {$cfg['from']} $where ORDER BY {$cfg['orden']} LIMIT " . self::POR_PAGINA . " OFFSET $offset"
-        );
-        $stmt->execute($params);
-        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt = $this->pdo->prepare(
+                "SELECT {$cfg['select']} FROM {$cfg['from']} $where ORDER BY {$cfg['orden']} LIMIT " . self::POR_PAGINA . " OFFSET $offset"
+            );
+            $stmt->execute($params);
+            $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            $this->flash('error', "No se pudo consultar «{$cfg['titulo']}». Asegúrate de haber ejecutado las migraciones SQL correspondientes en phpMyAdmin.");
+            $this->ir('admin_dashboard');
+        }
 
         $admin = $this->admin;
         require __DIR__ . '/../../VIEWS/ADMIN/listado.php';

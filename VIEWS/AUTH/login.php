@@ -49,6 +49,12 @@
                         case 'no_es_institucion':
                             echo 'Esta cuenta no está registrada como institución.';
                             break;
+                        case 'cuenta_inactiva':
+                            echo 'Esta cuenta se encuentra desactivada.';
+                            break;
+                        case 'correo_no_verificado':
+                            echo 'Tu correo aún no ha sido verificado.';
+                            break;
                         default:
                             echo 'Ocurrió un error al intentar iniciar sesión.';
                     }
