@@ -23,18 +23,20 @@ class CarrerasController {
 
         $carrerasPublicas = [];
         try {
-            $sql = "SELECT c.*, s.nombre_sede, s.ciudad, s.direccion, s.telefono_sede, s.url_maps,
-                           COALESCE(i.nombre_institucion, i.nombre, 'Institución Aliada') AS nombre_institucion,
-                           COALESCE(i.tipo_institucion, 'Privada') AS tipo_institucion,
-                           COALESCE(i.sitio_web, '#') AS sitio_web
+            $sql = "SELECT c.*, 
+                           s.nombre_sede, s.ciudad, s.direccion, s.telefono_sede, s.url_maps,
+                           COALESCE(i.nombre_institucion, u.nombre_c_usu, 'Institución') AS nombre_institucion,
+                           COALESCE(i.telefono, u.telefono, '') AS telefono_institucion
                     FROM carreras c 
                     LEFT JOIN sedes s ON c.id_sede = s.id_sede 
-                    LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu OR c.CI_usu = i.ci
+                    LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu
+                    LEFT JOIN nuevo_usu u ON c.CI_usu = u.CI_usu
                     ORDER BY c.id_carrera DESC";
             
             $stmt = $pdo->query($sql);
             $carrerasPublicas = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
+            error_log('[CarrerasController] ' . $e->getMessage());
             $carrerasPublicas = [];
         }
 

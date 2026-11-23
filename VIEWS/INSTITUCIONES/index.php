@@ -3,92 +3,999 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$sedesPublicas = $GLOBALS['sedesPublicas'] ?? [];
+$instituciones = $GLOBALS['instituciones'] ?? [];
+$catalogos = $GLOBALS['catalogos'] ?? [
+    'publicas' => [],
+    'privadas' => [],
+    'tecnicos' => [],
+    'especiales' => []
+];
+$publicaciones = $GLOBALS['publicaciones'] ?? [];
+$sedesByCi = $GLOBALS['sedesByCi'] ?? [];
+$carrerasCountByCi = $GLOBALS['carrerasCountByCi'] ?? [];
+
+$tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicaciones' : 'disponibles';
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Directorio de Instituciones - SISVOX</title>
-    <link rel="stylesheet" href="/SISVOX/public/css/instituciones.css">
-</head>
-<body>
+<div class="instituciones-page-wrap">
+    <style>
+        .instituciones-page-wrap {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 10px 0 60px 0;
+            color: #e5e7eb;
+            font-family: inherit;
+        }
 
-    <div class="container">
+        .inst-header-hero {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.12), transparent 70%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .inst-header-hero h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        .inst-header-hero p {
+            font-size: 15px;
+            color: #9ca3af;
+            max-width: 680px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
 
-        <div class="header-section">
-            <h1>Directorio de Educación Superior y Técnica</h1>
-            <p>Universidades, Institutos Tecnológicos, Comerciales y Academias con sede en La Paz y El Alto.</p>
+        /* Selector Principal de 2 Botones (Tabs) */
+        .main-tab-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+        .tab-btn-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            border-radius: 50px;
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #9ca3af;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .tab-btn-main:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+        .tab-btn-main.active {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+        .tab-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 9px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .tab-btn-main.active .tab-badge {
+            background: #ffffff;
+            color: #1d4ed8;
+        }
+
+        /* Buscador General */
+        .search-container {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .search-input-styled {
+            width: 100%;
+            padding: 15px 20px 15px 48px;
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+        .search-input-styled:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        .search-icon-pos {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        /* Filtros de Catálogos (Sub-tabs) */
+        .catalogo-chips-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 30px;
+        }
+        .chip-cat-btn {
+            background: #121212;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #9ca3af;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .chip-cat-btn:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .chip-cat-btn.active {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: #3b82f6;
+            color: #60a5fa;
+        }
+
+        /* Secciones de Catálogo */
+        .catalogo-section-block {
+            margin-bottom: 45px;
+        }
+        .catalogo-section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .catalogo-section-title h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .catalogo-section-title .count-pill {
+            background: rgba(255, 255, 255, 0.07);
+            color: #9ca3af;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        /* Grid de Instituciones */
+        .instituciones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 24px;
+        }
+        .inst-card {
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .inst-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+        .inst-card-top {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .inst-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            background: #1e1e1e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .inst-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .inst-avatar-placeholder {
+            font-size: 28px;
+        }
+        .inst-card-meta {
+            flex: 1;
+        }
+        .inst-badge-cat {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        .cat-badge-publica { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .cat-badge-privada { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+        .cat-badge-tecnico { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .cat-badge-especial { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+
+        .inst-card-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.35;
+        }
+        .inst-desc-preview {
+            font-size: 13px;
+            color: #9ca3af;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .inst-stats-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .inst-stat-pill {
+            background: #0b0b0b;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .inst-card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            flex-wrap: wrap;
+        }
+        .btn-ver-perfil {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-ver-perfil:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+        .link-sitio-ext {
+            color: #9ca3af;
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .link-sitio-ext:hover {
+            color: #ffffff;
+        }
+
+        /* --- SECCIÓN PUBLICACIONES (PUBLICIDADES) --- */
+        .publicaciones-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        .pub-feed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 26px;
+        }
+        .pub-card {
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .pub-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+        .pub-header {
+            padding: 18px 20px 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .pub-author-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #1f1f1f;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .pub-author-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .pub-author-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .pub-author-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            text-decoration: none;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.2s;
+        }
+        .pub-author-name:hover {
+            color: #60a5fa;
+        }
+        .pub-time {
+            font-size: 12px;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .pub-badge-ad {
+            background: rgba(236, 72, 153, 0.15);
+            color: #f472b6;
+            border: 1px solid rgba(236, 72, 153, 0.25);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .pub-image-box {
+            width: 100%;
+            height: 240px;
+            background: #090909;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        .pub-image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .pub-image-box:hover img {
+            transform: scale(1.03);
+        }
+        .pub-zoom-pill {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            pointer-events: none;
+        }
+
+        .pub-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .pub-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .pub-text {
+            font-size: 14px;
+            color: #d1d5db;
+            line-height: 1.6;
+            margin-bottom: 18px;
+            flex: 1;
+        }
+        .pub-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .btn-pub-action {
+            background: #1f1f1f;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .btn-pub-action:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .empty-placeholder-box {
+            text-align: center;
+            padding: 60px 20px;
+            background: #141414;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            color: #9ca3af;
+        }
+        .empty-placeholder-box .icon {
+            font-size: 42px;
+            margin-bottom: 14px;
+        }
+
+        /* Modal Lightbox para fotos de publicaciones */
+        .modal-lightbox {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .modal-lightbox.active {
+            display: flex;
+        }
+        .modal-lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 25px;
+            right: 35px;
+            color: #ffffff;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+    </style>
+
+    <!-- Hero Header -->
+    <div class="inst-header-hero">
+        <h1>Directorio y Publicaciones Oficiales</h1>
+        <p>Explora todas las universidades públicas, privadas, institutos técnicos y las últimas publicaciones y publicidades académicas en un solo lugar.</p>
+    </div>
+
+    <!-- 2 Botones de Selección Principal -->
+    <div class="main-tab-selector">
+        <button type="button" class="tab-btn-main <?php echo ($tabActivo === 'disponibles') ? 'active' : ''; ?>" id="btnTabDisponibles" onclick="cambiarPestana('disponibles')">
+            <span>🏛️</span>
+            <span>Instituciones disponibles</span>
+            <span class="tab-badge"><?php echo count($instituciones); ?></span>
+        </button>
+
+        <button type="button" class="tab-btn-main <?php echo ($tabActivo === 'publicaciones') ? 'active' : ''; ?>" id="btnTabPublicaciones" onclick="cambiarPestana('publicaciones')">
+            <span>📢</span>
+            <span>Publicaciones</span>
+            <span class="tab-badge"><?php echo count($publicaciones); ?></span>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- CONTENIDO 1: INSTITUCIONES DISPONIBLES     -->
+    <!-- ========================================== -->
+    <div id="seccionDisponibles" style="<?php echo ($tabActivo === 'disponibles') ? 'display: block;' : 'display: none;'; ?>">
+        
+        <!-- Buscador -->
+        <div class="search-container">
+            <span class="search-icon-pos">🔍</span>
+            <input type="text" id="buscadorInst" class="search-input-styled" placeholder="Buscar institución por nombre, sigla o palabra clave (ej. UMSA, UNIFRANZ, INCOS, CBA)..." onkeyup="filtrarInstituciones()">
         </div>
 
-        <input type="text" id="buscador" class="search-box" placeholder="Buscar institución, sede o ciudad (ej. Unifranz, El Alto, Central)..." onkeyup="filtrarSedes()">
+        <!-- Filtros por Catálogo (Sub-chips) -->
+        <div class="catalogo-chips-bar">
+            <button type="button" class="chip-cat-btn active" onclick="filtrarCategoria('todas', this)">Todas (<?php echo count($instituciones); ?>)</button>
+            <button type="button" class="chip-cat-btn" onclick="filtrarCategoria('publicas', this)">🏛️ Universidades Públicas (<?php echo count($catalogos['publicas']); ?>)</button>
+            <button type="button" class="chip-cat-btn" onclick="filtrarCategoria('privadas', this)">🎓 Universidades Privadas (<?php echo count($catalogos['privadas']); ?>)</button>
+            <button type="button" class="chip-cat-btn" onclick="filtrarCategoria('tecnicos', this)">⚙️ Institutos Técnicos (<?php echo count($catalogos['tecnicos']); ?>)</button>
+            <button type="button" class="chip-cat-btn" onclick="filtrarCategoria('especiales', this)">⭐ Especiales / Academias (<?php echo count($catalogos['especiales']); ?>)</button>
+        </div>
 
-        <h2 class="section-title">Sedes y Campus Registrados</h2>
-        
-        <div class="grid-inst" id="lista-instituciones">
-            <?php if (empty($sedesPublicas)): ?>
-                <p style="color: #9ca3af; text-align: center; grid-column: span 2; padding: 40px;">
-                    No hay sedes registradas en el sistema actualmente.
-                </p>
+        <!-- Catálogo 1: Universidades Públicas -->
+        <div class="catalogo-section-block" id="bloque-publicas">
+            <div class="catalogo-section-title">
+                <h2>🏛️ Universidades Públicas</h2>
+                <span class="count-pill"><?php echo count($catalogos['publicas']); ?> registradas</span>
+            </div>
+            <?php if (empty($catalogos['publicas'])): ?>
+                <div class="empty-placeholder-box" style="padding: 30px;">No hay universidades públicas registradas actualmente.</div>
             <?php else: ?>
-                <?php foreach ($sedesPublicas as $sede): 
-                    $textoBusq = strtolower(($sede['nombre_institucion'] ?? '') . ' ' . ($sede['nombre_sede'] ?? '') . ' ' . ($sede['ciudad'] ?? '') . ' ' . ($sede['direccion'] ?? ''));
-                ?>
-                    <div class="card-inst" data-nombre="<?= htmlspecialchars($textoBusq) ?>">
-                        <div>
-                            <span class="badge-tipo"><?= htmlspecialchars($sede['tipo_institucion'] ?? 'Institución') ?></span>
-                            
-                            <h3 style="margin-top: 6px; color: #ffffff;"><?= htmlspecialchars($sede['nombre_institucion'] ?? $sede['nombre'] ?? 'Institución') ?></h3>
-                            
-                            <p style="font-size: 15px; font-weight: 600; color: #3b82f6; margin-top: 8px;">
-                                📍 Sede: <?= htmlspecialchars($sede['nombre_sede']) ?>
-                            </p>
+                <div class="instituciones-grid">
+                    <?php foreach ($catalogos['publicas'] as $inst): 
+                        $ci = $inst['CI_usu'] ?? '';
+                        $sedes = $sedesByCi[$ci] ?? [];
+                        $carrerasCount = $carrerasCountByCi[$ci] ?? 0;
+                        $busqText = strtolower(($inst['nombre_institucion'] ?? '') . ' ' . ($inst['descripcion'] ?? ''));
+                    ?>
+                        <div class="inst-card item-institucion" data-cat="publicas" data-busqueda="<?php echo htmlspecialchars($busqText); ?>">
+                            <div>
+                                <div class="inst-card-top">
+                                    <div class="inst-avatar">
+                                        <?php if (!empty($inst['foto_perfil'])): ?>
+                                            <img src="<?php echo htmlspecialchars($inst['foto_perfil']); ?>" alt="Logo">
+                                        <?php else: ?>
+                                            <span class="inst-avatar-placeholder">🏛️</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="inst-card-meta">
+                                        <span class="inst-badge-cat cat-badge-publica">Universidad Pública</span>
+                                        <h3 class="inst-card-title"><?php echo htmlspecialchars($inst['nombre_institucion']); ?></h3>
+                                    </div>
+                                </div>
 
-                            <div class="ubicacion" style="margin-top: 8px; font-size: 14px; color: #9ca3af;">
-                                <p><strong>Ciudad / Depto:</strong> <?= htmlspecialchars($sede['ciudad']) ?></p>
-                                <p><strong>Dirección:</strong> <?= htmlspecialchars($sede['direccion']) ?></p>
-                                <?php if (!empty($sede['telefono_sede'])): ?>
-                                    <p><strong>Teléfono:</strong> <?= htmlspecialchars($sede['telefono_sede']) ?></p>
+                                <p class="inst-desc-preview"><?php echo htmlspecialchars($inst['descripcion'] ?: 'Institución pública autónoma de educación superior.'); ?></p>
+
+                                <div class="inst-stats-row">
+                                    <span class="inst-stat-pill">📍 <?php echo count($sedes); ?> <?php echo count($sedes) === 1 ? 'Sede' : 'Sedes'; ?></span>
+                                    <span class="inst-stat-pill">🎓 <?php echo $carrerasCount; ?> Carreras</span>
+                                    <?php if (!empty($inst['verificado'])): ?>
+                                        <span class="inst-stat-pill" style="color: #34d399;">✓ Acreditada</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <div class="inst-card-actions">
+                                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
+                                    Ver Perfil y Carreras →
+                                </a>
+                                <?php if (!empty($inst['sitio_web'])): ?>
+                                    <a href="<?php echo htmlspecialchars($inst['sitio_web']); ?>" target="_blank" class="link-sitio-ext">Sitio Web ↗</a>
                                 <?php endif; ?>
                             </div>
                         </div>
-
-                        <div class="card-footer" style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center;">
-                            <?php if (!empty($sede['url_maps'])): ?>
-                                <a href="<?= htmlspecialchars($sede['url_maps']) ?>" target="_blank" class="link-map" style="color: #3b82f6; text-decoration: none; font-weight: 500;">Ver en Google Maps ↗</a>
-                            <?php else: ?>
-                                <span></span>
-                            <?php endif; ?>
-
-                            <?php if (!empty($sede['sitio_web'])): ?>
-                                <a href="<?= htmlspecialchars($sede['sitio_web']) ?>" target="_blank" class="btn-sitio">Sitio Oficial →</a>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+                    <?php endforeach; ?>
+                </div>
             <?php endif; ?>
         </div>
 
-        <div style="margin-top: 40px; text-align: center;">
-            <a href="/SISVOX/public/index.php?route=inicio_estudiante" class="btn-primary" style="display:inline-block; text-decoration: none; background-color: #ffffff; color: #0b0b0b; padding: 12px 28px; border-radius: 30px; font-weight: 600; font-size: 15px;">← Volver al inicio</a>
+        <!-- Catálogo 2: Universidades Privadas -->
+        <div class="catalogo-section-block" id="bloque-privadas">
+            <div class="catalogo-section-title">
+                <h2>🎓 Universidades Privadas</h2>
+                <span class="count-pill"><?php echo count($catalogos['privadas']); ?> registradas</span>
+            </div>
+            <?php if (empty($catalogos['privadas'])): ?>
+                <div class="empty-placeholder-box" style="padding: 30px;">No hay universidades privadas registradas actualmente.</div>
+            <?php else: ?>
+                <div class="instituciones-grid">
+                    <?php foreach ($catalogos['privadas'] as $inst): 
+                        $ci = $inst['CI_usu'] ?? '';
+                        $sedes = $sedesByCi[$ci] ?? [];
+                        $carrerasCount = $carrerasCountByCi[$ci] ?? 0;
+                        $busqText = strtolower(($inst['nombre_institucion'] ?? '') . ' ' . ($inst['descripcion'] ?? ''));
+                    ?>
+                        <div class="inst-card item-institucion" data-cat="privadas" data-busqueda="<?php echo htmlspecialchars($busqText); ?>">
+                            <div>
+                                <div class="inst-card-top">
+                                    <div class="inst-avatar">
+                                        <?php if (!empty($inst['foto_perfil'])): ?>
+                                            <img src="<?php echo htmlspecialchars($inst['foto_perfil']); ?>" alt="Logo">
+                                        <?php else: ?>
+                                            <span class="inst-avatar-placeholder">🎓</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="inst-card-meta">
+                                        <span class="inst-badge-cat cat-badge-privada">Universidad Privada</span>
+                                        <h3 class="inst-card-title"><?php echo htmlspecialchars($inst['nombre_institucion']); ?></h3>
+                                    </div>
+                                </div>
+
+                                <p class="inst-desc-preview"><?php echo htmlspecialchars($inst['descripcion'] ?: 'Institución privada autorizada por el Ministerio de Educación.'); ?></p>
+
+                                <div class="inst-stats-row">
+                                    <span class="inst-stat-pill">📍 <?php echo count($sedes); ?> <?php echo count($sedes) === 1 ? 'Sede' : 'Sedes'; ?></span>
+                                    <span class="inst-stat-pill">🎓 <?php echo $carrerasCount; ?> Carreras</span>
+                                    <?php if (!empty($inst['verificado'])): ?>
+                                        <span class="inst-stat-pill" style="color: #34d399;">✓ Acreditada</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <div class="inst-card-actions">
+                                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
+                                    Ver Perfil y Carreras →
+                                </a>
+                                <?php if (!empty($inst['sitio_web'])): ?>
+                                    <a href="<?php echo htmlspecialchars($inst['sitio_web']); ?>" target="_blank" class="link-sitio-ext">Sitio Web ↗</a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         </div>
+
+        <!-- Catálogo 3: Institutos Técnicos -->
+        <div class="catalogo-section-block" id="bloque-tecnicos">
+            <div class="catalogo-section-title">
+                <h2>⚙️ Institutos Técnicos</h2>
+                <span class="count-pill"><?php echo count($catalogos['tecnicos']); ?> registrados</span>
+            </div>
+            <?php if (empty($catalogos['tecnicos'])): ?>
+                <div class="empty-placeholder-box" style="padding: 30px;">No hay institutos técnicos registrados actualmente.</div>
+            <?php else: ?>
+                <div class="instituciones-grid">
+                    <?php foreach ($catalogos['tecnicos'] as $inst): 
+                        $ci = $inst['CI_usu'] ?? '';
+                        $sedes = $sedesByCi[$ci] ?? [];
+                        $carrerasCount = $carrerasCountByCi[$ci] ?? 0;
+                        $busqText = strtolower(($inst['nombre_institucion'] ?? '') . ' ' . ($inst['descripcion'] ?? ''));
+                    ?>
+                        <div class="inst-card item-institucion" data-cat="tecnicos" data-busqueda="<?php echo htmlspecialchars($busqText); ?>">
+                            <div>
+                                <div class="inst-card-top">
+                                    <div class="inst-avatar">
+                                        <?php if (!empty($inst['foto_perfil'])): ?>
+                                            <img src="<?php echo htmlspecialchars($inst['foto_perfil']); ?>" alt="Logo">
+                                        <?php else: ?>
+                                            <span class="inst-avatar-placeholder">⚙️</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="inst-card-meta">
+                                        <span class="inst-badge-cat cat-badge-tecnico">Instituto Técnico Superior</span>
+                                        <h3 class="inst-card-title"><?php echo htmlspecialchars($inst['nombre_institucion']); ?></h3>
+                                    </div>
+                                </div>
+
+                                <p class="inst-desc-preview"><?php echo htmlspecialchars($inst['descripcion'] ?: 'Formación técnica y tecnológica superior con rápida inserción laboral.'); ?></p>
+
+                                <div class="inst-stats-row">
+                                    <span class="inst-stat-pill">📍 <?php echo count($sedes); ?> <?php echo count($sedes) === 1 ? 'Sede' : 'Sedes'; ?></span>
+                                    <span class="inst-stat-pill">🎓 <?php echo $carrerasCount; ?> Carreras</span>
+                                    <?php if (!empty($inst['verificado'])): ?>
+                                        <span class="inst-stat-pill" style="color: #34d399;">✓ Acreditada</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <div class="inst-card-actions">
+                                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
+                                    Ver Perfil y Carreras →
+                                </a>
+                                <?php if (!empty($inst['sitio_web'])): ?>
+                                    <a href="<?php echo htmlspecialchars($inst['sitio_web']); ?>" target="_blank" class="link-sitio-ext">Sitio Web ↗</a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- Catálogo 4: Especiales / Academias -->
+        <div class="catalogo-section-block" id="bloque-especiales">
+            <div class="catalogo-section-title">
+                <h2>⭐ Especiales (Idiomas, Academias y Artes)</h2>
+                <span class="count-pill"><?php echo count($catalogos['especiales']); ?> registrados</span>
+            </div>
+            <?php if (empty($catalogos['especiales'])): ?>
+                <div class="empty-placeholder-box" style="padding: 30px;">No hay centros especiales registrados actualmente.</div>
+            <?php else: ?>
+                <div class="instituciones-grid">
+                    <?php foreach ($catalogos['especiales'] as $inst): 
+                        $ci = $inst['CI_usu'] ?? '';
+                        $sedes = $sedesByCi[$ci] ?? [];
+                        $carrerasCount = $carrerasCountByCi[$ci] ?? 0;
+                        $busqText = strtolower(($inst['nombre_institucion'] ?? '') . ' ' . ($inst['descripcion'] ?? ''));
+                    ?>
+                        <div class="inst-card item-institucion" data-cat="especiales" data-busqueda="<?php echo htmlspecialchars($busqText); ?>">
+                            <div>
+                                <div class="inst-card-top">
+                                    <div class="inst-avatar">
+                                        <?php if (!empty($inst['foto_perfil'])): ?>
+                                            <img src="<?php echo htmlspecialchars($inst['foto_perfil']); ?>" alt="Logo">
+                                        <?php else: ?>
+                                            <span class="inst-avatar-placeholder">⭐</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="inst-card-meta">
+                                        <span class="inst-badge-cat cat-badge-especial">Especial / Idiomas</span>
+                                        <h3 class="inst-card-title"><?php echo htmlspecialchars($inst['nombre_institucion']); ?></h3>
+                                    </div>
+                                </div>
+
+                                <p class="inst-desc-preview"><?php echo htmlspecialchars($inst['descripcion'] ?: 'Programas especializados, certificaciones internacionales y desarrollo de talentos.'); ?></p>
+
+                                <div class="inst-stats-row">
+                                    <span class="inst-stat-pill">📍 <?php echo count($sedes); ?> <?php echo count($sedes) === 1 ? 'Sede' : 'Sedes'; ?></span>
+                                    <span class="inst-stat-pill">🎓 <?php echo $carrerasCount; ?> Programas</span>
+                                    <?php if (!empty($inst['verificado'])): ?>
+                                        <span class="inst-stat-pill" style="color: #34d399;">✓ Oficial</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <div class="inst-card-actions">
+                                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
+                                    Ver Perfil y Carreras →
+                                </a>
+                                <?php if (!empty($inst['sitio_web'])): ?>
+                                    <a href="<?php echo htmlspecialchars($inst['sitio_web']); ?>" target="_blank" class="link-sitio-ext">Sitio Web ↗</a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
     </div>
 
-    <script>
-        function filtrarSedes() {
-            let input = document.getElementById('buscador').value.toLowerCase();
-            let tarjetas = document.getElementsByClassName('card-inst');
+    <!-- ========================================== -->
+    <!-- CONTENIDO 2: PUBLICACIONES (PUBLICIDADES)  -->
+    <!-- ========================================== -->
+    <div id="seccionPublicaciones" style="<?php echo ($tabActivo === 'publicaciones') ? 'display: block;' : 'display: none;'; ?>">
+        
+        <!-- Buscador para Publicaciones -->
+        <div class="search-container">
+            <span class="search-icon-pos">🔍</span>
+            <input type="text" id="buscadorPub" class="search-input-styled" placeholder="Buscar avisos o promociones por institución, título o tema (ej. becas, inscripciones, descuento)..." onkeyup="filtrarPublicaciones()">
+        </div>
 
-            for (let i = 0; i < tarjetas.length; i++) {
-                let texto = tarjetas[i].getAttribute('data-nombre').toLowerCase();
-                if (texto.includes(input)) {
-                    tarjetas[i].style.display = "";
+        <div class="publicaciones-container">
+            <?php if (empty($publicaciones)): ?>
+                <div class="empty-placeholder-box">
+                    <div class="icon">📰</div>
+                    <h3 style="color: #ffffff; margin-bottom: 8px;">No hay publicaciones disponibles en este momento</h3>
+                    <p>Las instituciones registradas aún no han publicado nuevos comunicados o afiches publicitarios.</p>
+                </div>
+            <?php else: ?>
+                <div class="pub-feed-grid">
+                    <?php foreach ($publicaciones as $pub): 
+                        $pubSearchText = strtolower(($pub['nombre_institucion'] ?? '') . ' ' . ($pub['titulo'] ?? '') . ' ' . ($pub['descripcion'] ?? ''));
+                    ?>
+                        <div class="pub-card item-publicacion" data-busqueda="<?php echo htmlspecialchars($pubSearchText); ?>">
+                            
+                            <!-- Cabecera de la Publicación -->
+                            <div class="pub-header">
+                                <div class="pub-author-avatar">
+                                    <?php if (!empty($pub['foto_perfil'])): ?>
+                                        <img src="<?php echo htmlspecialchars($pub['foto_perfil']); ?>" alt="Logo">
+                                    <?php else: ?>
+                                        <span style="font-size: 20px;">🏛️</span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="pub-author-info">
+                                    <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($pub['CI_usu']); ?>" class="pub-author-name" title="<?php echo htmlspecialchars($pub['nombre_institucion']); ?>">
+                                        <?php echo htmlspecialchars($pub['nombre_institucion']); ?>
+                                        <?php if (!empty($pub['verificado'])): ?>
+                                            <span style="color: #34d399; font-size: 13px;" title="Verificada">✓</span>
+                                        <?php endif; ?>
+                                    </a>
+                                    <div class="pub-time">
+                                        <span>📅 <?php echo date('d/m/Y H:i', strtotime($pub['fecha'])); ?></span>
+                                    </div>
+                                </div>
+                                <span class="pub-badge-ad">Publicidad</span>
+                            </div>
+
+                            <!-- Foto o Afiche Publicitario -->
+                            <?php if (!empty($pub['imagen'])): ?>
+                                <div class="pub-image-box" onclick="abrirLightbox('<?php echo htmlspecialchars($pub['imagen']); ?>')">
+                                    <img src="<?php echo htmlspecialchars($pub['imagen']); ?>" alt="<?php echo htmlspecialchars($pub['titulo']); ?>">
+                                    <span class="pub-zoom-pill">🔍 Clic para ampliar</span>
+                                </div>
+                            <?php endif; ?>
+
+                            <!-- Contenido del Anuncio -->
+                            <div class="pub-body">
+                                <h3 class="pub-title"><?php echo htmlspecialchars($pub['titulo']); ?></h3>
+                                <?php if (!empty($pub['descripcion'])): ?>
+                                    <p class="pub-text"><?php echo nl2br(htmlspecialchars($pub['descripcion'])); ?></p>
+                                <?php endif; ?>
+
+                                <!-- Acciones del Anuncio -->
+                                <div class="pub-footer">
+                                    <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($pub['CI_usu']); ?>" class="btn-pub-action">
+                                        🏛️ Ver Institución
+                                    </a>
+
+                                    <?php if (!empty($pub['telefono'])): ?>
+                                        <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $pub['telefono']); ?>" target="_blank" class="btn-pub-action" style="color: #34d399; border-color: rgba(16, 185, 129, 0.3);">
+                                            💬 Contactar WhatsApp
+                                        </a>
+                                    <?php endif; ?>
+
+                                    <?php if (!empty($pub['sitio_web'])): ?>
+                                        <a href="<?php echo htmlspecialchars($pub['sitio_web']); ?>" target="_blank" class="btn-pub-action">
+                                            🌐 Sitio Web ↗
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+    </div>
+
+    <!-- Modal Lightbox para Ampliar Fotos de Publicaciones -->
+    <div id="modalLightbox" class="modal-lightbox" onclick="cerrarLightbox()">
+        <button class="modal-close-btn" onclick="cerrarLightbox()">&times;</button>
+        <img id="imgLightbox" src="" alt="Publicidad Ampliada" onclick="event.stopPropagation()">
+    </div>
+
+</div>
+
+<script>
+    // Cambio entre los 2 botones principales ("instituciones disponibles" vs "publicaciones")
+    function cambiarPestana(tipo) {
+        const btnDisp = document.getElementById('btnTabDisponibles');
+        const btnPub = document.getElementById('btnTabPublicaciones');
+        const secDisp = document.getElementById('seccionDisponibles');
+        const secPub = document.getElementById('seccionPublicaciones');
+
+        if (tipo === 'publicaciones') {
+            btnDisp.classList.remove('active');
+            btnPub.classList.add('active');
+            secDisp.style.display = 'none';
+            secPub.style.display = 'block';
+        } else {
+            btnPub.classList.remove('active');
+            btnDisp.classList.add('active');
+            secPub.style.display = 'none';
+            secDisp.style.display = 'block';
+        }
+
+        // Actualizar URL sin recargar
+        const url = new URL(window.location);
+        url.searchParams.set('tab', tipo);
+        window.history.replaceState({}, '', url);
+    }
+
+    // Filtro por sub-categorías de Catálogo (Públicas, Privadas, Técnicos, Especiales)
+    function filtrarCategoria(cat, elemento) {
+        const chips = document.querySelectorAll('.chip-cat-btn');
+        chips.forEach(c => c.classList.remove('active'));
+        elemento.classList.add('active');
+
+        const bloques = ['publicas', 'privadas', 'tecnicos', 'especiales'];
+        bloques.forEach(b => {
+            const el = document.getElementById('bloque-' + b);
+            if (el) {
+                if (cat === 'todas' || cat === b) {
+                    el.style.display = 'block';
                 } else {
-                    tarjetas[i].style.display = "none";
+                    el.style.display = 'none';
                 }
             }
+        });
+    }
+
+    // Buscador en tiempo real de Instituciones
+    function filtrarInstituciones() {
+        const query = document.getElementById('buscadorInst').value.toLowerCase().trim();
+        const items = document.querySelectorAll('.item-institucion');
+
+        items.forEach(card => {
+            const data = card.getAttribute('data-busqueda') || '';
+            if (data.includes(query)) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Buscador en tiempo real de Publicaciones / Publicidades
+    function filtrarPublicaciones() {
+        const query = document.getElementById('buscadorPub').value.toLowerCase().trim();
+        const items = document.querySelectorAll('.item-publicacion');
+
+        items.forEach(card => {
+            const data = card.getAttribute('data-busqueda') || '';
+            if (data.includes(query)) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Lightbox modal para afiches
+    function abrirLightbox(src) {
+        const modal = document.getElementById('modalLightbox');
+        const img = document.getElementById('imgLightbox');
+        img.src = src;
+        modal.classList.add('active');
+    }
+
+    function cerrarLightbox() {
+        const modal = document.getElementById('modalLightbox');
+        modal.classList.remove('active');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            cerrarLightbox();
         }
-    </script>
-</body>
-</html>
+    });
+</script>

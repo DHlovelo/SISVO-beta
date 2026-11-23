@@ -3,59 +3,124 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $nombreInstitucion = $_SESSION['nombre'] ?? $_SESSION['nombre_institucion'] ?? 'Institución';
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Sedes - SISVO</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Gestión de Sedes - SISVOX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <script>
+        (function() {
+            var s = localStorage.getItem('sisvo_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', s);
+        })();
+    </script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background-color: #0b0b0b; color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-primary); 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
         
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 25px 60px; max-width: 1400px; width: 100%; margin: 0 auto; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-        .logo { font-size: 22px; font-weight: 700; letter-spacing: 1px; color: #ffffff; text-decoration: none; }
-        .logo span { color: #3b82f6; }
-        .nav-links { display: flex; gap: 25px; align-items: center; }
-        .nav-links a { color: #9ca3af; text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
-        .nav-links a:hover, .nav-links a.active { color: #ffffff; }
-        .nav-links a.logout { color: #ef4444; font-weight: 600; }
+        .navbar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 16px 36px; 
+            max-width: 1400px; 
+            width: 100%; 
+            margin: 0 auto; 
+            border-bottom: 1px solid var(--border-subtle); 
+            background: var(--bg-navbar);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { 
+            font-size: 22px; 
+            font-weight: 800; 
+            letter-spacing: 0.5px; 
+            color: var(--text-primary); 
+            text-decoration: none; 
+            display: inline-flex;
+            align-items: center;
+        }
+        .logo span { color: var(--primary-500); }
+        .logo-inst-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: var(--primary-soft, rgba(59, 130, 246, 0.15));
+            color: var(--primary-400, #60a5fa);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 3px 9px;
+            border-radius: 6px;
+            vertical-align: middle;
+            margin-left: 8px;
+            display: inline-block;
+        }
 
-        main { flex: 1; max-width: 1260px; width: 100%; margin: 0 auto; padding: 40px 20px; }
+        .nav-links { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            font-size: 14px; 
+            font-weight: 500; 
+            transition: color 0.2s, background-color 0.2s; 
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        .nav-links a:hover { color: var(--text-primary); background: var(--bg-card-hover); }
+        .nav-links a.active { color: var(--primary-400); background: var(--primary-soft); font-weight: 600; }
+        .nav-links a.logout { color: var(--accent-rose); font-weight: 600; }
+
+        main { flex: 1; max-width: 1260px; width: 100%; margin: 0 auto; padding: 35px 20px; }
 
         .alert { padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; }
-        .alert-success { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); color: #4ade80; }
-        .alert-error { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+        .alert-success { background: var(--accent-emerald-soft); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--accent-emerald); }
+        .alert-error { background: var(--accent-rose-soft); border: 1px solid rgba(239, 68, 68, 0.3); color: var(--accent-rose); }
 
         .card {
-            background-color: #141414;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 16px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
             padding: 30px;
             margin-bottom: 30px;
+            box-shadow: var(--shadow-card);
         }
-        .card h2 { font-size: 20px; margin-bottom: 6px; color: #ffffff; }
-        .card p.subtitle { color: #9ca3af; font-size: 14px; margin-bottom: 22px; }
+        .card h2 { font-size: 20px; margin-bottom: 6px; color: var(--text-primary); }
+        .card p.subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 22px; }
 
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .form-group { display: flex; flex-direction: column; margin-bottom: 4px; }
         .form-group.full { grid-column: span 2; }
-        label { font-size: 13px; color: #9ca3af; margin-bottom: 8px; font-weight: 500; display: block; }
+        label { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 500; display: block; }
         input {
             width: 100%;
-            background: #0b0b0b;
-            border: 1px solid rgba(255,255,255,0.15);
-            color: #ffffff;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
             padding: 12px 16px;
             border-radius: 10px;
             font-size: 14px;
             outline: none;
+            transition: all 0.2s;
+            box-sizing: border-box;
+            font-family: inherit;
         }
-        input:focus { border-color: #3b82f6; }
+        input:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px var(--primary-glow); }
         
         .btn-save {
-            background: #3b82f6;
-            color: #ffffff;
+            background: var(--btn-accent-bg);
+            color: var(--btn-accent-text);
             border: none;
             padding: 12px 28px;
             border-radius: 30px;
@@ -63,52 +128,67 @@ $nombreInstitucion = $_SESSION['nombre'] ?? $_SESSION['nombre_institucion'] ?? '
             cursor: pointer;
             margin-top: 20px;
             font-size: 14px;
-            transition: background 0.2s;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px var(--primary-glow);
         }
-        .btn-save:hover { background: #2563eb; }
+        .btn-save:hover { background: var(--btn-accent-hover); transform: translateY(-1px); }
 
         /* Tabla */
         .table-responsive { width: 100%; overflow-x: auto; margin-top: 10px; }
         table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
-        th { color: #9ca3af; font-weight: 600; }
-        td { color: #ffffff; }
+        th, td { padding: 14px 12px; border-bottom: 1px solid var(--border-subtle); font-size: 14px; }
+        th { color: var(--text-muted); font-weight: 600; }
+        td { color: var(--text-primary); }
         
         .btn-del {
-            background: rgba(239,68,68,0.15);
-            color: #ef4444;
+            background: var(--accent-rose-soft);
+            color: var(--accent-rose);
             border: 1px solid rgba(239,68,68,0.3);
             padding: 6px 14px;
             border-radius: 20px;
             cursor: pointer;
             font-size: 13px;
             transition: 0.2s;
+            text-decoration: none;
         }
-        .btn-del:hover { background: #ef4444; color: #ffffff; }
-        .link-map { color: #3b82f6; text-decoration: none; font-weight: 500; }
+        .btn-del:hover { background: var(--accent-rose); color: #ffffff; }
+        .link-map { color: var(--primary-400); text-decoration: none; font-weight: 500; }
         .link-map:hover { text-decoration: underline; }
 
-        footer { border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center; padding: 25px; color: #6b7280; font-size: 13px; }
+        footer { border-top: 1px solid var(--border-subtle); text-align: center; padding: 25px; color: var(--text-muted); font-size: 13px; }
 
         @media (max-width: 768px) {
             .form-grid { grid-template-columns: 1fr; }
             .form-group.full { grid-column: span 1; }
-            .navbar { padding: 20px; flex-direction: column; gap: 15px; }
+            .navbar { padding: 16px 20px; }
         }
     </style>
 </head>
 <body>
 
-     <header class="navbar">
-        <a href="#" class="logo">SIS<span>VO</span></a>
+    <header class="navbar">
+        <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="logo">
+            SIS<span>VO</span>
+            <span class="logo-inst-tag">Institucional</span>
+        </a>
         <nav class="nav-links">
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias">Inicio</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=carreras">Carreras</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes">Sedes</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias" class="active">Convocatorias</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion">Inicio</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras">Carreras</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes" class="active">Sedes</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias">Convocatorias</a>
             <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas">Becas</a>
-            <a href="#" style="color: #3b82f6; font-weight: 600; cursor: default;"><?php echo htmlspecialchars($nombreInstitucion); ?></a>
-            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir (<?php echo htmlspecialchars($nombreInstitucion); ?>)</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta">Mi Cuenta</a>
+
+            <!-- Selector de Tema Claro / Oscuro -->
+            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-label">Oscuro</span>
+            </button>
+
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" style="color: var(--primary-400); font-weight: 600;" title="Ir a Mi Cuenta">
+                🏛️ <?php echo htmlspecialchars($nombreInstitucion); ?>
+            </a>
+            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir</a>
         </nav>
     </header>
 
@@ -178,27 +258,27 @@ $nombreInstitucion = $_SESSION['nombre'] ?? $_SESSION['nombre_institucion'] ?? '
                     <tbody>
                         <?php if (empty($sedes)): ?>
                             <tr>
-                                <td colspan="6" style="color: #9ca3af; text-align: center; padding: 24px;">
-                                    Aún no has registrado ninguna sede.
+                                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No tienes sedes registradas aún. Agrega la primera arriba.
                                 </td>
                             </tr>
                         <?php else: ?>
-                            <?php foreach ($sedes as $sede): ?>
+                            <?php foreach ($sedes as $s): ?>
                                 <tr>
-                                    <td><strong><?= htmlspecialchars($sede['nombre_sede']) ?></strong></td>
-                                    <td><?= htmlspecialchars($sede['ciudad']) ?></td>
-                                    <td><?= htmlspecialchars($sede['direccion']) ?></td>
-                                    <td><?= htmlspecialchars($sede['telefono_sede'] ?: '-') ?></td>
+                                    <td><strong><?= htmlspecialchars($s['nombre_sede']) ?></strong></td>
+                                    <td><?= htmlspecialchars($s['ciudad']) ?></td>
+                                    <td><?= htmlspecialchars($s['direccion']) ?></td>
+                                    <td><?= htmlspecialchars($s['telefono_sede'] ?? '-') ?></td>
                                     <td>
-                                        <?php if (!empty($sede['url_maps'])): ?>
-                                            <a href="<?= htmlspecialchars($sede['url_maps']) ?>" target="_blank" class="link-map">Ver mapa ↗</a>
+                                        <?php if (!empty($s['url_maps'])): ?>
+                                            <a href="<?= htmlspecialchars($s['url_maps']) ?>" target="_blank" class="link-map">Ver mapa ↗</a>
                                         <?php else: ?>
-                                            <span style="color: #6b7280;">-</span>
+                                            <span style="color: var(--text-dim);">-</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                        <form action="/SISVOX/PUBLIC/index.php?route=institucion_eliminar_sede" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar esta sede?');">
-                                            <input type="hidden" name="id_sede" value="<?= (int) $sede['id_sede'] ?>">
+                                        <form action="/SISVOX/PUBLIC/index.php?route=institucion_eliminar_sede" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta sede? Las carreras asignadas quedarán sin sede.');">
+                                            <input type="hidden" name="id_sede" value="<?= $s['id_sede'] ?>">
                                             <button type="submit" class="btn-del">Eliminar</button>
                                         </form>
                                     </td>
@@ -211,7 +291,10 @@ $nombreInstitucion = $_SESSION['nombre'] ?? $_SESSION['nombre_institucion'] ?? '
         </div>
     </main>
 
-    <footer>SISVO - Proyecto de Programación &copy; 2026</footer>
+    <footer>
+        <p>&copy; <?= date('Y') ?> SISVOX - Portal Institucional</p>
+    </footer>
 
+    <script src="/SISVOX/PUBLIC/js/theme.js"></script>
 </body>
 </html>

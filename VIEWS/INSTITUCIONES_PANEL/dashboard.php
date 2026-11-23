@@ -3,277 +3,504 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
+$nombreInstitucion = $institucion['nombre_institucion'] ?? ($_SESSION['nombre'] ?? 'Institución');
+$ciUsu = $_SESSION['CI_usu'] ?? '';
+$tipoInst = $institucion['tipo_institucion'] ?? 'Educación Superior';
+$stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas' => 0, 'anuncios' => 0];
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Institucional - SISVOX</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <script>
+        (function() {
+            var s = localStorage.getItem('sisvo_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', s);
+        })();
+    </script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            background-color: #0b0b0b;
-            color: #ffffff;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
             font-family: 'Plus Jakarta Sans', sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
-        /* Barra de navegación idéntica a la vista de usuario */
         .navbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 25px 60px;
+            padding: 16px 36px;
             max-width: 1400px;
             width: 100%;
             margin: 0 auto;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--bg-navbar);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
-        .logo { font-size: 22px; font-weight: 700; letter-spacing: 1px; color: #ffffff; text-decoration: none; }
-        .logo span { color: #3b82f6; }
+        .logo { 
+            font-size: 22px; 
+            font-weight: 800; 
+            letter-spacing: 0.5px; 
+            color: var(--text-primary); 
+            text-decoration: none; 
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo span { color: var(--primary-500); }
+        .logo-inst-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: var(--primary-soft, rgba(59, 130, 246, 0.15));
+            color: var(--primary-400, #60a5fa);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 3px 9px;
+            border-radius: 6px;
+            vertical-align: middle;
+        }
         
         .nav-links {
             display: flex;
-            gap: 25px;
+            gap: 16px;
             align-items: center;
+            flex-wrap: wrap;
         }
         .nav-links a {
-            color: #9ca3af;
+            color: var(--text-muted);
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;
-            transition: color 0.2s;
+            transition: color 0.2s, background-color 0.2s;
+            padding: 6px 12px;
+            border-radius: 8px;
         }
-        .nav-links a:hover, .nav-links a.active {
-            color: #ffffff;
+        .nav-links a:hover {
+            color: var(--text-primary);
+            background: var(--bg-card-hover);
+        }
+        .nav-links a.active {
+            color: var(--primary-400);
+            background: var(--primary-soft);
+            font-weight: 600;
         }
         .nav-links a.logout {
-            color: #ef4444;
+            color: var(--accent-rose);
             font-weight: 600;
         }
 
         main {
             flex: 1;
-            max-width: 1260px;
+            max-width: 1280px;
             width: 100%;
             margin: 0 auto;
-            padding: 40px 20px;
+            padding: 35px 20px 60px 20px;
         }
 
-        .welcome-box {
-            background: #141414;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        /* Hero Welcome Box */
+        .welcome-hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 32px 36px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .welcome-hero-info h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .welcome-hero-info p {
+            color: var(--text-muted);
+            font-size: 14.5px;
+            line-height: 1.5;
+            max-width: 720px;
+        }
+        .welcome-badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 600;
+            background: var(--bg-body);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+        .badge-verified {
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        /* Casilla requerida exactamente por el usuario */
+        .casilla-institucional {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(139, 92, 246, 0.10) 100%);
+            border: 2px solid var(--primary-500);
+            border-radius: 18px;
+            padding: 26px 32px;
+            margin-bottom: 35px;
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+        .casilla-icon {
+            font-size: 44px;
+            flex-shrink: 0;
+            background: var(--primary-soft);
+            width: 72px;
+            height: 72px;
             border-radius: 16px;
-            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .casilla-content {
+            flex: 1;
+        }
+        .casilla-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--primary-400);
+            margin-bottom: 6px;
+        }
+        .casilla-quote {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.45;
+            margin-bottom: 6px;
+            font-style: italic;
+        }
+        .casilla-sub {
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* Grid de Estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
             margin-bottom: 35px;
         }
-        .welcome-box h1 { font-size: 26px; margin-bottom: 8px; color: #3b82f6; }
-        .welcome-box p { color: #9ca3af; font-size: 15px; line-height: 1.5; }
-
-        .grid-layout {
-            display: grid;
-            grid-template-columns: 400px 1fr;
-            gap: 30px;
-        }
-        @media (max-width: 968px) {
-            .grid-layout { grid-template-columns: 1fr; }
-        }
-
-        .card-panel {
-            background: #141414;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            padding: 30px;
-            height: fit-content;
+            padding: 22px;
+            text-decoration: none;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-card);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
-        .card-panel h3 { font-size: 18px; margin-bottom: 20px; color: #ffffff; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 12px; }
-        
-        .form-group { margin-bottom: 18px; }
-        .form-group label { display: block; margin-bottom: 6px; font-size: 13px; color: #9ca3af; font-weight: 500; }
-        .form-control {
-            width: 100%;
-            padding: 12px;
-            background: #0b0b0b;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            color: #fff;
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-500);
+            box-shadow: 0 8px 24px var(--primary-glow);
+        }
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .stat-icon {
+            font-size: 26px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stat-num {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .stat-label {
             font-size: 14px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .form-control:focus { border-color: #3b82f6; }
-        textarea.form-control { resize: vertical; min-height: 110px; }
-        
-        .btn-submit {
-            background-color: #3b82f6;
-            color: #ffffff;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 30px;
             font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            font-size: 14px;
-            transition: background 0.2s;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
         }
-        .btn-submit:hover { background-color: #2563eb; }
+        .stat-link-text {
+            font-size: 12.5px;
+            color: var(--primary-400);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
 
-        .alert {
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 14px;
+        /* Sección Acerca de SISVO */
+        .about-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 30px;
         }
-        .alert-success { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
-        .alert-error { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .about-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .about-header h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .about-card {
+            background: var(--bg-body);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 22px;
+        }
+        .about-card-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+        .about-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .about-card p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
 
         footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid var(--border-subtle);
             text-align: center;
             padding: 25px;
-            color: #6b7280;
+            color: var(--text-muted);
             font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .casilla-institucional { flex-direction: column; text-align: center; padding: 20px; }
+            .welcome-hero { padding: 20px; }
         }
     </style>
 </head>
 <body>
 
+    <!-- Header Navbar Institucional -->
     <header class="navbar">
-        <a href="#" class="logo">SIS<span>VO</span></a>
+        <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="logo">
+            SIS<span>VO</span>
+            <span class="logo-inst-tag">Institucional</span>
+        </a>
         <nav class="nav-links">
             <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="active">Inicio</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=carreras">Carreras</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=sedes">Sedes</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=convocatorias">Convocatorias</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=becas">Becas</a>
-            <a href="#" style="color: #3b82f6; font-weight: 600; cursor: default;"><?php echo htmlspecialchars($nombreInstitucion); ?></a>
-            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir (<?php echo htmlspecialchars($nombreInstitucion); ?>)</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras">Carreras</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes">Sedes</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias">Convocatorias</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas">Becas</a>
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta">Mi Cuenta</a>
+
+            <!-- Selector de Modo Claro / Oscuro -->
+            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-label">Oscuro</span>
+            </button>
+
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" style="color: var(--primary-400); font-weight: 600;" title="Ir a Configuración de Cuenta">
+                🏛️ <?php echo htmlspecialchars($nombreInstitucion); ?>
+            </a>
+            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir</a>
         </nav>
     </header>
 
     <main>
-        <div class="welcome-box">
-            <h1>Gestión de Convocatorias y Becas</h1>
-            <p>Desde este panel oficial puedes publicar oportunidades académicas, exámenes de admisión o becas. Las tarjetas a la derecha muestran en tiempo real exactamente lo que tus postulantes visualizarán.</p>
-        </div>
-
-        <?php if (isset($_GET['exito']) && $_GET['exito'] === 'creado'): ?>
-            <div class="alert alert-success">¡Convocatoria publicada con éxito y disponible para los estudiantes!</div>
-        <?php endif; ?>
-
-        <?php if (isset($_GET['error']) && $_GET['error'] === 'campos_vacios'): ?>
-            <div class="alert alert-error">Por favor, complete todos los campos obligatorios del formulario.</div>
-        <?php endif; ?>
-
-        <div class="grid-layout">
-            <div class="card-panel">
-                <h3>Publicar Nueva Convocatoria</h3>
-                <form action="/SISVOX/PUBLIC/index.php?route=guardar_convocatoria" method="POST">
-                    <div class="form-group">
-                        <label>Título de la Convocatoria / Beca</label>
-                        <input type="text" name="titulo" class="form-control" required placeholder="Ej. Beca Excelencia Académica 2026">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Categoría</label>
-                        <select name="categoria" class="form-control" required>
-                            <option value="">Seleccione una categoría</option>
-                            <option value="Admision">Examen de Admisión</option>
-                            <option value="Beca">Beca de Estudio</option>
-                            <option value="Curso">Curso Especial / Taller</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Fecha Límite / Cierre</label>
-                        <input type="date" name="fecha_cierre" class="form-control" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Descripción y Requisitos</label>
-                        <textarea name="descripcion" class="form-control" required placeholder="Detalle los requisitos, beneficios y pasos para postularse..."></textarea>
-                    </div>
-
-                    <button type="submit" class="btn-submit">Publicar Convocatoria</button>
-                </form>
+        
+        <!-- Mensaje de Bienvenida Institucional -->
+        <div class="welcome-hero">
+            <div class="welcome-hero-info">
+                <h1>¡Bienvenido a SISVO Institucional, <?= htmlspecialchars($nombreInstitucion) ?>! 👋</h1>
+                <p>
+                    Gestiona de manera centralizada la oferta académica de tu institución en Bolivia. Desde este panel podrás administrar carreras, sedes, convocatorias de admisión, becas de estudio y anuncios promocionales que se publican directamente ante miles de estudiantes postulantes.
+                </p>
+                <div class="welcome-badges">
+                    <span class="badge-pill badge-verified">✓ Institución Verificada</span>
+                    <span class="badge-pill">🏢 <?= htmlspecialchars($tipoInst) ?></span>
+                    <span class="badge-pill">🪪 Código: <?= htmlspecialchars($ciUsu) ?></span>
+                </div>
             </div>
-
-            <div class="card-panel">
-                <h3>Tus Convocatorias y Becas Publicadas</h3>
-
-                <?php if (empty($convocatorias) && empty($becas)): ?>
-                    <div style="padding: 30px; background: #0b0b0b; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); text-align: center; color: #6b7280; font-size: 14px;">
-                        Aún no has realizado ninguna publicación. ¡Usa el formulario de la izquierda para crear la primera!
-                    </div>
-                <?php else: ?>
-                    <div style="display: flex; flex-direction: column; gap: 16px; max-height: 650px; overflow-y: auto; padding-right: 5px;">
-                        
-                        <?php if (!empty($convocatorias)): ?>
-                            <?php foreach ($convocatorias as $conv): ?>
-                                <div style="background: #0b0b0b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
-                                    <div>
-                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                            <span style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">
-                                                <?= htmlspecialchars($conv['nombre_institucion'] ?? $nombreInstitucion) ?>
-                                            </span>
-                                            <span style="color: #9ca3af; font-size: 11px;">Convocatoria</span>
-                                        </div>
-                                        <h4 style="color: #ffffff; font-size: 16px; font-weight: 600; margin-bottom: 8px;"><?= htmlspecialchars($conv['titulo']) ?></h4>
-                                        <?php if (!empty($conv['categoria'])): ?>
-                                            <div style="display: inline-block; background: rgba(59, 130, 246, 0.1); color: #60a5fa; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px;">
-                                                Categoría: <?= htmlspecialchars($conv['categoria']) ?>
-                                            </div>
-                                        <?php endif; ?>
-                                        <p style="color: #9ca3af; font-size: 13px; line-height: 1.5; margin-bottom: 12px;"><?= nl2br(htmlspecialchars($conv['descripcion'])) ?></p>
-                                    </div>
-                                    <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                                        <span style="color: #6b7280; font-size: 12px;">Cierre: <?= htmlspecialchars($conv['fecha_cierre']) ?></span>
-                                        <span style="color: #10b981; font-size: 11px; font-weight: 500;">● Visible para estudiantes</span>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-
-                        <?php if (!empty($becas)): ?>
-                            <?php foreach ($becas as $beca): ?>
-                                <div style="background: #0b0b0b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
-                                    <div>
-                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                            <span style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">
-                                                <?= htmlspecialchars($beca['nombre_institucion'] ?? $nombreInstitucion) ?>
-                                            </span>
-                                            <span style="background: rgba(16, 185, 129, 0.1); color: #10b981; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px;">Beca</span>
-                                        </div>
-                                        <h4 style="color: #ffffff; font-size: 16px; font-weight: 600; margin-bottom: 8px;"><?= htmlspecialchars($beca['titulo']) ?></h4>
-                                        <p style="color: #9ca3af; font-size: 13px; line-height: 1.5; margin-bottom: 10px;"><?= nl2br(htmlspecialchars($beca['descripcion'])) ?></p>
-                                        <?php if (!empty($beca['requisitos'])): ?>
-                                            <p style="color: #d1d5db; font-size: 12px; background: #141414; padding: 8px; border-radius: 6px; margin-bottom: 10px;">
-                                                <strong style="color: #3b82f6;">Requisitos:</strong> <?= nl2br(htmlspecialchars($beca['requisitos'])) ?>
-                                            </p>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                                        <span style="color: #6b7280; font-size: 12px;">Cierre: <?= htmlspecialchars($beca['fecha_cierre']) ?></span>
-                                        <span style="color: #10b981; font-size: 11px; font-weight: 500;">● Visible para estudiantes</span>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-
-                    </div>
-                <?php endif; ?>
+            <div>
+                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?= urlencode($ciUsu) ?>" target="_blank" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 22px; border-radius: 30px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px var(--primary-glow);">
+                    <span>👁️ Ver Perfil Público</span> <span>↗</span>
+                </a>
             </div>
         </div>
+
+        <!-- Casilla Solicitada por el Usuario -->
+        <div class="casilla-institucional">
+            <div class="casilla-icon">🏛️</div>
+            <div class="casilla-content">
+                <div class="casilla-badge">PROPÓSITO ACADÉMICO OFICIAL</div>
+                <blockquote class="casilla-quote">
+                    "sisvo institucional es dirigido a instituciones academicas con el fin de ayudar a estudiantes a ecoger su futuro"
+                </blockquote>
+                <p class="casilla-sub">
+                    Trabajamos junto a universidades públicas, privadas e institutos técnicos para ofrecer a los estudiantes bolivianos información certera, oportuna y respaldada sobre su futuro académico y profesional.
+                </p>
+            </div>
+        </div>
+
+        <!-- Resumen de Métricas / Panel de Botones Rápidos -->
+        <div class="stats-grid">
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras" class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <div class="stat-icon">🎓</div>
+                        <div class="stat-num"><?= $stats['carreras'] ?></div>
+                    </div>
+                    <div class="stat-label">Carreras Registradas</div>
+                </div>
+                <div class="stat-link-text">Administrar Carreras →</div>
+            </a>
+
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes" class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <div class="stat-icon">📍</div>
+                        <div class="stat-num"><?= $stats['sedes'] ?></div>
+                    </div>
+                    <div class="stat-label">Sedes y Campus</div>
+                </div>
+                <div class="stat-link-text">Gestionar Sedes →</div>
+            </a>
+
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias" class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <div class="stat-icon">📢</div>
+                        <div class="stat-num"><?= $stats['convocatorias'] ?></div>
+                    </div>
+                    <div class="stat-label">Convocatorias de Admisión</div>
+                </div>
+                <div class="stat-link-text">Publicar Convocatorias →</div>
+            </a>
+
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas" class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <div class="stat-icon">💡</div>
+                        <div class="stat-num"><?= $stats['becas'] ?></div>
+                    </div>
+                    <div class="stat-label">Becas Vigentes</div>
+                </div>
+                <div class="stat-link-text">Gestionar Becas →</div>
+            </a>
+
+            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <div class="stat-icon">🖼️</div>
+                        <div class="stat-num"><?= $stats['anuncios'] ?></div>
+                    </div>
+                    <div class="stat-label">Afiches y Publicidades</div>
+                </div>
+                <div class="stat-link-text">Mi Cuenta y Anuncios →</div>
+            </a>
+        </div>
+
+        <!-- Sección Acerca de SISVO -->
+        <section class="about-section">
+            <div class="about-header">
+                <span style="font-size: 28px;">ℹ️</span>
+                <div>
+                    <h2>Acerca de SISVO (Sistema Integrado de Vocación y Orientación)</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin: 0;">Plataforma nacional de articulación vocacional y educación superior en Bolivia.</p>
+                </div>
+            </div>
+
+            <p style="color: var(--text-secondary); font-size: 14.5px; line-height: 1.7; margin-bottom: 20px;">
+                <strong>SISVO</strong> es una plataforma integral desarrollada para orientar a estudiantes de secundaria, bachilleres y jóvenes profesionales en la toma de una de las decisiones más trascendentales de sus vidas: la elección de su carrera profesional. A través de la evaluación científica psicométrica MBTI de 93 preguntas, orientación con inteligencia artificial y un directorio verificado de instituciones académicas, SISVO reduce la deserción universitaria y conecta el talento juvenil con la educación superior boliviana.
+            </p>
+
+            <div class="about-grid">
+                <div class="about-card">
+                    <span class="about-card-icon">🎯</span>
+                    <h3>Orientación Vocacional MBTI</h3>
+                    <p>Los estudiantes completan un test psicométrico exhaustivo de 93 reactivos que evalúa sus 4 dimensiones de personalidad para recomendarles carreras afines a su potencial real.</p>
+                </div>
+
+                <div class="about-card">
+                    <span class="about-card-icon">🤝</span>
+                    <h3>Conexión con Instituciones</h3>
+                    <p>Permite a universidades públicas, privadas e institutos técnicos difundir de manera oficial sus carreras, sedes, planes de estudio, convocatorias de admisión y becas vigentes.</p>
+                </div>
+
+                <div class="about-card">
+                    <span class="about-card-icon">🌟</span>
+                    <h3>Transparencia e Igualdad</h3>
+                    <p>Facilita a postulantes de todas las regiones de Bolivia el acceso democrático y gratuito a información académica validada, fechas de inscripción y oportunidades de becas de estudio.</p>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <footer>
-        SISVO - Proyecto de Programación &copy; 2026
+        <p>&copy; <?php echo date('Y'); ?> SISVOX - Sistema Integrado de Vocación y Orientación Profesional. Todos los derechos reservados.</p>
     </footer>
 
+    <script src="/SISVOX/PUBLIC/js/theme.js"></script>
 </body>
 </html>

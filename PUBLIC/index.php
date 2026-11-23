@@ -86,6 +86,13 @@ switch ($route) {
         break;
 
     case 'mi_cuenta':
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+        $rolActual = $_SESSION['user_rol'] ?? $_SESSION['rol'] ?? ($_SESSION['usuario']['rol'] ?? '');
+        if ($rolActual === 'institucion') {
+            require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+            (new PanelInstitucionController())->cuenta();
+            break;
+        }
         require_once __DIR__ . '/../APP/Controllers/PerfilController.php';
         $controller = new PerfilController();
         $controller->index();
@@ -98,9 +105,14 @@ switch ($route) {
         (new CarrerasController())->index();
         break;
 
-case 'instituciones':
-        require_once __DIR__ . '/../APP/Controllers/SedeController.php';
-        (new SedeController())->index();
+    case 'instituciones':
+        require_once __DIR__ . '/../APP/Controllers/InstitucionController.php';
+        (new InstitucionController())->index();
+        break;
+
+    case 'ver_institucion':
+        require_once __DIR__ . '/../APP/Controllers/InstitucionController.php';
+        (new InstitucionController())->verPerfil();
         break;
    case 'convocatorias':
         require_once __DIR__ . '/../APP/Controllers/ConvocatoriaController.php';
@@ -118,8 +130,13 @@ case 'instituciones':
         break;
 
     case 'test':
-        require_once __DIR__ . '/../app/Controllers/TestController.php';
+        require_once __DIR__ . '/../APP/Controllers/TestController.php';
         (new TestController())->index();
+        break;
+
+    case 'guardar_test':
+        require_once __DIR__ . '/../APP/Controllers/TestController.php';
+        (new TestController())->guardar();
         break;
 
     case 'acerca':
@@ -156,6 +173,7 @@ case 'instituciones':
         break;
 
 //--- PANEL DE CONTROL DE INSTITUCIONES
+    case 'institucion/dashboard':
     case 'panel_institucion':
         require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
         (new PanelInstitucionController())->index();
@@ -170,6 +188,11 @@ case 'instituciones':
         require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
         (new PanelInstitucionController())->storeBeca();
         break;
+
+    case 'institucion_eliminar_beca':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->deleteBeca();
+        break;
         
     case 'institucion_convocatorias':
         require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
@@ -179,6 +202,11 @@ case 'instituciones':
     case 'guardar_convocatoria':
         require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
         (new PanelInstitucionController())->storeConvocatoria();
+        break;
+
+    case 'institucion_eliminar_convocatoria':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->deleteConvocatoria();
         break;
     
     case 'institucion_sedes':
@@ -194,6 +222,43 @@ case 'instituciones':
     case 'institucion_eliminar_sede':
         require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
         (new PanelInstitucionController())->deleteSede();
+        break;
+
+    case 'institucion_carreras':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->carreras();
+        break;
+
+    case 'guardar_carrera':
+    case 'institucion_guardar_carrera':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->storeCarrera();
+        break;
+
+    case 'institucion_eliminar_carrera':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->deleteCarrera();
+        break;
+
+    //--- PERFIL Y ANUNCIOS DE LA INSTITUCIÓN
+    case 'institucion_cuenta':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->cuenta();
+        break;
+
+    case 'institucion_actualizar_cuenta':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->actualizarCuenta();
+        break;
+
+    case 'institucion_guardar_anuncio':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->guardarAnuncio();
+        break;
+
+    case 'institucion_eliminar_anuncio':
+        require_once __DIR__ . '/../APP/Controllers/PanelInstitucionController.php';
+        (new PanelInstitucionController())->eliminarAnuncio();
         break;
 
     // --- PANEL DE ADMINISTRACIÓN

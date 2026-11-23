@@ -17,75 +17,82 @@ $navItems = [
 $navActivo = $navActivo ?? '';
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= adm_h($tituloPagina ?? 'Administración') ?> - SISVOX</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <script>
+        (function() {
+            var s = localStorage.getItem('sisvo_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', s);
+        })();
+    </script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background:#0b0b0b; color:#fff; font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; display:flex; flex-direction:column; }
-        .navbar { display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; padding:20px 40px; max-width:1400px; width:100%; margin:0 auto; border-bottom:1px solid rgba(255,255,255,.08); }
-        .logo { font-size:22px; font-weight:700; letter-spacing:1px; color:#fff; text-decoration:none; }
-        .logo span { color:#3b82f6; }
-        .logo small { font-size:11px; color:#9ca3af; margin-left:8px; font-weight:500; letter-spacing:0; }
-        .nav-links { display:flex; gap:22px; align-items:center; flex-wrap:wrap; }
-        .nav-links a { color:#9ca3af; text-decoration:none; font-size:14px; font-weight:500; }
-        .nav-links a:hover, .nav-links a.active { color:#fff; }
-        .nav-links a.active { border-bottom:2px solid #3b82f6; padding-bottom:3px; }
-        .nav-links a.logout { color:#ef4444; font-weight:600; }
+        body { background:var(--bg-body); color:var(--text-primary); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; display:flex; flex-direction:column; transition: background-color 0.25s ease, color 0.25s ease; }
+        .navbar { display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; padding:20px 40px; max-width:1400px; width:100%; margin:0 auto; border-bottom:1px solid var(--border-subtle); background: var(--bg-navbar); }
+        .logo { font-size:22px; font-weight:700; letter-spacing:1px; color:var(--text-primary); text-decoration:none; }
+        .logo span { color:var(--primary-500); }
+        .logo small { font-size:11px; color:var(--text-muted); margin-left:8px; font-weight:500; letter-spacing:0; }
+        .nav-links { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+        .nav-links a { color:var(--text-muted); text-decoration:none; font-size:14px; font-weight:500; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color:var(--text-primary); }
+        .nav-links a.active { border-bottom:2px solid var(--primary-500); padding-bottom:3px; font-weight:600; }
+        .nav-links a.logout { color:var(--accent-rose); font-weight:600; }
         main { flex:1; max-width:1260px; width:100%; margin:0 auto; padding:35px 20px; }
-        h1 { font-size:26px; margin-bottom:6px; }
-        .sub { color:#9ca3af; font-size:14px; margin-bottom:25px; }
-        .card { background:#141414; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:24px; margin-bottom:24px; }
-        .card h3 { font-size:16px; margin-bottom:14px; }
+        h1 { font-size:26px; margin-bottom:6px; color:var(--text-primary); }
+        .sub { color:var(--text-muted); font-size:14px; margin-bottom:25px; }
+        .card { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:18px; padding:24px; margin-bottom:24px; box-shadow: var(--shadow-card); }
+        .card h3 { font-size:16px; margin-bottom:14px; color:var(--text-primary); }
         .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:24px; }
-        .stat { background:#141414; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:20px; text-decoration:none; color:#fff; display:block; }
-        .stat:hover { border-color:#3b82f6; }
+        .stat { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:16px; padding:20px; text-decoration:none; color:var(--text-primary); display:block; box-shadow: var(--shadow-card); transition: transform 0.2s, border-color 0.2s; }
+        .stat:hover { border-color:var(--primary-500); transform: translateY(-2px); }
         .stat b { font-size:30px; display:block; }
-        .stat span { color:#9ca3af; font-size:13px; }
-        .stat.warn b { color:#f59e0b; } .stat.danger b { color:#ef4444; }
+        .stat span { color:var(--text-muted); font-size:13px; }
+        .stat.warn b { color:var(--accent-amber); } .stat.danger b { color:var(--accent-rose); }
         .table-wrap { overflow-x:auto; }
         table { width:100%; border-collapse:collapse; font-size:14px; }
-        th { text-align:left; color:#9ca3af; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.1); white-space:nowrap; }
-        td { padding:12px; border-bottom:1px solid rgba(255,255,255,.05); vertical-align:top; }
-        tr:hover td { background:rgba(255,255,255,.02); }
+        th { text-align:left; color:var(--text-muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px; padding:10px 12px; border-bottom:1px solid var(--border-medium); white-space:nowrap; }
+        td { padding:12px; border-bottom:1px solid var(--border-subtle); vertical-align:top; color:var(--text-primary); }
+        tr:hover td { background:var(--primary-soft); }
         .acciones { display:flex; gap:8px; align-items:center; white-space:nowrap; }
-        .btn { display:inline-block; background:#3b82f6; color:#fff; border:none; padding:9px 18px; border-radius:30px; font-weight:600; font-size:13px; cursor:pointer; text-decoration:none; font-family:inherit; }
-        .btn:hover { background:#2563eb; }
-        .btn.sec { background:transparent; border:1px solid rgba(255,255,255,.2); color:#d1d5db; }
-        .btn.sec:hover { border-color:#fff; color:#fff; }
-        .btn.del { background:transparent; border:1px solid rgba(239,68,68,.5); color:#ef4444; }
-        .btn.del:hover { background:rgba(239,68,68,.12); }
+        .btn { display:inline-block; background:var(--primary-500); color:#fff; border:none; padding:9px 18px; border-radius:30px; font-weight:600; font-size:13px; cursor:pointer; text-decoration:none; font-family:inherit; transition: background 0.2s; }
+        .btn:hover { background:var(--primary-600); }
+        .btn.sec { background:transparent; border:1px solid var(--border-medium); color:var(--text-secondary); }
+        .btn.sec:hover { border-color:var(--primary-500); color:var(--primary-500); }
+        .btn.del { background:transparent; border:1px solid rgba(239,68,68,.5); color:var(--accent-rose); }
+        .btn.del:hover { background:var(--accent-rose-soft); }
         .btn.sm { padding:6px 14px; font-size:12px; }
         .form-group { margin-bottom:18px; }
-        .form-group label { display:block; margin-bottom:6px; font-size:13px; color:#9ca3af; font-weight:500; }
-        .form-control { width:100%; padding:11px 12px; background:#0b0b0b; border:1px solid rgba(255,255,255,.12); border-radius:8px; color:#fff; font-size:14px; font-family:inherit; outline:none; }
-        .form-control:focus { border-color:#3b82f6; }
+        .form-group label { display:block; margin-bottom:6px; font-size:13px; color:var(--text-secondary); font-weight:500; }
+        .form-control { width:100%; padding:11px 12px; background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; color:var(--text-primary); font-size:14px; font-family:inherit; outline:none; }
+        .form-control:focus { border-color:var(--primary-500); box-shadow: 0 0 0 3px var(--primary-glow); }
         textarea.form-control { min-height:120px; resize:vertical; }
-        .hint { font-size:12px; color:#6b7280; margin-top:5px; }
+        .hint { font-size:12px; color:var(--text-dim); margin-top:5px; }
         .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; }
         @media (max-width:760px) { .grid-2 { grid-template-columns:1fr; } .navbar { padding:16px 20px; } }
         .alert { padding:12px 18px; border-radius:8px; margin-bottom:20px; font-size:14px; }
-        .alert.ok { background:rgba(16,185,129,.1); color:#10b981; border:1px solid rgba(16,185,129,.25); }
-        .alert.error { background:rgba(239,68,68,.1); color:#f87171; border:1px solid rgba(239,68,68,.25); }
-        .alert.info { background:rgba(59,130,246,.1); color:#60a5fa; border:1px solid rgba(59,130,246,.25); }
+        .alert.ok { background:var(--accent-emerald-soft); color:var(--accent-emerald); border:1px solid rgba(16,185,129,.25); }
+        .alert.error { background:var(--accent-rose-soft); color:var(--accent-rose); border:1px solid rgba(239,68,68,.25); }
+        .alert.info { background:var(--primary-soft); color:var(--primary-400); border:1px solid rgba(59,130,246,.25); }
         .alert ul { margin:6px 0 0 18px; }
         .toolbar { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-bottom:18px; }
         .toolbar .form-group { margin-bottom:0; }
-        .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; background:rgba(156,163,175,.15); color:#d1d5db; }
-        .badge.green { background:rgba(16,185,129,.15); color:#34d399; }
-        .badge.red { background:rgba(239,68,68,.15); color:#f87171; }
-        .badge.blue { background:rgba(59,130,246,.15); color:#60a5fa; }
-        .badge.amber { background:rgba(245,158,11,.15); color:#fbbf24; }
-        .pager { display:flex; gap:8px; align-items:center; justify-content:center; margin-top:18px; color:#9ca3af; font-size:13px; }
-        details summary { cursor:pointer; color:#60a5fa; font-size:13px; }
+        .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; background:var(--bg-input); color:var(--text-muted); border:1px solid var(--border-subtle); }
+        .badge.green { background:var(--accent-emerald-soft); color:var(--accent-emerald); border-color:rgba(16,185,129,.3); }
+        .badge.red { background:var(--accent-rose-soft); color:var(--accent-rose); border-color:rgba(239,68,68,.3); }
+        .badge.blue { background:var(--primary-soft); color:var(--primary-400); border-color:rgba(59,130,246,.3); }
+        .badge.amber { background:var(--accent-amber-soft); color:var(--accent-amber); border-color:rgba(245,158,11,.3); }
+        .pager { display:flex; gap:8px; align-items:center; justify-content:center; margin-top:18px; color:var(--text-muted); font-size:13px; }
+        details summary { cursor:pointer; color:var(--primary-400); font-size:13px; }
         .diff { margin-top:8px; font-size:13px; }
         .diff td, .diff th { padding:6px 10px; }
-        .old { color:#f87171; } .new { color:#34d399; }
-        .muted { color:#6b7280; font-size:13px; }
-        footer { border-top:1px solid rgba(255,255,255,.08); text-align:center; padding:22px; color:#6b7280; font-size:13px; }
+        .old { color:var(--accent-rose); } .new { color:var(--accent-emerald); }
+        .muted { color:var(--text-muted); font-size:13px; }
+        footer { border-top:1px solid var(--border-subtle); text-align:center; padding:22px; color:var(--text-muted); font-size:13px; }
     </style>
 </head>
 <body>
@@ -95,6 +102,13 @@ $navActivo = $navActivo ?? '';
         <?php foreach ($navItems as $clave => [$texto, $url]): ?>
             <a href="<?= $url ?>" class="<?= $navActivo === $clave ? 'active' : '' ?>"><?= $texto ?></a>
         <?php endforeach; ?>
+
+        <!-- Selector de Tema Claro / Oscuro -->
+        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
+            <span class="theme-icon">🌙</span>
+            <span class="theme-label">Oscuro</span>
+        </button>
+
         <span class="muted">👤 <?= adm_h($admin['nombre'] ?? '') ?></span>
         <a href="<?= $baseAdm ?>?route=logout" class="logout">Cerrar sesión</a>
     </nav>

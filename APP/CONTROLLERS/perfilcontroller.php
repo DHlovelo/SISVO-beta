@@ -50,13 +50,19 @@ class PerfilController {
         }
 
         $usuario = [];
+        $testResultado = null;
         if ($ci_usu) {
             $stmt = $pdo->prepare("SELECT * FROM nuevo_usu WHERE ci_usu = ?");
             $stmt->execute([$ci_usu]);
             $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            $stmtTest = $pdo->prepare("SELECT * FROM test_resultados WHERE CI_usu = ?");
+            $stmtTest->execute([$ci_usu]);
+            $testResultado = $stmtTest->fetch(PDO::FETCH_ASSOC);
         }
 
         $GLOBALS['usuario'] = $usuario;
+        $GLOBALS['test_resultado'] = $testResultado;
         $GLOBALS['mensaje_perfil'] = $mensaje;
         $_GET['route'] = 'mi_cuenta';
 

@@ -295,7 +295,7 @@ class AuthController
                 header("Location: /SISVOX/PUBLIC/index.php?route=admin_dashboard");
                 break;
             case 'institucion':
-                header("Location: /SISVOX/PUBLIC/index.php?route=institucion/dashboard");
+                header("Location: /SISVOX/PUBLIC/index.php?route=panel_institucion");
                 break;
             case 'usuario':
             default:
