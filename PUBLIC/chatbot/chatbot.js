@@ -1,6 +1,5 @@
-const SISVOV_BASE_URL = new URL('.', document.currentScript?.src || window.location.href);
-const SISVOV_CHAT_ENDPOINT = new URL('api/chat.php', SISVOV_BASE_URL).href;
-const SISVOV_REPORT_ENDPOINT = new URL('guardar_reporte.php', SISVOV_BASE_URL).href;
+const SISVOV_CHAT_ENDPOINT = '/SISVOX/api/chatbot/mensaje';
+const SISVOV_REPORT_ENDPOINT = '/SISVOX/api/chatbot/reporte';
 
 let chatHistory = [];
 let chatSessionId = newSessionId();
@@ -14,16 +13,18 @@ function newSessionId() {
 
 function appendMessage(text, sender) {
     const list = document.getElementById('messages-list');
+    if (!list) return;
     const message = document.createElement('div');
     message.className = `message-bubble ${sender} fade-in`;
     message.textContent = text;
     list.appendChild(message);
     const body = document.getElementById('chat-body');
-    body.scrollTop = body.scrollHeight;
+    if (body) body.scrollTop = body.scrollHeight;
 }
 
 function showTyping(show) {
-    document.getElementById('typing-indicator').classList.toggle('d-none', !show);
+    const el = document.getElementById('typing-indicator');
+    if (el) el.classList.toggle('d-none', !show);
 }
 
 function setChatStatus(online) {
@@ -39,6 +40,7 @@ function setChatStatus(online) {
 async function processUserInput() {
     if (chatBusy) return;
     const input = document.getElementById('user-input');
+    if (!input) return;
     const query = input.value.trim();
     if (!query) return;
     if (query.length > 500) {
@@ -47,11 +49,14 @@ async function processUserInput() {
     }
     const generation = chatGeneration;
     input.value = '';
-    document.getElementById('user-bubble-text').textContent = query;
-    document.getElementById('user-speech-bubble').classList.remove('opacity-0');
+    const userBubbleText = document.getElementById('user-bubble-text');
+    const userSpeechBubble = document.getElementById('user-speech-bubble');
+    if (userBubbleText) userBubbleText.textContent = query;
+    if (userSpeechBubble) userSpeechBubble.classList.remove('opacity-0');
     appendMessage(query, 'user');
     chatBusy = true;
-    document.getElementById('send-btn').disabled = true;
+    const sendBtn = document.getElementById('send-btn');
+    if (sendBtn) sendBtn.disabled = true;
     showTyping(true);
     const previousHistory = chatHistory.slice(-6);
     chatHistory.push({ role: 'user', content: query });
@@ -73,7 +78,8 @@ async function processUserInput() {
         }
         const reply = String(data.reply || '').trim();
         if (!reply) throw new Error('n8n devolvió una respuesta vacía.');
-        document.getElementById('robot-bubble-text').textContent = reply;
+        const robotBubbleText = document.getElementById('robot-bubble-text');
+        if (robotBubbleText) robotBubbleText.textContent = reply;
         appendMessage(reply, 'bot');
         chatHistory.push({ role: 'assistant', content: reply });
         chatHistory = chatHistory.slice(-12);
@@ -84,13 +90,14 @@ async function processUserInput() {
             ? 'La consulta tardó demasiado. Verifica que n8n esté iniciado e inténtalo de nuevo.'
             : (error.message || 'No se pudo conectar con n8n.');
         appendMessage(message, 'bot');
-        document.getElementById('robot-bubble-text').textContent = 'No pude conectarme al motor de respuestas.';
+        const robotBubbleText = document.getElementById('robot-bubble-text');
+        if (robotBubbleText) robotBubbleText.textContent = 'No pude conectarme al motor de respuestas.';
         setChatStatus(false);
     } finally {
         clearTimeout(timeout);
         if (generation === chatGeneration) {
             chatBusy = false;
-            document.getElementById('send-btn').disabled = false;
+            if (sendBtn) sendBtn.disabled = false;
             showTyping(false);
             input.focus();
         }
@@ -99,13 +106,16 @@ async function processUserInput() {
 
 function sendQuickMessage(text) {
     if (chatBusy) return;
-    document.getElementById('chat-modal').classList.remove('hidden');
-    document.getElementById('user-input').value = text;
+    const modal = document.getElementById('chat-modal');
+    const input = document.getElementById('user-input');
+    if (modal) modal.classList.remove('hidden');
+    if (input) input.value = text;
     processUserInput();
 }
 
 function setupVoiceButton() {
     const voiceButton = document.getElementById('voice-btn');
+    if (!voiceButton) return;
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
         voiceButton.title = 'Reconocimiento de voz no disponible en este navegador';
@@ -124,7 +134,8 @@ function setupVoiceButton() {
     recognition.addEventListener('end', () => voiceButton.classList.remove('voice-listening'));
     recognition.addEventListener('result', event => {
         const text = event.results[0][0].transcript;
-        document.getElementById('user-input').value = text;
+        const input = document.getElementById('user-input');
+        if (input) input.value = text;
         processUserInput();
     });
     recognition.addEventListener('error', () => {
@@ -145,7 +156,7 @@ async function submitMaintenanceReport(event) {
         const response = await fetch(SISVOV_REPORT_ENDPOINT, {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type':'application/json', 'X-SISVOV-CLIENT':'web' },
+            headers: { 'Content-Type': 'application/json', 'X-SISVOV-CLIENT': 'web' },
             body: JSON.stringify({
                 tipo: document.getElementById('report-type').value,
                 email: document.getElementById('report-email').value.trim(),
@@ -155,7 +166,7 @@ async function submitMaintenanceReport(event) {
         const data = await response.json();
         if (!response.ok || data.status !== 'success') throw new Error(data.message || 'No se pudo enviar el reporte.');
         alertBox.className = 'alert alert-success mt-3';
-        alertBox.textContent = `Reporte Nº ${data.id_reporte} guardado correctamente. Gracias por ayudarnos a mejorar SISVOV.`;
+        alertBox.textContent = `Reporte Nº ${data.id_reporte} guardado correctamente. Gracias por ayudarnos a mejorar SISVO.`;
         form.reset();
     } catch (error) {
         alertBox.className = 'alert alert-danger mt-3';
@@ -167,27 +178,101 @@ async function submitMaintenanceReport(event) {
     }
 }
 
+function openMaintenanceModal() {
+    const modal = document.getElementById('maintenanceModal');
+    const backdrop = document.getElementById('maintenanceModalBackdrop');
+    if (modal) {
+        modal.classList.remove('d-none');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+    if (backdrop) backdrop.classList.remove('d-none');
+}
+
+function closeMaintenanceModal() {
+    const modal = document.getElementById('maintenanceModal');
+    const backdrop = document.getElementById('maintenanceModalBackdrop');
+    if (modal) {
+        modal.classList.add('d-none');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+    if (backdrop) backdrop.classList.add('d-none');
+}
+
+window.openSisvoChat = function () {
+    const modal = document.getElementById('chat-modal');
+    const userInput = document.getElementById('user-input');
+    if (modal) {
+        modal.classList.remove('hidden');
+        if (userInput) setTimeout(() => userInput.focus(), 60);
+    }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('chat-modal');
-    document.getElementById('chat-toggle-btn').addEventListener('click', () => modal.classList.toggle('hidden'));
-    document.getElementById('close-chat-btn').addEventListener('click', () => modal.classList.add('hidden'));
-    document.getElementById('clear-chat-btn').addEventListener('click', () => {
-        chatGeneration++;
-        chatSessionId = newSessionId();
-        chatHistory = [];
-        chatBusy = false;
-        document.getElementById('send-btn').disabled = false;
-        document.getElementById('messages-list').replaceChildren();
-        document.getElementById('robot-bubble-text').textContent = '¡Hola! Conversación reiniciada. ¿En qué puedo ayudarte?';
-        document.getElementById('user-bubble-text').textContent = '...';
-        document.getElementById('user-speech-bubble').classList.add('opacity-0');
-        showTyping(false);
-        document.getElementById('user-input').focus();
+    const toggleBtn = document.getElementById('chat-toggle-btn');
+    const closeBtn = document.getElementById('close-chat-btn');
+    const clearBtn = document.getElementById('clear-chat-btn');
+    const sendBtn = document.getElementById('send-btn');
+    const userInput = document.getElementById('user-input');
+    const maintForm = document.getElementById('maintenance-form');
+
+    if (toggleBtn && modal) {
+        toggleBtn.addEventListener('click', () => {
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden') && userInput) {
+                setTimeout(() => userInput.focus(), 60);
+            }
+        });
+    }
+    if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+    }
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            chatGeneration++;
+            chatSessionId = newSessionId();
+            chatHistory = [];
+            chatBusy = false;
+            if (sendBtn) sendBtn.disabled = false;
+            const list = document.getElementById('messages-list');
+            if (list) list.replaceChildren();
+            const robotText = document.getElementById('robot-bubble-text');
+            if (robotText) robotText.textContent = '¡Hola! Conversación reiniciada. ¿En qué puedo ayudarte?';
+            const userText = document.getElementById('user-bubble-text');
+            if (userText) userText.textContent = '...';
+            const userBubble = document.getElementById('user-speech-bubble');
+            if (userBubble) userBubble.classList.add('opacity-0');
+            showTyping(false);
+            if (userInput) userInput.focus();
+        });
+    }
+    if (sendBtn) sendBtn.addEventListener('click', processUserInput);
+    if (userInput) {
+        userInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') { event.preventDefault(); processUserInput(); }
+        });
+    }
+    if (maintForm) maintForm.addEventListener('submit', submitMaintenanceReport);
+
+    document.querySelectorAll('[data-sisvo-modal-target="#maintenanceModal"]').forEach(btn => {
+        btn.addEventListener('click', openMaintenanceModal);
     });
-    document.getElementById('send-btn').addEventListener('click', processUserInput);
-    document.getElementById('user-input').addEventListener('keydown', event => {
-        if (event.key === 'Enter') { event.preventDefault(); processUserInput(); }
+    document.querySelectorAll('[data-sisvo-modal-dismiss="true"]').forEach(btn => {
+        btn.addEventListener('click', closeMaintenanceModal);
     });
-    document.getElementById('maintenance-form').addEventListener('submit', submitMaintenanceReport);
+    const maintModal = document.getElementById('maintenanceModal');
+    if (maintModal) {
+        maintModal.addEventListener('click', event => {
+            if (event.target === maintModal) closeMaintenanceModal();
+        });
+    }
+    const maintBackdrop = document.getElementById('maintenanceModalBackdrop');
+    if (maintBackdrop) {
+        maintBackdrop.addEventListener('click', closeMaintenanceModal);
+    }
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeMaintenanceModal();
+    });
+
     setupVoiceButton();
 });

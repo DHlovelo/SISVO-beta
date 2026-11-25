@@ -7,9 +7,9 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Convocatorias - SISVOX</title>
+    <title>Gestión de Convocatorias - SISVO</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <link rel="stylesheet" href="/SISVOX/css/theme.css?v=3">
     <script>
         (function() {
             var s = localStorage.getItem('sisvo_theme') || 'dark';
@@ -180,31 +180,7 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
 </head>
 <body>
 
-    <header class="navbar">
-        <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="logo">
-            SIS<span>VO</span>
-            <span class="logo-inst-tag">Institucional</span>
-        </a>
-        <nav class="nav-links">
-            <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion">Inicio</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras">Carreras</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes">Sedes</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias" class="active">Convocatorias</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas">Becas</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta">Mi Cuenta</a>
-
-            <!-- Selector de Tema Claro / Oscuro -->
-            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
-                <span class="theme-icon">🌙</span>
-                <span class="theme-label">Oscuro</span>
-            </button>
-
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" style="color: var(--primary-400); font-weight: 600;" title="Ir a Mi Cuenta">
-                🏛️ <?php echo htmlspecialchars($nombreInstitucion); ?>
-            </a>
-            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir</a>
-        </nav>
-    </header>
+    <?php $instNavActivo = 'convocatorias'; require __DIR__ . '/_navbar.php'; ?>
 
     <main>
         <div class="welcome-box">
@@ -224,7 +200,7 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
         <div class="grid-layout">
             <div class="card-panel">
                 <h3>Publicar Nueva Convocatoria</h3>
-                <form action="/SISVOX/PUBLIC/index.php?route=guardar_convocatoria" method="POST">
+                <form action="/SISVOX/institucion/guardar_convocatoria" method="POST">
                     <div class="form-group">
                         <label>Título de la Convocatoria *</label>
                         <input type="text" name="titulo" class="form-control" required placeholder="Ej. Examen de Admisión PSA 2026">
@@ -266,7 +242,7 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
                                         <span style="font-size: 11px; font-weight: 700; color: var(--primary-400); background: var(--primary-soft); padding: 2px 8px; border-radius: 6px; display: inline-block; margin-bottom: 4px;"><?= htmlspecialchars($conv['categoria']) ?></span>
                                         <h4 style="color: var(--text-primary); font-size: 16px; font-weight: 700;"><?= htmlspecialchars($conv['titulo']) ?></h4>
                                     </div>
-                                    <form action="/SISVOX/PUBLIC/index.php?route=institucion_eliminar_convocatoria" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta convocatoria?');">
+                                    <form action="/SISVOX/institucion/eliminar_convocatoria" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta convocatoria?');">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($conv['id']) ?>">
                                         <button type="submit" class="btn-del">Eliminar</button>
                                     </form>
@@ -285,9 +261,15 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
     </main>
 
     <footer>
-        <p>&copy; <?= date('Y') ?> SISVOX - Portal Institucional</p>
+        <p>&copy; <?= date('Y') ?> SISVO - Portal Institucional</p>
     </footer>
 
-    <script src="/SISVOX/PUBLIC/js/theme.js"></script>
+    <script src="/SISVOX/js/theme.js"></script>
+    <?php
+        $widgetPath = __DIR__ . '/../COMPONENTS/chatbot_widget.php';
+        if (file_exists($widgetPath)) {
+            include $widgetPath;
+        }
+    ?>
 </body>
 </html>

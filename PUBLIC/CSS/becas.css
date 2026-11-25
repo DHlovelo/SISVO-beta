@@ -178,6 +178,39 @@
     color: var(--text-primary);
 }
 
+.beca-fecha-label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+}
+
+.beca-fecha-valor {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.beca-btn {
+    background: var(--primary-soft);
+    color: var(--primary-400);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.beca-btn:hover {
+    background: var(--brand-gradient);
+    color: #ffffff;
+    border-color: transparent;
+    transform: translateY(-1px);
+}
+
 .becas-vacio {
     grid-column: 1 / -1;
     text-align: center;

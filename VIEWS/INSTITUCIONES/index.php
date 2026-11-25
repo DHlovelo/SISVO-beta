@@ -22,28 +22,30 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             max-width: 1150px;
             margin: 0 auto;
             padding: 10px 0 60px 0;
-            color: #e5e7eb;
+            color: var(--text-primary);
             font-family: inherit;
         }
 
         .inst-header-hero {
             text-align: center;
             margin-bottom: 30px;
-            padding: 30px 20px;
-            background: radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.12), transparent 70%);
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 34px 24px;
+            background: radial-gradient(circle at 50% 20%, var(--primary-soft), transparent 72%), var(--bg-card);
+            backdrop-filter: blur(14px);
+            border-radius: 22px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
         }
         .inst-header-hero h1 {
             font-size: 32px;
-            font-weight: 700;
-            color: #ffffff;
+            font-weight: 800;
+            color: var(--text-primary);
             margin-bottom: 10px;
             letter-spacing: -0.5px;
         }
         .inst-header-hero p {
             font-size: 15px;
-            color: #9ca3af;
+            color: var(--text-muted);
             max-width: 680px;
             margin: 0 auto;
             line-height: 1.6;
@@ -55,36 +57,39 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             justify-content: center;
             gap: 15px;
             margin-bottom: 35px;
+            flex-wrap: wrap;
         }
         .tab-btn-main {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 14px 28px;
-            border-radius: 50px;
-            background: #141414;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #9ca3af;
+            padding: 13px 28px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-medium);
+            color: var(--text-muted);
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
+            font-family: inherit;
             transition: all 0.25s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            box-shadow: var(--shadow-card);
         }
         .tab-btn-main:hover {
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.25);
+            color: var(--text-primary);
+            border-color: var(--primary-500);
             transform: translateY(-2px);
         }
         .tab-btn-main.active {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            border-color: #3b82f6;
+            background: var(--brand-gradient);
+            border-color: transparent;
             color: #ffffff;
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+            box-shadow: 0 8px 22px var(--primary-glow);
         }
         .tab-badge {
-            background: rgba(255, 255, 255, 0.2);
+            background: var(--primary-soft);
+            color: var(--primary-400);
             padding: 2px 9px;
             border-radius: 12px;
             font-size: 12px;
@@ -97,31 +102,33 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
 
         /* Buscador General */
         .search-container {
-            margin-bottom: 30px;
+            margin-bottom: 28px;
             position: relative;
         }
         .search-input-styled {
             width: 100%;
             padding: 15px 20px 15px 48px;
-            background: #141414;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 14px;
-            color: #fff;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            color: var(--text-primary);
             font-size: 15px;
+            font-family: inherit;
             outline: none;
+            box-shadow: var(--shadow-card);
             transition: border-color 0.2s, box-shadow 0.2s;
             box-sizing: border-box;
         }
         .search-input-styled:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px var(--primary-glow);
         }
         .search-icon-pos {
             position: absolute;
             left: 18px;
             top: 50%;
             transform: translateY(-50%);
-            color: #6b7280;
+            color: var(--text-muted);
             font-size: 18px;
             pointer-events: none;
         }
@@ -135,25 +142,26 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             margin-bottom: 30px;
         }
         .chip-cat-btn {
-            background: #121212;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #9ca3af;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
             padding: 8px 18px;
-            border-radius: 30px;
+            border-radius: 999px;
             font-size: 13px;
             font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
             white-space: nowrap;
             transition: all 0.2s;
         }
         .chip-cat-btn:hover {
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            border-color: var(--border-medium);
         }
         .chip-cat-btn.active {
-            background: rgba(59, 130, 246, 0.15);
-            border-color: #3b82f6;
-            color: #60a5fa;
+            background: var(--primary-soft);
+            border-color: var(--primary-500);
+            color: var(--primary-400);
         }
 
         /* Secciones de Catálogo */
@@ -166,23 +174,23 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             justify-content: space-between;
             margin-bottom: 20px;
             padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid var(--border-subtle);
         }
         .catalogo-section-title h2 {
             font-size: 20px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--text-primary);
             display: flex;
             align-items: center;
             gap: 10px;
         }
         .catalogo-section-title .count-pill {
-            background: rgba(255, 255, 255, 0.07);
-            color: #9ca3af;
-            font-size: 13px;
-            font-weight: 600;
-            padding: 3px 10px;
-            border-radius: 20px;
+            background: var(--primary-soft);
+            color: var(--primary-400);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
         }
 
         /* Grid de Instituciones */
@@ -192,19 +200,21 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             gap: 24px;
         }
         .inst-card {
-            background: #141414;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
             padding: 24px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
         }
         .inst-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.45);
+            box-shadow: var(--shadow-pop);
         }
         .inst-card-top {
             display: flex;
@@ -214,9 +224,9 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
         .inst-avatar {
             width: 60px;
             height: 60px;
-            border-radius: 14px;
-            background: #1e1e1e;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -240,25 +250,25 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            padding: 2px 8px;
+            padding: 3px 9px;
             border-radius: 6px;
             margin-bottom: 6px;
         }
-        .cat-badge-publica { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-        .cat-badge-privada { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
-        .cat-badge-tecnico { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-        .cat-badge-especial { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .cat-badge-publica { background: var(--primary-soft); color: var(--primary-400); }
+        .cat-badge-privada { background: var(--accent-purple-soft); color: var(--accent-purple); }
+        .cat-badge-tecnico { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+        .cat-badge-especial { background: var(--accent-amber-soft); color: var(--accent-amber); }
 
         .inst-card-title {
             font-size: 17px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--text-primary);
             line-height: 1.35;
         }
         .inst-desc-preview {
-            font-size: 13px;
-            color: #9ca3af;
-            line-height: 1.5;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
             margin-bottom: 16px;
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -267,17 +277,17 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
         }
         .inst-stats-row {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             margin-bottom: 18px;
             font-size: 12px;
-            color: #cbd5e1;
+            color: var(--text-secondary);
         }
         .inst-stat-pill {
-            background: #0b0b0b;
+            background: var(--bg-input);
             padding: 5px 10px;
             border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
             display: inline-flex;
             align-items: center;
             gap: 5px;
@@ -288,15 +298,15 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             align-items: center;
             gap: 10px;
             padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            border-top: 1px solid var(--border-subtle);
             flex-wrap: wrap;
         }
         .btn-ver-perfil {
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
+            background: var(--primary-soft);
+            color: var(--primary-400);
             border: 1px solid rgba(59, 130, 246, 0.3);
             padding: 8px 16px;
-            border-radius: 20px;
+            border-radius: 999px;
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
@@ -306,19 +316,19 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             gap: 6px;
         }
         .btn-ver-perfil:hover {
-            background: #2563eb;
+            background: var(--brand-gradient);
             color: #ffffff;
-            border-color: #2563eb;
+            border-color: transparent;
         }
         .link-sitio-ext {
-            color: #9ca3af;
+            color: var(--text-muted);
             font-size: 13px;
             text-decoration: none;
             font-weight: 500;
             transition: color 0.2s;
         }
         .link-sitio-ext:hover {
-            color: #ffffff;
+            color: var(--text-primary);
         }
 
         /* --- SECCIÓN PUBLICACIONES (PUBLICIDADES) --- */
@@ -333,18 +343,19 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             gap: 26px;
         }
         .pub-card {
-            background: #141414;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
         }
         .pub-card:hover {
             transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.18);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            border-color: var(--border-medium);
+            box-shadow: var(--shadow-pop);
         }
         .pub-header {
             padding: 18px 20px 14px 20px;
@@ -355,9 +366,9 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
         .pub-author-avatar {
             width: 44px;
             height: 44px;
-            border-radius: 10px;
-            background: #1f1f1f;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -376,7 +387,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
         .pub-author-name {
             font-size: 14px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--text-primary);
             text-decoration: none;
             display: block;
             white-space: nowrap;
@@ -385,20 +396,20 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             transition: color 0.2s;
         }
         .pub-author-name:hover {
-            color: #60a5fa;
+            color: var(--primary-400);
         }
         .pub-time {
             font-size: 12px;
-            color: #9ca3af;
+            color: var(--text-muted);
             display: flex;
             align-items: center;
             gap: 4px;
         }
         .pub-badge-ad {
-            background: rgba(236, 72, 153, 0.15);
-            color: #f472b6;
+            background: rgba(236, 72, 153, 0.14);
+            color: #ec4899;
             border: 1px solid rgba(236, 72, 153, 0.25);
-            padding: 2px 7px;
+            padding: 3px 8px;
             border-radius: 6px;
             font-size: 10px;
             font-weight: 700;
@@ -408,7 +419,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
         .pub-image-box {
             width: 100%;
             height: 240px;
-            background: #090909;
+            background: var(--bg-input);
             overflow: hidden;
             position: relative;
             cursor: pointer;
@@ -445,13 +456,13 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
         .pub-title {
             font-size: 18px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--text-primary);
             margin-bottom: 10px;
             line-height: 1.4;
         }
         .pub-text {
             font-size: 14px;
-            color: #d1d5db;
+            color: var(--text-secondary);
             line-height: 1.6;
             margin-bottom: 18px;
             flex: 1;
@@ -461,16 +472,16 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             justify-content: space-between;
             align-items: center;
             padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            border-top: 1px solid var(--border-subtle);
             flex-wrap: wrap;
             gap: 8px;
         }
         .btn-pub-action {
-            background: #1f1f1f;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #cbd5e1;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
             padding: 7px 14px;
-            border-radius: 20px;
+            border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
             text-decoration: none;
@@ -480,18 +491,18 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             transition: all 0.2s;
         }
         .btn-pub-action:hover {
-            background: #2563eb;
+            background: var(--brand-gradient);
             color: #ffffff;
-            border-color: #2563eb;
+            border-color: transparent;
         }
 
         .empty-placeholder-box {
             text-align: center;
             padding: 60px 20px;
-            background: #141414;
-            border: 1px dashed rgba(255, 255, 255, 0.1);
+            background: var(--bg-card);
+            border: 1px dashed var(--border-medium);
             border-radius: 18px;
-            color: #9ca3af;
+            color: var(--text-muted);
         }
         .empty-placeholder-box .icon {
             font-size: 42px;
@@ -620,7 +631,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
                             </div>
 
                             <div class="inst-card-actions">
-                                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
+                                <a href="/SISVOX/ver_institucion?ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
                                     Ver Perfil y Carreras →
                                 </a>
                                 <?php if (!empty($inst['sitio_web'])): ?>
@@ -677,7 +688,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
                             </div>
 
                             <div class="inst-card-actions">
-                                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
+                                <a href="/SISVOX/ver_institucion?ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
                                     Ver Perfil y Carreras →
                                 </a>
                                 <?php if (!empty($inst['sitio_web'])): ?>
@@ -734,7 +745,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
                             </div>
 
                             <div class="inst-card-actions">
-                                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
+                                <a href="/SISVOX/ver_institucion?ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
                                     Ver Perfil y Carreras →
                                 </a>
                                 <?php if (!empty($inst['sitio_web'])): ?>
@@ -791,7 +802,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
                             </div>
 
                             <div class="inst-card-actions">
-                                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
+                                <a href="/SISVOX/ver_institucion?ci=<?php echo urlencode($ci); ?>" class="btn-ver-perfil">
                                     Ver Perfil y Carreras →
                                 </a>
                                 <?php if (!empty($inst['sitio_web'])): ?>
@@ -821,7 +832,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
             <?php if (empty($publicaciones)): ?>
                 <div class="empty-placeholder-box">
                     <div class="icon">📰</div>
-                    <h3 style="color: #ffffff; margin-bottom: 8px;">No hay publicaciones disponibles en este momento</h3>
+                    <h3 style="color: var(--text-primary); margin-bottom: 8px;">No hay publicaciones disponibles en este momento</h3>
                     <p>Las instituciones registradas aún no han publicado nuevos comunicados o afiches publicitarios.</p>
                 </div>
             <?php else: ?>
@@ -841,7 +852,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
                                     <?php endif; ?>
                                 </div>
                                 <div class="pub-author-info">
-                                    <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($pub['CI_usu']); ?>" class="pub-author-name" title="<?php echo htmlspecialchars($pub['nombre_institucion']); ?>">
+                                    <a href="/SISVOX/ver_institucion?ci=<?php echo urlencode($pub['CI_usu']); ?>" class="pub-author-name" title="<?php echo htmlspecialchars($pub['nombre_institucion']); ?>">
                                         <?php echo htmlspecialchars($pub['nombre_institucion']); ?>
                                         <?php if (!empty($pub['verificado'])): ?>
                                             <span style="color: #34d399; font-size: 13px;" title="Verificada">✓</span>
@@ -871,7 +882,7 @@ $tabActivo = ($_GET['tab'] ?? 'disponibles') === 'publicaciones' ? 'publicacione
 
                                 <!-- Acciones del Anuncio -->
                                 <div class="pub-footer">
-                                    <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($pub['CI_usu']); ?>" class="btn-pub-action">
+                                    <a href="/SISVOX/ver_institucion?ci=<?php echo urlencode($pub['CI_usu']); ?>" class="btn-pub-action">
                                         🏛️ Ver Institución
                                     </a>
 

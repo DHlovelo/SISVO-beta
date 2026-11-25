@@ -14,7 +14,7 @@ $idFila = $fila[$cfg['pk_col']];
     <div class="alert error">Revisa los datos:<ul><?php foreach ($errores as $m): ?><li><?= adm_h($m) ?></li><?php endforeach; ?></ul></div>
 <?php endif; ?>
 
-<form method="post" action="<?= $baseAdm ?>?route=admin_guardar" class="card" autocomplete="off">
+<form method="post" action="<?= $baseAdm ?>/admin/guardar" class="card" autocomplete="off">
     <?= csrf_campo() ?>
     <input type="hidden" name="e" value="<?= adm_h($e) ?>">
     <input type="hidden" name="id" value="<?= adm_h($idFila) ?>">
@@ -54,7 +54,7 @@ $idFila = $fila[$cfg['pk_col']];
 
     <div style="display:flex; gap:10px">
         <button class="btn" type="submit">Guardar cambios</button>
-        <a class="btn sec" href="<?= $baseAdm ?>?route=admin_listado&e=<?= adm_h($e) ?>">Cancelar</a>
+        <a class="btn sec" href="<?= $baseAdm ?>/admin/listado?e=<?= adm_h($e) ?>">Cancelar</a>
     </div>
 </form>
 <?php require __DIR__ . '/_footer.php'; ?>

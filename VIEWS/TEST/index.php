@@ -51,13 +51,16 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             </div>
 
             <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
-                <a href="/SISVOX/PUBLIC/index.php?route=instituciones" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 26px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px; box-shadow: 0 4px 14px var(--primary-glow); display: inline-flex; align-items: center; gap: 8px;">
-                    🏛️ Explorar Instituciones y Carreras
+                <a href="/SISVOX/mis_carreras" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 26px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px; box-shadow: 0 4px 14px var(--primary-glow); display: inline-flex; align-items: center; gap: 8px;">
+                    🎯 Ver Mis Carreras Recomendadas &rarr;
                 </a>
-                <a href="/SISVOX/PUBLIC/index.php?route=mi_cuenta" style="background: transparent; color: var(--text-primary); border: 1px solid var(--border-subtle); padding: 12px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;">
+                <a href="/SISVOX/instituciones" style="background: transparent; color: var(--text-primary); border: 1px solid var(--border-subtle); padding: 12px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;">
+                    🏛️ Explorar Instituciones
+                </a>
+                <a href="/SISVOX/mi_cuenta" style="background: transparent; color: var(--text-primary); border: 1px solid var(--border-subtle); padding: 12px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;">
                     👤 Ver en Mi Perfil
                 </a>
-                <a href="/SISVOX/PUBLIC/index.php?route=inicio_estudiante" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 12px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px;">
+                <a href="/SISVOX/inicio_estudiante" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 12px 24px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px;">
                     ← Volver al Inicio
                 </a>
             </div>
@@ -76,8 +79,8 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
                 Responde de forma intuitiva y sincera para descubrir tu tipo de personalidad psicológica y carreras universitarias afines en Bolivia.
             </p>
             
-            <div style="background: var(--border-subtle); border-radius: 10px; height: 8px; width: 100%; margin-top: 22px; overflow: hidden;">
-                <div id="progress-bar" style="background: var(--primary-500); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+            <div style="background: var(--border-subtle); border-radius: 999px; height: 10px; width: 100%; margin-top: 22px; overflow: hidden;">
+                <div id="progress-bar" style="background: var(--brand-gradient); height: 100%; width: 0%; transition: width 0.3s ease; border-radius: 999px;"></div>
             </div>
             <span id="progress-text" style="color: var(--text-muted); font-size: 12px; display: block; margin-top: 6px;">Pregunta 1 de 93</span>
         </div>
@@ -119,14 +122,14 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             </div>
             
             <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
-                <a href="/SISVOX/PUBLIC/index.php?route=instituciones" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 28px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px; box-shadow: 0 4px 14px var(--primary-glow);">Explorar Carreras Disponibles</a>
-                <a href="/SISVOX/PUBLIC/index.php?route=mi_cuenta" style="background: transparent; color: var(--text-primary); border: 1px solid var(--border-subtle); padding: 12px 28px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px;">Ver en Mi Perfil</a>
-                <a href="/SISVOX/PUBLIC/index.php?route=inicio_estudiante" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 12px 28px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px;">Volver al Inicio</a>
+                <a href="/SISVOX/instituciones" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 28px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px; box-shadow: 0 4px 14px var(--primary-glow);">Explorar Carreras Disponibles</a>
+                <a href="/SISVOX/mi_cuenta" style="background: transparent; color: var(--text-primary); border: 1px solid var(--border-subtle); padding: 12px 28px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px;">Ver en Mi Perfil</a>
+                <a href="/SISVOX/inicio_estudiante" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 12px 28px; border-radius: 30px; font-weight: 600; text-decoration: none; font-size: 14px;">Volver al Inicio</a>
             </div>
         </div>
 
         <div style="margin-top: 35px; text-align: center;">
-            <a href="/SISVOX/PUBLIC/index.php?route=inicio_estudiante" style="color: var(--text-muted); text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 6px;">
+            <a href="/SISVOX/inicio_estudiante" style="color: var(--text-muted); text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 6px;">
                 ← Volver al inicio
             </a>
         </div>
@@ -266,7 +269,7 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             document.getElementById('btn-siguiente').disabled = true;
             document.getElementById('btn-siguiente').textContent = 'Guardando resultado en tu cuenta...';
 
-            fetch('/SISVOX/PUBLIC/index.php?route=guardar_test', {
+            fetch('/SISVOX/guardar_test', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -282,6 +285,11 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             })
             .then(res => res.json())
             .then(data => {
+                if (data.success) {
+                    window.location.href = '/SISVOX/mis_carreras?nuevo=1';
+                    return;
+                }
+
                 document.getElementById('quiz-card').style.display = 'none';
                 document.getElementById('mbti-code').textContent = mbti;
                 document.getElementById('mbti-nombre-calc').textContent = info.nombre;
@@ -289,12 +297,8 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
                 document.getElementById('mbti-descripcion').textContent = info.desc;
                 document.getElementById('mbti-carreras').innerHTML = info.carreras.replace(/\n/g, '<br>');
 
-                if (data.success) {
-                    document.getElementById('guardado-status').innerHTML = '🔒 ' + data.message;
-                } else {
-                    document.getElementById('guardado-status').innerHTML = '⚠️ ' + (data.error || 'Resultado procesado.');
-                    document.getElementById('guardado-status').style.color = '#f59e0b';
-                }
+                document.getElementById('guardado-status').innerHTML = '⚠️ ' + (data.error || 'Resultado procesado.');
+                document.getElementById('guardado-status').style.color = '#f59e0b';
 
                 document.getElementById('resultado-container').style.display = 'block';
                 window.scrollTo({ top: 0, behavior: 'smooth' });

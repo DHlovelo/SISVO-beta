@@ -12,7 +12,7 @@ function verificarRol($rolesPermitidos) {
     }
 
     if (!isset($_SESSION['usuario']) || !isset($_SESSION['usuario']['rol'])) {
-        header('Location: /SISVOX/public/index.php?route=login');
+        header('Location: /SISVOX/login');
         exit;
     }
 
@@ -23,7 +23,7 @@ function verificarRol($rolesPermitidos) {
     $rolActual = $_SESSION['usuario']['rol'];
 
     if (!in_array($rolActual, $rolesPermitidos)) {
-        header('Location: /SISVOX/public/index.php?route=home&error=unauthorized');
+        header('Location: /SISVOX/home?error=unauthorized');
         exit;
     }
 }
@@ -34,7 +34,7 @@ function require_login() {
     }
 
     if (!isset($_SESSION['usuario'])) {
-        header('Location: /SISVOX/public/index.php?route=login');
+        header('Location: /SISVOX/login');
         exit;
     }
 }

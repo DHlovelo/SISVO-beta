@@ -13,9 +13,9 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Institucional - SISVOX</title>
+    <title>Panel Institucional - SISVO</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <link rel="stylesheet" href="/SISVOX/css/theme.css?v=3">
     <script>
         (function() {
             var s = localStorage.getItem('sisvo_theme') || 'dark';
@@ -340,31 +340,7 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
 <body>
 
     <!-- Header Navbar Institucional -->
-    <header class="navbar">
-        <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="logo">
-            SIS<span>VO</span>
-            <span class="logo-inst-tag">Institucional</span>
-        </a>
-        <nav class="nav-links">
-            <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="active">Inicio</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras">Carreras</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes">Sedes</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias">Convocatorias</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas">Becas</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta">Mi Cuenta</a>
-
-            <!-- Selector de Modo Claro / Oscuro -->
-            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
-                <span class="theme-icon">🌙</span>
-                <span class="theme-label">Oscuro</span>
-            </button>
-
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" style="color: var(--primary-400); font-weight: 600;" title="Ir a Configuración de Cuenta">
-                🏛️ <?php echo htmlspecialchars($nombreInstitucion); ?>
-            </a>
-            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir</a>
-        </nav>
-    </header>
+    <?php $instNavActivo = 'dashboard'; require __DIR__ . '/_navbar.php'; ?>
 
     <main>
         
@@ -382,7 +358,7 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
                 </div>
             </div>
             <div>
-                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?= urlencode($ciUsu) ?>" target="_blank" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 22px; border-radius: 30px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px var(--primary-glow);">
+                <a href="/SISVOX/institucion?ci=<?= urlencode($ciUsu) ?>" target="_blank" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 22px; border-radius: 30px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px var(--primary-glow);">
                     <span>👁️ Ver Perfil Público</span> <span>↗</span>
                 </a>
             </div>
@@ -404,7 +380,7 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
 
         <!-- Resumen de Métricas / Panel de Botones Rápidos -->
         <div class="stats-grid">
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras" class="stat-card">
+            <a href="/SISVOX/institucion/carreras" class="stat-card">
                 <div>
                     <div class="stat-top">
                         <div class="stat-icon">🎓</div>
@@ -415,7 +391,7 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
                 <div class="stat-link-text">Administrar Carreras →</div>
             </a>
 
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes" class="stat-card">
+            <a href="/SISVOX/institucion/sedes" class="stat-card">
                 <div>
                     <div class="stat-top">
                         <div class="stat-icon">📍</div>
@@ -426,7 +402,7 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
                 <div class="stat-link-text">Gestionar Sedes →</div>
             </a>
 
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias" class="stat-card">
+            <a href="/SISVOX/institucion/convocatorias" class="stat-card">
                 <div>
                     <div class="stat-top">
                         <div class="stat-icon">📢</div>
@@ -437,7 +413,7 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
                 <div class="stat-link-text">Publicar Convocatorias →</div>
             </a>
 
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas" class="stat-card">
+            <a href="/SISVOX/institucion/becas" class="stat-card">
                 <div>
                     <div class="stat-top">
                         <div class="stat-icon">💡</div>
@@ -448,7 +424,7 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
                 <div class="stat-link-text">Gestionar Becas →</div>
             </a>
 
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" class="stat-card">
+            <a href="/SISVOX/institucion/cuenta" class="stat-card">
                 <div>
                     <div class="stat-top">
                         <div class="stat-icon">🖼️</div>
@@ -498,9 +474,15 @@ $stats = $stats ?? ['carreras' => 0, 'sedes' => 0, 'convocatorias' => 0, 'becas'
     </main>
 
     <footer>
-        <p>&copy; <?php echo date('Y'); ?> SISVOX - Sistema Integrado de Vocación y Orientación Profesional. Todos los derechos reservados.</p>
+        <p>&copy; <?php echo date('Y'); ?> SISVO - Sistema Inteligente de Orientación Vocacional. Todos los derechos reservados.</p>
     </footer>
 
-    <script src="/SISVOX/PUBLIC/js/theme.js"></script>
+    <script src="/SISVOX/js/theme.js"></script>
+    <?php
+        $widgetPath = __DIR__ . '/../COMPONENTS/chatbot_widget.php';
+        if (file_exists($widgetPath)) {
+            include $widgetPath;
+        }
+    ?>
 </body>
 </html>

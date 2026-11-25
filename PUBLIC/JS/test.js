@@ -94,7 +94,7 @@ function calcularResultado() {
   if (contJ >= 1) { codigo = codigo + "J"; } else { codigo = codigo + "P"; }
 
   localStorage.setItem("sisvov_codigo", codigo);
-  window.location.href = "resultado";
+  window.location.href = "/SISVOX/mis_carreras";
 }
 
 btnSiguiente.addEventListener("click", () => {

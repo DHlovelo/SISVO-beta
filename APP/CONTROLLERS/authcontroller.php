@@ -12,7 +12,7 @@ class AuthController
         Usuario::guardarTokenVerificacion($ci, hash('sha256', $token));
 
         $cfg    = configCorreo();
-        $enlace = rtrim($cfg['base_url'], '/') . '?route=verificar_correo&token=' . $token;
+        $enlace = rtrim($cfg['base_url'], '/') . '/verificar_correo?token=' . $token;
 
         $cuerpo = renderizarCorreo('verificacion', [
             'nombre' => $nombre,
@@ -81,7 +81,7 @@ class AuthController
             $cfg    = configCorreo();
             $cuerpo = renderizarCorreo('bienvenida', [
                 'nombre'   => $usuario['nombre_c_usu'],
-                'urlLogin' => rtrim($cfg['base_url'], '/') . '?route=login',
+                'urlLogin' => rtrim($cfg['base_url'], '/') . '/login',
             ]);
             enviarCorreo($usuario['correo'], $usuario['nombre_c_usu'], '¡Bienvenido a SISVO!', $cuerpo);
         }
@@ -97,13 +97,13 @@ class AuthController
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: /SISVOX/PUBLIC/index.php?route=login");
+            header("Location: /SISVOX/login");
             exit();
         }
 
         // Freno anti-spam: máximo 1 reenvío por minuto por sesión
         if (time() - ($_SESSION['ultimo_reenvio'] ?? 0) < 60) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente&error=espera");
+            header("Location: /SISVOX/verificacion_pendiente?error=espera");
             exit();
         }
 
@@ -117,7 +117,7 @@ class AuthController
         $_SESSION['ultimo_reenvio']      = time();
         $_SESSION['verificacion_correo'] = $email;
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente&reenviado=1");
+        header("Location: /SISVOX/verificacion_pendiente?reenviado=1");
         exit();
     }
 
@@ -153,7 +153,7 @@ class AuthController
         $tipoAcceso = trim($_POST['tipo_acceso'] ?? 'usuario');
 
         if (empty($email) || empty($password)) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=login&tipo=" . urlencode($tipoAcceso) . "&error=campos_vacios");
+            header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=campos_vacios");
             exit();
         }
 
@@ -163,19 +163,19 @@ class AuthController
             $rolReal = $usuario['rol'] ?? 'usuario';
 
             if ($tipoAcceso === 'institucion' && $rolReal !== 'institucion') {
-                header("Location: /SISVOX/PUBLIC/index.php?route=login&tipo=institucion&error=no_es_institucion");
+                header("Location: /SISVOX/login?tipo=institucion&error=no_es_institucion");
                 exit();
             }
 
             if ($tipoAcceso === 'usuario' && $rolReal === 'institucion') {
-                header("Location: /SISVOX/PUBLIC/index.php?route=login&tipo=usuario&error=usar_portal_institucion");
+                header("Location: /SISVOX/login?tipo=usuario&error=usar_portal_institucion");
                 exit();
             }
 
             // No dejar entrar si no verificó el correo
             if ((int) ($usuario['email_verificado'] ?? 0) !== 1) {
                 $_SESSION['verificacion_correo'] = $usuario['correo'];
-                header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente&error=correo_no_verificado");
+                header("Location: /SISVOX/verificacion_pendiente?error=correo_no_verificado");
                 exit();
             }
 
@@ -183,7 +183,7 @@ class AuthController
             if ((int) ($usuario['activo'] ?? 1) !== 1) {
                 bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
                     'Cuenta desactivada', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_c_usu'], 'rol' => $rolReal]);
-                header("Location: /SISVOX/PUBLIC/index.php?route=login&tipo=" . urlencode($tipoAcceso) . "&error=cuenta_inactiva");
+                header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=cuenta_inactiva");
                 exit();
             }
 
@@ -203,7 +203,7 @@ class AuthController
         } else {
             bitacora_registrar_seguro('login_fallido', 'usuarios', $usuario['CI_usu'] ?? null, null, null,
                 'Correo intentado: ' . mb_substr($email, 0, 100), ['ci' => $usuario['CI_usu'] ?? null, 'nombre' => null, 'rol' => null]);
-            header("Location: /SISVOX/PUBLIC/index.php?route=login&tipo=" . urlencode($tipoAcceso) . "&error=credenciales_incorrectas");
+            header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=credenciales_incorrectas");
             exit();
         }
     }
@@ -232,12 +232,12 @@ class AuthController
         $rol              = 'usuario';
 
         if (empty($ci) || empty($nombre) || empty($email) || empty($password)) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=registro&error=campos_vacios");
+            header("Location: /SISVOX/registro?error=campos_vacios");
             exit();
         }
 
         if (Usuario::buscarPorEmail($email)) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=registro&error=email_duplicado");
+            header("Location: /SISVOX/registro?error=email_duplicado");
             exit();
         }
 
@@ -257,14 +257,15 @@ class AuthController
                     error_log("Usuario registrado pero falló el correo de verificación: " . $email);
                 }
                 $_SESSION['verificacion_correo'] = $email;
-                header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente");
+                header("Location: /SISVOX/verificacion_pendiente");
                 exit();
             } else {
-                header("Location: /SISVOX/PUBLIC/index.php?route=registro&error=fallo_registro");
+                header("Location: /SISVOX/registro?error=fallo_registro");
                 exit();
             }
         } catch (PDOException $e) {
-            echo "Error de Base de Datos: " . $e->getMessage();
+            error_log('[SISVO AuthController::store] ' . $e->getMessage());
+            header("Location: /SISVOX/registro?error=fallo_registro");
             exit();
         }
     }
@@ -282,7 +283,7 @@ class AuthController
         session_unset();
         session_destroy();
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=home&mensaje=sesion_cerrada");
+        header("Location: /SISVOX/home?mensaje=sesion_cerrada");
         exit();
     }
 
@@ -292,14 +293,14 @@ class AuthController
     {
         switch ($rol) {
             case 'admin':
-                header("Location: /SISVOX/PUBLIC/index.php?route=admin_dashboard");
+                header("Location: /SISVOX/admin/dashboard");
                 break;
             case 'institucion':
-                header("Location: /SISVOX/PUBLIC/index.php?route=panel_institucion");
+                header("Location: /SISVOX/institucion/dashboard");
                 break;
             case 'usuario':
             default:
-                header("Location: /SISVOX/PUBLIC/index.php?route=inicio_estudiante");
+                header("Location: /SISVOX/inicio_estudiante");
                 break;
         }
         exit();
@@ -325,7 +326,7 @@ class AuthController
         $password = trim($_POST['password'] ?? '');
 
         if (empty($email) || empty($password)) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=campos_vacios");
+            header("Location: /SISVOX/login_institucion?error=campos_vacios");
             exit();
         }
 
@@ -333,20 +334,20 @@ class AuthController
 
         if ($usuario && password_verify($password, $usuario['contrasena'])) {
             if (($usuario['rol'] ?? '') !== 'institucion') {
-                header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=no_es_institucion");
+                header("Location: /SISVOX/login_institucion?error=no_es_institucion");
                 exit();
             }
 
             if ((int) ($usuario['email_verificado'] ?? 0) !== 1) {
                 $_SESSION['verificacion_correo'] = $usuario['correo'];
-                header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente&error=correo_no_verificado");
+                header("Location: /SISVOX/verificacion_pendiente?error=correo_no_verificado");
                 exit();
             }
 
             if ((int) ($usuario['activo'] ?? 1) !== 1) {
                 bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
                     'Cuenta desactivada', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_c_usu'], 'rol' => 'institucion']);
-                header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=cuenta_inactiva");
+                header("Location: /SISVOX/login_institucion?error=cuenta_inactiva");
                 exit();
             }
 
@@ -362,12 +363,12 @@ class AuthController
             ];
 
             bitacora_registrar_seguro('login_ok', 'usuarios', $usuario['CI_usu']);
-            header("Location: /SISVOX/PUBLIC/index.php?route=panel_institucion");
+            header("Location: /SISVOX/institucion/dashboard");
             exit();
         } else {
             bitacora_registrar_seguro('login_fallido', 'usuarios', $usuario['CI_usu'] ?? null, null, null,
                 'Correo intentado: ' . mb_substr($email, 0, 100), ['ci' => $usuario['CI_usu'] ?? null, 'nombre' => null, 'rol' => null]);
-            header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=credenciales_incorrectas");
+            header("Location: /SISVOX/login_institucion?error=credenciales_incorrectas");
             exit();
         }
     }
@@ -375,7 +376,7 @@ class AuthController
     public function procesarRegistroInstitucion()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones");
+            header("Location: /SISVOX/login_institucion");
             exit();
         }
 
@@ -390,12 +391,12 @@ class AuthController
         $infoVerificacion = trim($_POST['info_verificacion'] ?? '');
 
         if (empty($nombreInstitucion) || empty($correo) || empty($password)) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=campos_vacios");
+            header("Location: /SISVOX/login_institucion?error=campos_vacios");
             exit();
         }
 
         if (Usuario::buscarPorEmail($correo)) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=login_instituciones&error=email_duplicado");
+            header("Location: /SISVOX/login_institucion?error=email_duplicado");
             exit();
         }
 
@@ -434,13 +435,14 @@ class AuthController
                 error_log("Institución registrada pero falló el correo de verificación: " . $correo);
             }
             $_SESSION['verificacion_correo'] = $correo;
-            header("Location: /SISVOX/PUBLIC/index.php?route=verificacion_pendiente");
+            header("Location: /SISVOX/verificacion_pendiente");
             exit();
         } catch (Exception $e) {
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
-            echo "Error al registrar la institución: " . $e->getMessage();
+            error_log('[SISVO AuthController::procesarRegistroInstitucion] ' . $e->getMessage());
+            header("Location: /SISVOX/login_institucion?error=fallo_registro");
             exit();
         }
     }

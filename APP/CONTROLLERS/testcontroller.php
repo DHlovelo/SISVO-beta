@@ -104,7 +104,8 @@ class TestController {
             ]);
             exit();
         } catch (Exception $e) {
-            echo json_encode(['success' => false, 'error' => 'Error al guardar en base de datos: ' . $e->getMessage()]);
+            error_log('[SISVO TestController::guardar] ' . $e->getMessage());
+            echo json_encode(['success' => false, 'error' => 'No se pudo guardar tu resultado en este momento. Intenta nuevamente.']);
             exit();
         }
     }

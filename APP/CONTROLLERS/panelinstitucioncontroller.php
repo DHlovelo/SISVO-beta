@@ -9,7 +9,7 @@ class PanelInstitucionController
         }
 
         if (!isset($_SESSION['CI_usu']) || ($_SESSION['user_rol'] ?? '') !== 'institucion') {
-            header("Location: /SISVOX/PUBLIC/index.php?route=login");
+            header("Location: /SISVOX/login");
             exit();
         }
     }
@@ -28,7 +28,9 @@ class PanelInstitucionController
                 $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             } catch (PDOException $e) {
-                die("Error de conexión: " . $e->getMessage());
+                error_log('[SISVO PanelInstitucion] ' . $e->getMessage());
+                http_response_code(503);
+                die('El servicio no está disponible en este momento. Intenta más tarde.');
             }
         }
         return $pdo;
@@ -55,7 +57,9 @@ class PanelInstitucionController
         if (file_exists($viewPath)) {
             require_once $viewPath;
         } else {
-            echo "Error crítico: No se encuentra la vista de convocatorias en: " . $viewPath;
+            error_log('[SISVO PanelInstitucion] Vista de convocatorias no disponible.');
+            http_response_code(500);
+            echo 'No se pudo mostrar la sección de convocatorias en este momento.';
         }
     }
 
@@ -140,10 +144,10 @@ class PanelInstitucionController
                 $stmt = $pdo->prepare("INSERT INTO convocatorias (CI_usu, titulo, categoria, descripcion, fecha_cierre) VALUES (?, ?, ?, ?, ?)");
                 $stmt->execute([$ciUsu, $titulo, $categoria, $descripcion, $fechaCierre]);
                 
-                header("Location: /SISVOX/PUBLIC/index.php?route=institucion_convocatorias&exito=creado");
+                header("Location: /SISVOX/institucion/convocatorias?exito=creado");
                 exit();
             } else {
-                header("Location: /SISVOX/PUBLIC/index.php?route=institucion_convocatorias&error=campos_vacios");
+                header("Location: /SISVOX/institucion/convocatorias?error=campos_vacios");
                 exit();
             }
         }
@@ -159,11 +163,11 @@ class PanelInstitucionController
             $pdo = $this->obtenerConexion();
             $stmt = $pdo->prepare("DELETE FROM convocatorias WHERE id = ? AND CI_usu = ?");
             $stmt->execute([$id, $ciUsu]);
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_convocatorias&exito=eliminado");
+            header("Location: /SISVOX/institucion/convocatorias?exito=eliminado");
             exit();
         }
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=institucion_convocatorias");
+        header("Location: /SISVOX/institucion/convocatorias");
         exit();
     }
 
@@ -184,10 +188,10 @@ class PanelInstitucionController
                 $stmt = $pdo->prepare("INSERT INTO becas (CI_usu, titulo, descripcion, requisitos, fecha_cierre) VALUES (?, ?, ?, ?, ?)");
                 $stmt->execute([$ciUsu, $titulo, $descripcion, $requisitos, $fechaCierre]);
                 
-                header("Location: /SISVOX/PUBLIC/index.php?route=institucion_becas&exito=creado");
+                header("Location: /SISVOX/institucion/becas?exito=creado");
                 exit();
             } else {
-                header("Location: /SISVOX/PUBLIC/index.php?route=institucion_becas&error=campos_vacios");
+                header("Location: /SISVOX/institucion/becas?error=campos_vacios");
                 exit();
             }
         }
@@ -203,11 +207,11 @@ class PanelInstitucionController
             $pdo = $this->obtenerConexion();
             $stmt = $pdo->prepare("DELETE FROM becas WHERE id = ? AND CI_usu = ?");
             $stmt->execute([$id, $ciUsu]);
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_becas&exito=eliminado");
+            header("Location: /SISVOX/institucion/becas?exito=eliminado");
             exit();
         }
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=institucion_becas");
+        header("Location: /SISVOX/institucion/becas");
         exit();
     }
   public function sedes() {
@@ -230,7 +234,9 @@ class PanelInstitucionController
                 $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             } catch (PDOException $e) {
-                die("Error de conexión: " . $e->getMessage());
+                error_log('[SISVO PanelInstitucion] ' . $e->getMessage());
+                http_response_code(503);
+                die('El servicio no está disponible en este momento. Intenta más tarde.');
             }
         }
 
@@ -254,7 +260,7 @@ class PanelInstitucionController
         $url_maps = $_POST['url_maps'] ?? '';
 
         if (empty($nombre_sede) || empty($ciudad) || empty($direccion)) {
-            header('Location: /SISVOX/PUBLIC/index.php?route=institucion_sedes&error=campos_vacios');
+            header('Location: /SISVOX/institucion/sedes?error=campos_vacios');
             exit;
         }
 
@@ -271,7 +277,9 @@ class PanelInstitucionController
                 $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             } catch (PDOException $e) {
-                die("Error de conexión: " . $e->getMessage());
+                error_log('[SISVO PanelInstitucion] ' . $e->getMessage());
+                http_response_code(503);
+                die('El servicio no está disponible en este momento. Intenta más tarde.');
             }
         }
 
@@ -279,10 +287,12 @@ class PanelInstitucionController
             $stmt = $pdo->prepare("INSERT INTO sedes (CI_usu, nombre_sede, ciudad, direccion, telefono_sede, url_maps) VALUES (?, ?, ?, ?, ?, ?)");
             $stmt->execute([$ci_usu, $nombre_sede, $ciudad, $direccion, $telefono_sede, $url_maps]);
 
-            header('Location: /SISVOX/PUBLIC/index.php?route=institucion_sedes&exito=creado');
+            header('Location: /SISVOX/institucion/sedes?exito=creado');
             exit;
         } catch (Exception $e) {
-            die("Error al guardar la sede: " . $e->getMessage());
+            error_log('[SISVO PanelInstitucion::storeSede] ' . $e->getMessage());
+            header('Location: /SISVOX/institucion/sedes?error=no_guardado');
+            exit;
         }
     }
 
@@ -296,11 +306,11 @@ class PanelInstitucionController
             $pdo = $this->obtenerConexion();
             $stmt = $pdo->prepare("DELETE FROM sedes WHERE id_sede = ? AND CI_usu = ?");
             $stmt->execute([$id_sede, $ci_usu]);
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_sedes&exito=eliminado");
+            header("Location: /SISVOX/institucion/sedes?exito=eliminado");
             exit;
         }
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=institucion_sedes");
+        header("Location: /SISVOX/institucion/sedes");
         exit;
     }
 
@@ -343,7 +353,7 @@ class PanelInstitucionController
             $descripcion = trim($_POST['descripcion'] ?? '');
 
             if (empty($nombre_carrera)) {
-                header("Location: /SISVOX/PUBLIC/index.php?route=institucion_carreras&error=campos_vacios");
+                header("Location: /SISVOX/institucion/carreras?error=campos_vacios");
                 exit;
             }
 
@@ -351,7 +361,7 @@ class PanelInstitucionController
             $stmt = $pdo->prepare("INSERT INTO carreras (CI_usu, id_sede, nombre_carrera, nivel, duracion, descripcion) VALUES (?, ?, ?, ?, ?, ?)");
             $stmt->execute([$ci_usu, $id_sede, $nombre_carrera, $nivel, $duracion, $descripcion]);
 
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_carreras&exito=creado");
+            header("Location: /SISVOX/institucion/carreras?exito=creado");
             exit;
         }
     }
@@ -366,11 +376,11 @@ class PanelInstitucionController
             $pdo = $this->obtenerConexion();
             $stmt = $pdo->prepare("DELETE FROM carreras WHERE id_carrera = ? AND CI_usu = ?");
             $stmt->execute([$id_carrera, $ci_usu]);
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_carreras&exito=eliminado");
+            header("Location: /SISVOX/institucion/carreras?exito=eliminado");
             exit;
         }
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=institucion_carreras");
+        header("Location: /SISVOX/institucion/carreras");
         exit;
     }
 
@@ -449,7 +459,7 @@ class PanelInstitucionController
         $this->verificarTablasPerfil();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_cuenta");
+            header("Location: /SISVOX/institucion/cuenta");
             exit;
         }
 
@@ -467,7 +477,7 @@ class PanelInstitucionController
         }
 
         if (empty($nombreInstitucion)) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_cuenta&error=nombre_vacio");
+            header("Location: /SISVOX/institucion/cuenta?error=nombre_vacio");
             exit;
         }
 
@@ -486,7 +496,7 @@ class PanelInstitucionController
                 $destino = $uploadDir . $nombreArchivo;
 
                 if (move_uploaded_file($archivo['tmp_name'], $destino)) {
-                    $fotoPerfilPath = '/SISVOX/PUBLIC/IMGS/instituciones/' . $nombreArchivo;
+                    $fotoPerfilPath = '/SISVOX/imgs/instituciones/' . $nombreArchivo;
                 }
             }
         }
@@ -509,7 +519,7 @@ class PanelInstitucionController
             $_SESSION['usuario']['nombre'] = $nombreInstitucion;
         }
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=institucion_cuenta&exito=datos_actualizados");
+        header("Location: /SISVOX/institucion/cuenta?exito=datos_actualizados");
         exit;
     }
 
@@ -519,7 +529,7 @@ class PanelInstitucionController
         $this->verificarTablasPerfil();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_cuenta");
+            header("Location: /SISVOX/institucion/cuenta");
             exit;
         }
 
@@ -528,7 +538,7 @@ class PanelInstitucionController
         $descripcion = trim($_POST['descripcion'] ?? '');
 
         if (empty($titulo)) {
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_cuenta&error=titulo_anuncio_vacio");
+            header("Location: /SISVOX/institucion/cuenta?error=titulo_anuncio_vacio");
             exit;
         }
 
@@ -547,7 +557,7 @@ class PanelInstitucionController
                 $destino = $uploadDir . $nombreArchivo;
 
                 if (move_uploaded_file($archivo['tmp_name'], $destino)) {
-                    $imagenPath = '/SISVOX/PUBLIC/IMGS/anuncios/' . $nombreArchivo;
+                    $imagenPath = '/SISVOX/imgs/anuncios/' . $nombreArchivo;
                 }
             }
         }
@@ -556,7 +566,7 @@ class PanelInstitucionController
         $stmt = $pdo->prepare("INSERT INTO institucion_anuncios (CI_usu, titulo, descripcion, imagen) VALUES (?, ?, ?, ?)");
         $stmt->execute([$ciUsu, $titulo, $descripcion, $imagenPath]);
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=institucion_cuenta&exito=anuncio_creado");
+        header("Location: /SISVOX/institucion/cuenta?exito=anuncio_creado");
         exit;
     }
 
@@ -585,11 +595,11 @@ class PanelInstitucionController
             $stmtDel = $pdo->prepare("DELETE FROM institucion_anuncios WHERE id = ? AND CI_usu = ?");
             $stmtDel->execute([$id, $ciUsu]);
 
-            header("Location: /SISVOX/PUBLIC/index.php?route=institucion_cuenta&exito=anuncio_eliminado");
+            header("Location: /SISVOX/institucion/cuenta?exito=anuncio_eliminado");
             exit;
         }
 
-        header("Location: /SISVOX/PUBLIC/index.php?route=institucion_cuenta");
+        header("Location: /SISVOX/institucion/cuenta");
         exit;
     }
 }

@@ -7,9 +7,9 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Becas - SISVOX</title>
+    <title>Gestión de Becas - SISVO</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <link rel="stylesheet" href="/SISVOX/css/theme.css?v=3">
     <script>
         (function() {
             var s = localStorage.getItem('sisvo_theme') || 'dark';
@@ -180,31 +180,7 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
 </head>
 <body>
 
-    <header class="navbar">
-        <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="logo">
-            SIS<span>VO</span>
-            <span class="logo-inst-tag">Institucional</span>
-        </a>
-        <nav class="nav-links">
-            <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion">Inicio</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras">Carreras</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes">Sedes</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias">Convocatorias</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas" class="active">Becas</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta">Mi Cuenta</a>
-
-            <!-- Selector de Tema Claro / Oscuro -->
-            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
-                <span class="theme-icon">🌙</span>
-                <span class="theme-label">Oscuro</span>
-            </button>
-
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" style="color: var(--primary-400); font-weight: 600;" title="Ir a Mi Cuenta">
-                🏛️ <?php echo htmlspecialchars($nombreInstitucion); ?>
-            </a>
-            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir</a>
-        </nav>
-    </header>
+    <?php $instNavActivo = 'becas'; require __DIR__ . '/_navbar.php'; ?>
 
     <main>
         <div class="welcome-box">
@@ -224,7 +200,7 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
         <div class="grid-layout">
             <div class="card-panel">
                 <h3>Publicar Nueva Beca</h3>
-                <form action="/SISVOX/PUBLIC/index.php?route=guardar_beca" method="POST">
+                <form action="/SISVOX/institucion/guardar_beca" method="POST">
                     <div class="form-group">
                         <label>Título de la Beca *</label>
                         <input type="text" name="titulo" class="form-control" required placeholder="Ej. Beca Excelencia Académica 100%">
@@ -257,7 +233,7 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
                             <div class="beca-card">
                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
                                     <h4 style="color: var(--text-primary); font-size: 16px; font-weight: 700;"><?= htmlspecialchars($beca['titulo']) ?></h4>
-                                    <form action="/SISVOX/PUBLIC/index.php?route=institucion_eliminar_beca" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta beca?');">
+                                    <form action="/SISVOX/institucion/eliminar_beca" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta beca?');">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($beca['id']) ?>">
                                         <button type="submit" class="btn-del">Eliminar</button>
                                     </form>
@@ -281,9 +257,15 @@ $nombreInstitucion = $_SESSION['nombre'] ?? 'Institución';
     </main>
 
     <footer>
-        <p>&copy; <?= date('Y') ?> SISVOX - Portal Institucional</p>
+        <p>&copy; <?= date('Y') ?> SISVO - Portal Institucional</p>
     </footer>
 
-    <script src="/SISVOX/PUBLIC/js/theme.js"></script>
+    <script src="/SISVOX/js/theme.js"></script>
+    <?php
+        $widgetPath = __DIR__ . '/../COMPONENTS/chatbot_widget.php';
+        if (file_exists($widgetPath)) {
+            include $widgetPath;
+        }
+    ?>
 </body>
 </html>

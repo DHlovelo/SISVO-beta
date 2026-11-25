@@ -17,7 +17,9 @@ class PerfilController {
                 $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             } catch (PDOException $e) {
-                die("Error de conexión: " . $e->getMessage());
+                error_log('[SISVO PerfilController] ' . $e->getMessage());
+                http_response_code(503);
+                die('El servicio de perfil no está disponible en este momento.');
             }
         }
 
@@ -45,7 +47,8 @@ class PerfilController {
 
                 $mensaje = "¡Perfil y contraseña actualizados con éxito!";
             } catch (Exception $e) {
-                $mensaje = "Error al actualizar: " . $e->getMessage();
+                error_log('[SISVO PerfilController::update] ' . $e->getMessage());
+                $mensaje = "No se pudieron actualizar los datos en este momento. Intenta nuevamente.";
             }
         }
 

@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $listaBecas = $becas ?? ($GLOBALS['becas'] ?? []);
 ?>
-<link rel="stylesheet" href="/SISVOX/PUBLIC/CSS/becas.css">
+<link rel="stylesheet" href="/SISVOX/css/becas.css">
 
 <section class="becas-pagina">
 
@@ -73,7 +73,7 @@ $listaBecas = $becas ?? ($GLOBALS['becas'] ?? []);
     </div>
 
     <div style="margin-top: 35px; text-align: center;">
-        <a href="/SISVOX/PUBLIC/index.php?route=inicio_estudiante" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #94a3b8; font-size: 14px; font-weight: 500;">
+        <a href="/SISVOX/inicio_estudiante" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 600;">
             &larr; Volver al inicio
         </a>
     </div>

@@ -16,17 +16,18 @@ $badge = function (string $col, $valor): string {
     if ($col === 'rol') return $valor === 'admin' ? 'amber' : 'blue';
     return '';
 };
-$qs = fn(array $extra) => http_build_query(array_filter(array_merge(['route' => 'admin_listado', 'e' => $e, 'q' => $q], $extra), fn($v) => $v !== '' && $v !== null));
+$qs = fn(array $extra) => http_build_query(array_filter(array_merge(['e' => $e, 'q' => $q], $extra), fn($v) => $v !== '' && $v !== null));
 ?>
 <h1><?= adm_h($cfg['titulo']) ?></h1>
 <p class="sub"><?= $total ?> registro(s)<?= $q !== '' ? ' para «' . adm_h($q) . '»' : '' ?>. Los cambios quedan registrados en la bitácora.</p>
 
-<form method="get" action="<?= $baseAdm ?>" class="toolbar">
-    <input type="hidden" name="route" value="admin_listado">
+<form method="get" action="<?= $baseAdm ?>/admin/listado" class="toolbar">
     <input type="hidden" name="e" value="<?= adm_h($e) ?>">
     <div class="form-group"><input class="form-control" type="search" name="q" value="<?= adm_h($q) ?>" placeholder="Buscar…" style="min-width:260px"></div>
     <button class="btn" type="submit">Buscar</button>
-    <?php if ($q !== ''): ?><a class="btn sec" href="<?= $baseAdm ?>?route=admin_listado&e=<?= adm_h($e) ?>">Limpiar</a><?php endif; ?>
+    <?php if ($q !== ''): ?><a class="btn sec" href="<?= $baseAdm ?>/admin/listado?e=<?= adm_h($e) ?>">Limpiar</a><?php endif; ?>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/reportes/excel?modulo=<?= urlencode($e) ?>">📊 Excel</a>
+    <button class="btn sec" type="button" onclick="exportarListadoPdf('<?= adm_h($e) ?>')">📄 PDF</button>
 </form>
 
 <div class="card">
@@ -53,9 +54,9 @@ $qs = fn(array $extra) => http_build_query(array_filter(array_merge(['route' => 
                     </td>
                 <?php endforeach; ?>
                 <td><div class="acciones">
-                    <a class="btn sm" href="<?= $baseAdm ?>?route=admin_editar&e=<?= adm_h($e) ?>&id=<?= urlencode((string) $idFila) ?>">Editar</a>
+                    <a class="btn sm" href="<?= $baseAdm ?>/admin/editar?e=<?= adm_h($e) ?>&id=<?= urlencode((string) $idFila) ?>">Editar</a>
                     <?php if (!empty($cfg['eliminable'])): ?>
-                        <form method="post" action="<?= $baseAdm ?>?route=admin_eliminar" onsubmit="return confirm('¿Eliminar este registro? Esta acción no se puede deshacer.');">
+                        <form method="post" action="<?= $baseAdm ?>/admin/eliminar" onsubmit="return confirm('¿Eliminar este registro? Esta acción no se puede deshacer.');">
                             <?= csrf_campo() ?>
                             <input type="hidden" name="e" value="<?= adm_h($e) ?>">
                             <input type="hidden" name="id" value="<?= adm_h($idFila) ?>">
@@ -70,11 +71,45 @@ $qs = fn(array $extra) => http_build_query(array_filter(array_merge(['route' => 
 
     <?php if ($paginas > 1): ?>
         <div class="pager">
-            <?php if ($pagina > 1): ?><a class="btn sec sm" href="?<?= $qs(['p' => $pagina - 1]) ?>">&larr; Anterior</a><?php endif; ?>
+            <?php if ($pagina > 1): ?><a class="btn sec sm" href="<?= $baseAdm ?>/admin/listado?<?= $qs(['p' => $pagina - 1]) ?>">&larr; Anterior</a><?php endif; ?>
             <span>Página <?= $pagina ?> de <?= $paginas ?></span>
-            <?php if ($pagina < $paginas): ?><a class="btn sec sm" href="?<?= $qs(['p' => $pagina + 1]) ?>">Siguiente &rarr;</a><?php endif; ?>
+            <?php if ($pagina < $paginas): ?><a class="btn sec sm" href="<?= $baseAdm ?>/admin/listado?<?= $qs(['p' => $pagina + 1]) ?>">Siguiente &rarr;</a><?php endif; ?>
         </div>
     <?php endif; ?>
 <?php endif; ?>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script>
+async function exportarListadoPdf(modulo) {
+    try {
+        const res = await fetch('<?= $baseAdm ?>/admin/reportes/datos?modulo=' + encodeURIComponent(modulo), { credentials: 'same-origin' });
+        if (!res.ok) throw new Error('No se pudo generar el PDF.');
+        const data = await res.json();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: data.columnas.length > 5 ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' });
+        doc.setFillColor(37, 99, 235);
+        doc.rect(0, 0, doc.internal.pageSize.getWidth(), 68, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(17);
+        doc.setFont('helvetica', 'bold');
+        doc.text('SISVO · ' + (data.titulo || 'Reporte'), 36, 40);
+        doc.setTextColor(71, 85, 105);
+        doc.setFontSize(9.5);
+        doc.text('Generado por: ' + (data.admin || 'Admin') + ' | Fecha: ' + (data.fecha || '') + ' | Registros: ' + (data.filas ? data.filas.length : 0), 36, 88);
+        doc.autoTable({
+            startY: 102,
+            head: [data.columnas || []],
+            body: (data.filas && data.filas.length) ? data.filas : [['Sin registros']],
+            styles: { fontSize: 8.5, cellPadding: 5 },
+            headStyles: { fillColor: [79, 70, 229], textColor: 255, fontStyle: 'bold' },
+            alternateRowStyles: { fillColor: [241, 245, 255] },
+            margin: { left: 36, right: 36 }
+        });
+        doc.save('reporte_sisvo_' + modulo + '.pdf');
+    } catch (e) {
+        alert(e.message || 'Error exportando PDF.');
+    }
+}
+</script>
 <?php require __DIR__ . '/_footer.php'; ?>

@@ -11,9 +11,9 @@ $anuncios = $anuncios ?? [];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Cuenta - <?php echo htmlspecialchars($nombreInstitucion); ?> - SISVOX</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <title>Mi Cuenta - <?php echo htmlspecialchars($nombreInstitucion); ?> - SISVO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/SISVOX/css/theme.css?v=3">
     <script>
         (function() {
             var s = localStorage.getItem('sisvo_theme') || 'dark';
@@ -346,29 +346,7 @@ $anuncios = $anuncios ?? [];
 </head>
 <body>
 
-    <header class="navbar">
-        <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="logo">
-            SIS<span>VO</span>
-            <span class="logo-inst-tag">Institucional</span>
-        </a>
-        <nav class="nav-links">
-            <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion">Inicio</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras">Carreras</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes">Sedes</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias">Convocatorias</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas">Becas</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" class="active">Mi Cuenta</a>
-
-            <!-- Selector de Tema Claro / Oscuro -->
-            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
-                <span class="theme-icon">🌙</span>
-                <span class="theme-label">Oscuro</span>
-            </button>
-
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" style="color: var(--primary-400); font-weight: 600;" title="Ir a Mi Cuenta"><?php echo htmlspecialchars($nombreInstitucion); ?></a>
-            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir (<?php echo htmlspecialchars($nombreInstitucion); ?>)</a>
-        </nav>
-    </header>
+    <?php $instNavActivo = 'cuenta'; require __DIR__ . '/_navbar.php'; ?>
 
     <main>
         <div class="welcome-header">
@@ -377,7 +355,7 @@ $anuncios = $anuncios ?? [];
                 <p>Personaliza la información de tu institución, sube tu logo o foto oficial, actualiza tu reseña y comparte afiches o anuncios para que los estudiantes conozcan tus novedades y carreras.</p>
             </div>
             <div>
-                <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?php echo urlencode($institucion['CI_usu'] ?? ''); ?>" target="_blank" class="btn-view-public">
+                <a href="/SISVOX/institucion?ci=<?php echo urlencode($institucion['CI_usu'] ?? ''); ?>" target="_blank" class="btn-view-public">
                     <span>👁️</span> Ver mi Perfil Público
                 </a>
             </div>
@@ -409,7 +387,7 @@ $anuncios = $anuncios ?? [];
                     <h2>Perfil Institucional</h2>
                 </div>
 
-                <form action="/SISVOX/PUBLIC/index.php?route=institucion_actualizar_cuenta" method="POST" enctype="multipart/form-data">
+                <form action="/SISVOX/institucion/actualizar_cuenta" method="POST" enctype="multipart/form-data">
                     <div class="logo-preview-container">
                         <div class="logo-img-wrapper" id="previewWrapper">
                             <?php if (!empty($institucion['foto_perfil'])): ?>
@@ -472,7 +450,7 @@ $anuncios = $anuncios ?? [];
                     <h2>Publicar Anuncio o Noticia con Foto</h2>
                 </div>
 
-                <form action="/SISVOX/PUBLIC/index.php?route=institucion_guardar_anuncio" method="POST" enctype="multipart/form-data">
+                <form action="/SISVOX/institucion/guardar_anuncio" method="POST" enctype="multipart/form-data">
                     <div class="form-group">
                         <label for="titulo_anuncio">Título del Anuncio *</label>
                         <input type="text" name="titulo" id="titulo_anuncio" class="form-control" required placeholder="Ej. Feria Vocacional 2026, Inicio de Clases, Nuevo Campus...">
@@ -528,7 +506,7 @@ $anuncios = $anuncios ?? [];
                                 <?php endif; ?>
 
                                 <div class="anuncio-footer">
-                                    <form action="/SISVOX/PUBLIC/index.php?route=institucion_eliminar_anuncio" method="POST" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este anuncio?');">
+                                    <form action="/SISVOX/institucion/eliminar_anuncio" method="POST" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este anuncio?');">
                                         <input type="hidden" name="id" value="<?php echo (int) $item['id']; ?>">
                                         <button type="submit" class="btn-del">🗑️ Eliminar</button>
                                     </form>
@@ -542,10 +520,10 @@ $anuncios = $anuncios ?? [];
     </main>
 
     <footer>
-        SISVOX - Panel de Gestión Institucional &copy; <?php echo date('Y'); ?>
+        SISVO - Panel de Gestión Institucional &copy; <?php echo date('Y'); ?>
     </footer>
 
-    <script src="/SISVOX/PUBLIC/js/theme.js"></script>
+    <script src="/SISVOX/js/theme.js"></script>
 
     <script>
         function previewImage(input, previewId, placeholderId) {
@@ -566,5 +544,11 @@ $anuncios = $anuncios ?? [];
         }
     </script>
 
+    <?php
+        $widgetPath = __DIR__ . '/../COMPONENTS/chatbot_widget.php';
+        if (file_exists($widgetPath)) {
+            include $widgetPath;
+        }
+    ?>
 </body>
 </html>

@@ -7,7 +7,7 @@ class HomeController {
         }
 
         if (!isset($_SESSION['CI_usu'])) {
-            header('Location: /SISVOX/PUBLIC/index.php?route=login');
+            header('Location: /SISVOX/login');
             exit;
         }
 
@@ -18,7 +18,9 @@ class HomeController {
         if (file_exists($layoutPath)) {
             require_once $layoutPath;
         } else {
-            echo "Error crítico: No se encuentra el archivo de layout en: " . $layoutPath;
+            error_log('[SISVO HomeController] Layout no disponible.');
+            http_response_code(500);
+            echo 'No se pudo cargar la página solicitada en este momento.';
         }
     }
 }

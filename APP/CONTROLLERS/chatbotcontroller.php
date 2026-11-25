@@ -2,12 +2,20 @@
 class ChatbotController {
 
     public function index() {
-        // Opcional: Validar que el usuario haya iniciado sesión si el chat es privado
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
-        require_once __DIR__ . '/../../views/chatbot/index.php';
+        $_GET['route'] = 'chatbot';
+        $layoutPath = __DIR__ . '/../../VIEWS/LAYOUTS/app_layout.php';
+        $layoutAlt = __DIR__ . '/../../views/layouts/app_layout.php';
+        if (file_exists($layoutPath)) {
+            require_once $layoutPath;
+        } elseif (file_exists($layoutAlt)) {
+            require_once $layoutAlt;
+        } else {
+            require_once __DIR__ . '/../../views/chatbot/index.php';
+        }
     }
 
     public function responder() {
@@ -17,11 +25,11 @@ class ChatbotController {
             $respuesta = "Lo siento, no entendí tu pregunta. ¿Puedes reformularla sobre orientación vocacional o becas?";
 
             if (strpos($mensajeUsuario, 'hola') !== false) {
-                $respuesta = "¡Hola! Soy el asistente virtual de SISVOX. ¿En qué puedo ayudarte hoy con tu vocación o tus estudios?";
+                $respuesta = "¡Hola! Soy el asistente virtual de SISVO. ¿En qué puedo ayudarte hoy con tu vocación o tus estudios?";
             } elseif (strpos($mensajeUsuario, 'becas') !== false) {
                 $respuesta = "Puedes revisar la sección de becas disponibles en nuestro menú principal para ver los requisitos y fechas de postulación.";
             } elseif (strpos($mensajeUsuario, 'carreras') !== false) {
-                $respuesta = "SISVOX te ayuda a evaluar tus opciones profesionales mediante nuestros tests vocacionales.";
+                $respuesta = "SISVO te ayuda a evaluar tus opciones profesionales mediante nuestros tests vocacionales.";
             }
 
             header('Content-Type: application/json');

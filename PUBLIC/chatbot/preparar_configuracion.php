@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * Uso desde terminal: C:\xampp\php\php.exe preparar_configuracion.php
+ * Crea la configuración local privada una sola vez. No abre enlaces externos.
+ */
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;

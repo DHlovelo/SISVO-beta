@@ -16,7 +16,7 @@ $titulos = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($titulos[$estado] ?? 'Verificación') ?> - SISVO</title>
-    <link rel="stylesheet" href="/SISVOX/public/css/usuario.css">
+    <link rel="stylesheet" href="/SISVOX/css/usuario.css">
 </head>
 <body>
     <div class="welcome-text">
@@ -40,7 +40,7 @@ $titulos = [
 
         <?php elseif ($estado === 'exito'): ?>
             <p>Tu cuenta ya está activa. Ya puedes iniciar sesión.</p>
-            <a class="register-btn" href="/SISVOX/PUBLIC/index.php?route=login"
+            <a class="register-btn" href="/SISVOX/login"
                style="display:block; text-align:center; text-decoration:none;">Iniciar sesión →</a>
 
         <?php elseif ($estado === 'invalido'): ?>
@@ -51,7 +51,7 @@ $titulos = [
         <?php endif; ?>
 
         <?php if (in_array($estado, ['pendiente', 'expirado', 'invalido'], true)): ?>
-            <form action="/SISVOX/PUBLIC/index.php?route=reenviar_verificacion" method="POST" style="margin-top:20px;">
+            <form action="/SISVOX/reenviar_verificacion" method="POST" style="margin-top:20px;">
                 <div class="input-group">
                     <label for="correo">Correo electrónico</label>
                     <input type="email" id="correo" name="correo" required
@@ -62,7 +62,7 @@ $titulos = [
         <?php endif; ?>
 
         <div class="login-footer">
-            <p><a href="/SISVOX/PUBLIC/index.php?route=login">Volver al inicio de sesión</a></p>
+            <p><a href="/SISVOX/login">Volver al inicio de sesión</a></p>
         </div>
     </div>
 </body>

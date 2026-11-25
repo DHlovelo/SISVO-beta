@@ -3,7 +3,7 @@ declare(strict_types=1);
 function sisvov_config(): array {
     $file = __DIR__ . '/config.local.php';
     if (!is_file($file)) {
-        throw new RuntimeException('Falta configurar api/config.local.php.');
+        throw new RuntimeException('La configuración del asistente no está disponible.');
     }
     $config = require $file;
     if (!is_array($config)) {
@@ -18,7 +18,7 @@ function sisvov_db(): PDO {
         'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
         $cfg['db_host'] ?? '127.0.0.1',
         $cfg['db_port'] ?? '3306',
-        $cfg['db_name'] ?? 'sisvov_db'
+        $cfg['db_name'] ?? 'sisvo'
     );
     return new PDO($dsn, (string)($cfg['db_user'] ?? ''), (string)($cfg['db_password'] ?? ''), [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

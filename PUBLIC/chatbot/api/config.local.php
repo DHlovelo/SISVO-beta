@@ -2,7 +2,7 @@
 return array (
   'db_host' => '127.0.0.1',
   'db_port' => '3306',
-  'db_name' => 'sisvov_db',
+  'db_name' => 'sisvo',
   'db_user' => 'root',
   'db_password' => '',
   'n8n_webhook_url' => 'http://127.0.0.1:5678/webhook/sisvov-chat',

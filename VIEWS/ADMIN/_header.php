@@ -4,15 +4,16 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $flash = $_SESSION['admin_flash'] ?? null;
 unset($_SESSION['admin_flash']);
 
-$baseAdm = '/SISVOX/PUBLIC/index.php';
+$baseAdm = '/SISVOX';
 $navItems = [
-    'dashboard'     => ['Panel',          "$baseAdm?route=admin_dashboard"],
-    'usuarios'      => ['Usuarios',       "$baseAdm?route=admin_listado&e=usuarios"],
-    'directorio'    => ['Universidades',  "$baseAdm?route=admin_listado&e=directorio"],
-    'instituciones' => ['Instituciones',  "$baseAdm?route=admin_listado&e=instituciones"],
-    'becas'         => ['Becas',          "$baseAdm?route=admin_listado&e=becas"],
-    'convocatorias' => ['Convocatorias',  "$baseAdm?route=admin_listado&e=convocatorias"],
-    'bitacora'      => ['Bitácora',       "$baseAdm?route=admin_bitacora"],
+    'dashboard'     => ['Panel',          "$baseAdm/admin/dashboard"],
+    'estadisticas'  => ['Estadísticas',   "$baseAdm/admin/estadisticas"],
+    'usuarios'      => ['Usuarios',       "$baseAdm/admin/usuarios"],
+    'directorio'    => ['Universidades',  "$baseAdm/admin/directorio"],
+    'instituciones' => ['Instituciones',  "$baseAdm/admin/instituciones"],
+    'becas'         => ['Becas',          "$baseAdm/admin/becas"],
+    'convocatorias' => ['Convocatorias',  "$baseAdm/admin/convocatorias"],
+    'bitacora'      => ['Bitácora',       "$baseAdm/admin/bitacora"],
 ];
 $navActivo = $navActivo ?? '';
 ?>
@@ -21,9 +22,9 @@ $navActivo = $navActivo ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= adm_h($tituloPagina ?? 'Administración') ?> - SISVOX</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <title><?= adm_h($tituloPagina ?? 'Administración') ?> - SISVO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/SISVOX/css/theme.css?v=3">
     <script>
         (function() {
             var s = localStorage.getItem('sisvo_theme') || 'dark';
@@ -32,8 +33,8 @@ $navActivo = $navActivo ?? '';
     </script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background:var(--bg-body); color:var(--text-primary); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; display:flex; flex-direction:column; transition: background-color 0.25s ease, color 0.25s ease; }
-        .navbar { display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; padding:20px 40px; max-width:1400px; width:100%; margin:0 auto; border-bottom:1px solid var(--border-subtle); background: var(--bg-navbar); }
+        body { background-color:var(--bg-body); background-image:var(--bg-mesh); background-attachment:fixed; color:var(--text-primary); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; display:flex; flex-direction:column; transition: background-color 0.25s ease, color 0.25s ease; }
+        .navbar { display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; padding:18px 40px; max-width:1400px; width:100%; margin:0 auto; border-bottom:1px solid var(--border-subtle); background: var(--bg-navbar); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); position:sticky; top:0; z-index:100; }
         .logo { font-size:22px; font-weight:700; letter-spacing:1px; color:var(--text-primary); text-decoration:none; }
         .logo span { color:var(--primary-500); }
         .logo small { font-size:11px; color:var(--text-muted); margin-left:8px; font-weight:500; letter-spacing:0; }
@@ -59,8 +60,8 @@ $navActivo = $navActivo ?? '';
         td { padding:12px; border-bottom:1px solid var(--border-subtle); vertical-align:top; color:var(--text-primary); }
         tr:hover td { background:var(--primary-soft); }
         .acciones { display:flex; gap:8px; align-items:center; white-space:nowrap; }
-        .btn { display:inline-block; background:var(--primary-500); color:#fff; border:none; padding:9px 18px; border-radius:30px; font-weight:600; font-size:13px; cursor:pointer; text-decoration:none; font-family:inherit; transition: background 0.2s; }
-        .btn:hover { background:var(--primary-600); }
+        .btn { display:inline-flex; align-items:center; gap:6px; background:var(--brand-gradient); color:#fff; border:none; padding:9px 18px; border-radius:30px; font-weight:700; font-size:13px; cursor:pointer; text-decoration:none; font-family:inherit; transition: transform 0.15s, filter 0.2s; box-shadow: 0 6px 18px -6px var(--primary-glow); }
+        .btn:hover { filter:brightness(1.08); transform:translateY(-1px); }
         .btn.sec { background:transparent; border:1px solid var(--border-medium); color:var(--text-secondary); }
         .btn.sec:hover { border-color:var(--primary-500); color:var(--primary-500); }
         .btn.del { background:transparent; border:1px solid rgba(239,68,68,.5); color:var(--accent-rose); }
@@ -97,7 +98,7 @@ $navActivo = $navActivo ?? '';
 </head>
 <body>
 <header class="navbar">
-    <a href="<?= $baseAdm ?>?route=admin_dashboard" class="logo">SIS<span>VO</span><small>Administración</small></a>
+    <a href="<?= $baseAdm ?>/admin/dashboard" class="logo">SIS<span>VO</span><small>Administración</small></a>
     <nav class="nav-links">
         <?php foreach ($navItems as $clave => [$texto, $url]): ?>
             <a href="<?= $url ?>" class="<?= $navActivo === $clave ? 'active' : '' ?>"><?= $texto ?></a>
@@ -110,7 +111,7 @@ $navActivo = $navActivo ?? '';
         </button>
 
         <span class="muted">👤 <?= adm_h($admin['nombre'] ?? '') ?></span>
-        <a href="<?= $baseAdm ?>?route=logout" class="logout">Cerrar sesión</a>
+        <a href="<?= $baseAdm ?>/logout" class="logout">Cerrar sesión</a>
     </nav>
 </header>
 <main>

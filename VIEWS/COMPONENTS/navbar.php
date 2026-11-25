@@ -6,14 +6,13 @@ if (session_status() === PHP_SESSION_NONE) {
 ?>
 
 <nav class="navbar">
-    <a href="<?php echo url('home'); ?>" class="logo">SISVOX</a>
+    <a href="<?php echo url('home'); ?>" class="logo">SISVO</a>
 
     <div class="nav-links">
         <a href="<?php echo url('home'); ?>">Inicio</a>
         <a href="<?php echo url('carreras'); ?>">Carreras</a>
         <a href="<?php echo url('test'); ?>">Test Vocacional</a>
         <a href="<?php echo url('becas'); ?>">Becas</a>
-        <a href="<?php echo url('chatbot'); ?>">Asistente</a>
         <a href="<?php echo url('instituciones'); ?>">Instituciones</a>
         <a href="<?php echo url('convocatorias'); ?>">Convocatorias</a>
 

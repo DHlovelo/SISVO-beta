@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crear Cuenta - SISVO</title>
-    <link rel="stylesheet" href="/SISVOX/public/css/nuevo_usu.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="/SISVOX/css/nuevo_usu.css?v=<?php echo time(); ?>">
 </head>
 <body>
 
@@ -16,7 +16,7 @@
     <main class="register-box">
         <h3>Crear Cuenta</h3>
 
-        <form action="/SISVOX/public/index.php?route=store_register" method="POST">
+        <form action="/SISVOX/store_register" method="POST">
             <div class="form-grid">
                 
                 <div class="input-group full-width">
@@ -57,7 +57,7 @@
         </form>
 
         <div class="login-footer">
-            <p>ya tienes una cuenta? <a href="/SISVOX/public/index.php?route=login">Inicia aqui</a></p>
+            <p>ya tienes una cuenta? <a href="/SISVOX/login">Inicia aqui</a></p>
         </div>
     </main>
 

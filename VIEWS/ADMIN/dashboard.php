@@ -12,23 +12,29 @@ $colorAccion = function (string $a): string {
 };
 ?>
 <h1>Panel de administración</h1>
-<p class="sub">Gestiona usuarios, universidades, instituciones, becas y convocatorias. Cada cambio queda en la bitácora.</p>
+<p class="sub">Gestiona usuarios, universidades, instituciones, becas, convocatorias, estadísticas y reportes oficiales.</p>
+
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;">
+    <a class="btn" href="<?= $baseAdm ?>/admin/estadisticas">📊 Estadísticas y Gráficas</a>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/reportes/excel?modulo=resumen">📥 Resumen Excel</a>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/estadisticas#moduloReporte">📄 Reportes PDF</a>
+</div>
 
 <?php if (!$bitacoraLista): ?>
-    <div class="alert error">La tabla <b>bitacora</b> no existe todavía. Ejecuta <code>config/migracion_admin_bitacora.sql</code> en phpMyAdmin.</div>
+    <div class="alert error">El módulo de registro de actividad (bitácora) aún no se encuentra habilitado en el sistema.</div>
 <?php endif; ?>
 
 <?php if (isset($directorioListo) && !$directorioListo): ?>
-    <div class="alert info">La tabla <b>directorio_instituciones</b> no existe todavía. Si deseas ver las universidades en el panel, ejecuta <code>config/migracion_directorio.sql</code> en phpMyAdmin.</div>
+    <div class="alert info">El directorio extendido de universidades aún no está disponible en el sistema.</div>
 <?php endif; ?>
 
 <div class="stats">
-    <a class="stat" href="<?= $baseAdm ?>?route=admin_listado&e=usuarios"><b><?= $stats['usuarios'] ?></b><span>Usuarios registrados</span></a>
-    <a class="stat" href="<?= $baseAdm ?>?route=admin_listado&e=directorio"><b><?= $stats['directorio'] ?></b><span>Universidades en el directorio</span></a>
-    <a class="stat" href="<?= $baseAdm ?>?route=admin_listado&e=instituciones"><b class="<?= $stats['inst_pendientes'] ? 'warn' : '' ?>"><?= $stats['inst_pendientes'] ?></b><span>Instituciones por verificar</span></a>
-    <a class="stat" href="<?= $baseAdm ?>?route=admin_listado&e=becas"><b><?= $stats['becas'] ?></b><span>Becas publicadas</span></a>
-    <a class="stat" href="<?= $baseAdm ?>?route=admin_listado&e=convocatorias"><b><?= $stats['convocatorias'] ?></b><span>Convocatorias publicadas</span></a>
-    <a class="stat <?= $fallidos24h >= 5 ? 'danger' : '' ?>" href="<?= $baseAdm ?>?route=admin_bitacora&accion=login_fallido"><b><?= $fallidos24h ?></b><span>Inicios de sesión fallidos (24 h)</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/usuarios"><b><?= $stats['usuarios'] ?></b><span>Usuarios registrados</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/directorio"><b><?= $stats['directorio'] ?></b><span>Universidades en el directorio</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/instituciones"><b class="<?= $stats['inst_pendientes'] ? 'warn' : '' ?>"><?= $stats['inst_pendientes'] ?></b><span>Instituciones por verificar</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/becas"><b><?= $stats['becas'] ?></b><span>Becas publicadas</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/convocatorias"><b><?= $stats['convocatorias'] ?></b><span>Convocatorias publicadas</span></a>
+    <a class="stat <?= $fallidos24h >= 5 ? 'danger' : '' ?>" href="<?= $baseAdm ?>/admin/bitacora?accion=login_fallido"><b><?= $fallidos24h ?></b><span>Inicios de sesión fallidos (24 h)</span></a>
 </div>
 
 <div class="card">
@@ -49,7 +55,7 @@ $colorAccion = function (string $a): string {
             <?php endforeach; ?>
             </tbody>
         </table></div>
-        <p style="margin-top:14px"><a class="btn sec sm" href="<?= $baseAdm ?>?route=admin_bitacora">Ver bitácora completa</a></p>
+        <p style="margin-top:14px"><a class="btn sec sm" href="<?= $baseAdm ?>/admin/bitacora">Ver bitácora completa</a></p>
     <?php endif; ?>
 </div>
 <?php require __DIR__ . '/_footer.php'; ?>

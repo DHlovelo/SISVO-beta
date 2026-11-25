@@ -12,7 +12,7 @@ if (!function_exists('adm_h')) {
 
 class AdminController
 {
-    private const BASE = '/SISVOX/PUBLIC/index.php';
+    private const BASE = '/SISVOX';
     private const POR_PAGINA = 25;
 
     private const ENTIDADES = [
@@ -160,7 +160,7 @@ class AdminController
         } catch (PDOException $e) {
             error_log('[admin] ' . $e->getMessage());
             http_response_code(500);
-            exit('Falta preparar la base de datos: ejecuta config/migracion_admin_bitacora.sql en phpMyAdmin.');
+            exit('El panel administrativo no está disponible en este momento. Contacta al administrador del sistema.');
         }
 
         if (!$u || $u['rol'] !== 'admin' || (int) ($u['activo'] ?? 1) !== 1) {
@@ -189,8 +189,24 @@ class AdminController
 
     private function ir(string $route, array $query = []): void
     {
-        $query = array_merge(['route' => $route], $query);
-        header('Location: ' . self::BASE . '?' . http_build_query($query));
+        $map = [
+            'login'              => '/SISVOX/login',
+            'home'               => '/SISVOX/home',
+            'admin_dashboard'    => '/SISVOX/admin/dashboard',
+            'admin_estadisticas' => '/SISVOX/admin/estadisticas',
+            'admin_listado'      => '/SISVOX/admin/listado',
+            'admin_editar'       => '/SISVOX/admin/editar',
+            'admin_guardar'      => '/SISVOX/admin/guardar',
+            'admin_eliminar'     => '/SISVOX/admin/eliminar',
+            'admin_bitacora'     => '/SISVOX/admin/bitacora',
+            'admin_bitacora_csv' => '/SISVOX/admin/bitacora/csv',
+        ];
+
+        $target = $map[$route] ?? (self::BASE . '/' . ltrim($route, '/'));
+        if (!empty($query)) {
+            $target .= (strpos($target, '?') === false ? '?' : '&') . http_build_query($query);
+        }
+        header('Location: ' . $target);
         exit;
     }
 
@@ -593,6 +609,376 @@ class AdminController
             ]));
         }
         fclose($out);
+        exit;
+    }
+
+    /* ===================== Estadísticas y Reportes ===================== */
+
+    private function chatbotPdo(): ?PDO
+    {
+        try {
+            $this->pdo->query('SELECT 1 FROM chatbot_conocimiento LIMIT 1');
+            return $this->pdo;
+        } catch (Throwable $e) {
+            // Si aún no se migraron a `sisvo`, intentar la BD configurada en el chatbot
+        }
+        $dbFile = __DIR__ . '/../../PUBLIC/chatbot/api/db.php';
+        if (is_file($dbFile)) {
+            require_once $dbFile;
+            try {
+                return sisvov_db();
+            } catch (Throwable $e) {
+                error_log('[admin-chatbot-db] ' . $e->getMessage());
+            }
+        }
+        return null;
+    }
+
+    private function contarSeguro(PDO $db, string $sql): int
+    {
+        try {
+            return (int) $db->query($sql)->fetchColumn();
+        } catch (Throwable $e) {
+            return 0;
+        }
+    }
+
+    private function filasSeguro(PDO $db, string $sql): array
+    {
+        try {
+            return $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            return [];
+        }
+    }
+
+    public function estadisticas(): void
+    {
+        $kpis = [
+            'usuarios'          => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM nuevo_usu'),
+            'estudiantes'       => $this->contarSeguro($this->pdo, "SELECT COUNT(*) FROM nuevo_usu WHERE rol = 'usuario'"),
+            'instituciones'     => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM instituciones'),
+            'inst_verificadas'  => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM instituciones WHERE verificado = 1'),
+            'directorio'        => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM directorio_instituciones'),
+            'carreras'          => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM carreras'),
+            'sedes'             => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM sedes'),
+            'becas'             => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM becas'),
+            'convocatorias'     => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM convocatorias'),
+            'anuncios'          => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM institucion_anuncios'),
+            'tests'             => $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM test_resultados'),
+        ];
+
+        $usuariosPorRol = $this->filasSeguro($this->pdo, "SELECT COALESCE(NULLIF(rol,''), 'sin_rol') AS etiqueta, COUNT(*) AS total FROM nuevo_usu GROUP BY rol ORDER BY total DESC");
+        $mbtiTop = $this->filasSeguro($this->pdo, "SELECT mbti_tipo AS etiqueta, COUNT(*) AS total FROM test_resultados GROUP BY mbti_tipo ORDER BY total DESC LIMIT 12");
+        $dirPorTipo = $this->filasSeguro($this->pdo, "SELECT COALESCE(NULLIF(tipo,''), categoria, 'Otro') AS etiqueta, COUNT(*) AS total FROM directorio_instituciones GROUP BY etiqueta ORDER BY total DESC");
+        $bitacoraDias = $this->filasSeguro($this->pdo, "SELECT DATE(fecha) AS dia, COUNT(*) AS total FROM bitacora WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) GROUP BY DATE(fecha) ORDER BY dia ASC");
+        $accionesTop = $this->filasSeguro($this->pdo, "SELECT accion AS etiqueta, COUNT(*) AS total FROM bitacora GROUP BY accion ORDER BY total DESC LIMIT 8");
+
+        $cbPdo = $this->chatbotPdo();
+        $cbStats = [
+            'disponible' => $cbPdo !== null,
+            'faqs' => 0,
+            'consultas' => 0,
+            'reportes_total' => 0,
+            'reportes_pendientes' => 0,
+        ];
+        $reportesEstado = [];
+        $reportesTipo = [];
+        $chatbotFuentes = [];
+        $ultimosReportes = [];
+
+        if ($cbPdo !== null) {
+            $cbStats['faqs'] = $this->contarSeguro($cbPdo, 'SELECT COUNT(*) FROM chatbot_conocimiento WHERE activo = 1');
+            $cbStats['consultas'] = $this->contarSeguro($cbPdo, 'SELECT COUNT(*) FROM chatbot_consultas');
+            $cbStats['reportes_total'] = $this->contarSeguro($cbPdo, 'SELECT COUNT(*) FROM reportes_mantenimiento');
+            $cbStats['reportes_pendientes'] = $this->contarSeguro($cbPdo, "SELECT COUNT(*) FROM reportes_mantenimiento WHERE estado_revision = 'Pendiente'");
+
+            $reportesEstado = $this->filasSeguro($cbPdo, 'SELECT estado_revision AS etiqueta, COUNT(*) AS total FROM reportes_mantenimiento GROUP BY estado_revision');
+            $reportesTipo = $this->filasSeguro($cbPdo, 'SELECT tipo_reporte AS etiqueta, COUNT(*) AS total FROM reportes_mantenimiento GROUP BY tipo_reporte');
+            $chatbotFuentes = $this->filasSeguro($cbPdo, 'SELECT fuente AS etiqueta, COUNT(*) AS total FROM chatbot_consultas GROUP BY fuente ORDER BY total DESC');
+            $ultimosReportes = $this->filasSeguro($cbPdo, 'SELECT * FROM reportes_mantenimiento ORDER BY id_reporte DESC LIMIT 20');
+        }
+
+        $admin = $this->admin;
+        require __DIR__ . '/../../VIEWS/ADMIN/estadisticas.php';
+    }
+
+    public function actualizarEstadoReporte(): void
+    {
+        $this->exigirPost();
+        $id = (int) ($_POST['id_reporte'] ?? 0);
+        $estado = trim((string) ($_POST['estado_revision'] ?? ''));
+        $permitidos = ['Pendiente', 'En Revisión', 'Resuelto'];
+
+        if ($id <= 0 || !in_array($estado, $permitidos, true)) {
+            $this->flash('error', 'Datos de reporte no válidos.');
+            $this->ir('admin_estadisticas');
+        }
+
+        $cbPdo = $this->chatbotPdo();
+        if ($cbPdo === null) {
+            $this->flash('error', 'No se pudo conectar a la base de datos de reportes.');
+            $this->ir('admin_estadisticas');
+        }
+
+        try {
+            $stmt = $cbPdo->prepare('UPDATE reportes_mantenimiento SET estado_revision = ? WHERE id_reporte = ?');
+            $stmt->execute([$estado, $id]);
+            bitacora_registrar_seguro('editar', 'reporte_mantenimiento', (string) $id, null, ['estado_revision' => $estado], 'Estado de reporte actualizado', $this->admin);
+            $this->flash('ok', "Estado del reporte #{$id} actualizado a «{$estado}».");
+        } catch (Throwable $e) {
+            error_log('[admin-reporte] ' . $e->getMessage());
+            $this->flash('error', 'No se pudo actualizar el estado del reporte.');
+        }
+        $this->ir('admin_estadisticas');
+    }
+
+    /** @return array{titulo: string, columnas: array<string>, filas: array<int, array<int, string>>} */
+    private function datosReporte(string $modulo): array
+    {
+        $titulo = 'Reporte General SISVO';
+        $columnas = [];
+        $filas = [];
+
+        switch ($modulo) {
+            case 'usuarios':
+                $titulo = 'Reporte de Usuarios Registrados - SISVO';
+                $columnas = ['CI', 'Nombre completo', 'Correo', 'Teléfono', 'Rol', 'Estado', 'Verificado'];
+                $rows = $this->filasSeguro($this->pdo, 'SELECT CI_usu, nombre_c_usu, correo, telefono, rol, activo, email_verificado FROM nuevo_usu ORDER BY nombre_c_usu ASC');
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['CI_usu'] ?? ''),
+                        (string) ($r['nombre_c_usu'] ?? ''),
+                        (string) ($r['correo'] ?? ''),
+                        (string) ($r['telefono'] ?? '—'),
+                        (string) ($r['rol'] ?? ''),
+                        ((int) ($r['activo'] ?? 1) === 1) ? 'Activa' : 'Inactiva',
+                        ((int) ($r['email_verificado'] ?? 0) === 1) ? 'Sí' : 'No',
+                    ];
+                }
+                break;
+
+            case 'instituciones':
+                $titulo = 'Reporte de Instituciones - SISVO';
+                $columnas = ['ID', 'CI Usuario', 'Institución', 'NIT', 'Teléfono', 'Verificación'];
+                $rows = $this->filasSeguro($this->pdo, 'SELECT id, CI_usu, nombre_institucion, nit, telefono, verificado FROM instituciones ORDER BY nombre_institucion ASC');
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['id'] ?? ''),
+                        (string) ($r['CI_usu'] ?? ''),
+                        (string) ($r['nombre_institucion'] ?? ''),
+                        (string) ($r['nit'] ?? '—'),
+                        (string) ($r['telefono'] ?? '—'),
+                        ((int) ($r['verificado'] ?? 0) === 1) ? 'Verificada' : 'Pendiente',
+                    ];
+                }
+                break;
+
+            case 'directorio':
+                $titulo = 'Directorio Oficial de Universidades e Institutos - SISVO';
+                $columnas = ['ID', 'Sigla', 'Nombre', 'Categoría', 'Tipo', 'Teléfono', 'Sitio Web'];
+                $rows = $this->filasSeguro($this->pdo, 'SELECT id, sigla, nombre, categoria, tipo, telefono, sitio_web FROM directorio_instituciones ORDER BY categoria ASC, nombre ASC');
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['id'] ?? ''),
+                        (string) ($r['sigla'] ?? '—'),
+                        (string) ($r['nombre'] ?? ''),
+                        (string) ($r['categoria'] ?? ''),
+                        (string) ($r['tipo'] ?? '—'),
+                        (string) ($r['telefono'] ?? '—'),
+                        (string) ($r['sitio_web'] ?? '—'),
+                    ];
+                }
+                break;
+
+            case 'carreras':
+                $titulo = 'Reporte de Carreras Ofertadas - SISVO';
+                $columnas = ['ID', 'Carrera', 'Institución', 'Sede', 'Nivel', 'Duración'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT c.id_carrera, c.nombre_carrera, COALESCE(i.nombre_institucion, c.CI_usu) AS inst, COALESCE(s.nombre_sede, 'Central') AS sede, c.nivel, c.duracion FROM carreras c LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu LEFT JOIN sedes s ON c.id_sede = s.id_sede ORDER BY c.id_carrera DESC");
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['id_carrera'] ?? ''),
+                        (string) ($r['nombre_carrera'] ?? ''),
+                        (string) ($r['inst'] ?? ''),
+                        (string) ($r['sede'] ?? ''),
+                        (string) ($r['nivel'] ?? '—'),
+                        (string) ($r['duracion'] ?? '—'),
+                    ];
+                }
+                break;
+
+            case 'becas':
+                $titulo = 'Reporte de Becas Publicadas - SISVO';
+                $columnas = ['ID', 'Título', 'Institución', 'Fecha Cierre', 'Publicado'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT b.id, b.titulo, COALESCE(i.nombre_institucion, b.CI_usu) AS inst, b.fecha_cierre, b.created_at FROM becas b LEFT JOIN instituciones i ON b.CI_usu = i.CI_usu ORDER BY b.created_at DESC");
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['id'] ?? ''),
+                        (string) ($r['titulo'] ?? ''),
+                        (string) ($r['inst'] ?? ''),
+                        (string) ($r['fecha_cierre'] ?? ''),
+                        (string) ($r['created_at'] ?? ''),
+                    ];
+                }
+                break;
+
+            case 'convocatorias':
+                $titulo = 'Reporte de Convocatorias Vigentes - SISVO';
+                $columnas = ['ID', 'Título', 'Categoría', 'Institución', 'Fecha Cierre', 'Publicado'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT c.id, c.titulo, c.categoria, COALESCE(i.nombre_institucion, c.CI_usu) AS inst, c.fecha_cierre, c.created_at FROM convocatorias c LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu ORDER BY c.created_at DESC");
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['id'] ?? ''),
+                        (string) ($r['titulo'] ?? ''),
+                        (string) ($r['categoria'] ?? ''),
+                        (string) ($r['inst'] ?? ''),
+                        (string) ($r['fecha_cierre'] ?? ''),
+                        (string) ($r['created_at'] ?? ''),
+                    ];
+                }
+                break;
+
+            case 'test_resultados':
+                $titulo = 'Reporte de Resultados Test Vocacional MBTI - SISVO';
+                $columnas = ['ID', 'CI Estudiante', 'Estudiante', 'Tipo MBTI', 'Nombre Perfil', 'Fecha'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT t.id, t.CI_usu, COALESCE(u.nombre_c_usu, t.CI_usu) AS nombre, t.mbti_tipo, t.mbti_nombre, t.fecha_realizado FROM test_resultados t LEFT JOIN nuevo_usu u ON u.CI_usu = t.CI_usu ORDER BY t.fecha_realizado DESC");
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['id'] ?? ''),
+                        (string) ($r['CI_usu'] ?? ''),
+                        (string) ($r['nombre'] ?? ''),
+                        (string) ($r['mbti_tipo'] ?? ''),
+                        (string) ($r['mbti_nombre'] ?? ''),
+                        (string) ($r['fecha_realizado'] ?? ''),
+                    ];
+                }
+                break;
+
+            case 'reportes_mantenimiento':
+                $titulo = 'Reporte de Buzón de Mantenimiento - SISVO';
+                $columnas = ['ID', 'Tipo', 'Correo', 'Usuario', 'Estado', 'Detalle', 'Fecha'];
+                $cbPdo = $this->chatbotPdo();
+                $rows = $cbPdo ? $this->filasSeguro($cbPdo, 'SELECT * FROM reportes_mantenimiento ORDER BY id_reporte DESC') : [];
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['id_reporte'] ?? ''),
+                        (string) ($r['tipo_reporte'] ?? ''),
+                        (string) ($r['correo_contacto'] ?? ''),
+                        (string) ($r['nombre_usuario'] ?? ($r['ci_usuario'] ?? '—')),
+                        (string) ($r['estado_revision'] ?? 'Pendiente'),
+                        (string) ($r['detalle_mensaje'] ?? ''),
+                        (string) ($r['fecha_envio'] ?? ''),
+                    ];
+                }
+                break;
+
+            case 'bitacora':
+                $titulo = 'Reporte de Bitácora de Auditoría - SISVO';
+                $columnas = ['ID', 'Fecha', 'Usuario', 'Rol', 'Acción', 'Entidad', 'Detalle', 'IP'];
+                $rows = $this->filasSeguro($this->pdo, 'SELECT id, fecha, nombre, rol, accion, entidad, detalle, ip FROM bitacora ORDER BY id DESC LIMIT 1000');
+                foreach ($rows as $r) {
+                    $filas[] = [
+                        (string) ($r['id'] ?? ''),
+                        (string) ($r['fecha'] ?? ''),
+                        (string) ($r['nombre'] ?? '—'),
+                        (string) ($r['rol'] ?? '—'),
+                        (string) ($r['accion'] ?? ''),
+                        (string) ($r['entidad'] ?? '—'),
+                        (string) ($r['detalle'] ?? '—'),
+                        (string) ($r['ip'] ?? '—'),
+                    ];
+                }
+                break;
+
+            case 'resumen':
+            default:
+                $titulo = 'Resumen Ejecutivo General - SISVO';
+                $columnas = ['Indicador', 'Cantidad', 'Descripción'];
+                $cbPdo = $this->chatbotPdo();
+                $filas = [
+                    ['Usuarios totales', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM nuevo_usu'), 'Cuentas registradas en SISVO'],
+                    ['Estudiantes', (string) $this->contarSeguro($this->pdo, "SELECT COUNT(*) FROM nuevo_usu WHERE rol = 'usuario'"), 'Cuentas con rol estudiante'],
+                    ['Instituciones registradas', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM instituciones'), 'Universidades e institutos con cuenta'],
+                    ['Instituciones verificadas', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM instituciones WHERE verificado = 1'), 'Cuentas institucionales aprobadas'],
+                    ['Directorio oficial', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM directorio_instituciones'), 'Instituciones catalogadas'],
+                    ['Carreras publicadas', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM carreras'), 'Oferta académica total'],
+                    ['Sedes registradas', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM sedes'), 'Campus y sedes académicas'],
+                    ['Becas activas/publicadas', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM becas'), 'Programas de becas'],
+                    ['Convocatorias', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM convocatorias'), 'Convocatorias y admisiones'],
+                    ['Tests MBTI completados', (string) $this->contarSeguro($this->pdo, 'SELECT COUNT(*) FROM test_resultados'), 'Evaluaciones vocacionales registradas'],
+                    ['FAQs del Chatbot', (string) ($cbPdo ? $this->contarSeguro($cbPdo, 'SELECT COUNT(*) FROM chatbot_conocimiento WHERE activo = 1') : 0), 'Base de conocimiento activa'],
+                    ['Consultas al Chatbot', (string) ($cbPdo ? $this->contarSeguro($cbPdo, 'SELECT COUNT(*) FROM chatbot_consultas') : 0), 'Interacciones atendidas por el asistente'],
+                    ['Reportes de mantenimiento', (string) ($cbPdo ? $this->contarSeguro($cbPdo, 'SELECT COUNT(*) FROM reportes_mantenimiento') : 0), 'Tickets recibidos en buzón'],
+                ];
+                break;
+        }
+
+        return ['titulo' => $titulo, 'columnas' => $columnas, 'filas' => $filas];
+    }
+
+    public function exportarExcel(): void
+    {
+        $modulo = preg_replace('/[^a-z_]/', '', strtolower((string) ($_GET['modulo'] ?? 'resumen')));
+        if ($modulo === '') {
+            $modulo = 'resumen';
+        }
+        $rep = $this->datosReporte($modulo);
+
+        bitacora_registrar_seguro('exportar_excel', $modulo, null, null, null, 'Reporte Excel: ' . $rep['titulo'], $this->admin);
+
+        $filename = 'reporte_sisvo_' . $modulo . '_' . date('Ymd_His') . '.xls';
+        header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Cache-Control: no-store');
+
+        $seguro = function ($v): string {
+            $s = (string) $v;
+            if ($s !== '' && strpos("=+-@\t\r", $s[0]) !== false) {
+                $s = "'" . $s;
+            }
+            return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+        };
+
+        echo "\xEF\xBB\xBF";
+        echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>';
+        echo '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;">';
+        echo '<tr><th colspan="' . max(1, count($rep['columnas'])) . '" style="background:#1e3a8a;color:#ffffff;font-size:15px;text-align:left;">' . $seguro($rep['titulo']) . '</th></tr>';
+        echo '<tr><td colspan="' . max(1, count($rep['columnas'])) . '" style="background:#eef2ff;color:#1e293b;">Generado por: ' . $seguro($this->admin['nombre']) . ' | Fecha: ' . date('d/m/Y H:i:s') . ' | Total registros: ' . count($rep['filas']) . '</td></tr>';
+        echo '<tr>';
+        foreach ($rep['columnas'] as $col) {
+            echo '<th style="background:#2563eb;color:#ffffff;font-weight:bold;">' . $seguro($col) . '</th>';
+        }
+        echo '</tr>';
+        foreach ($rep['filas'] as $fila) {
+            echo '<tr>';
+            foreach ($fila as $celda) {
+                echo '<td>' . $seguro($celda) . '</td>';
+            }
+            echo '</tr>';
+        }
+        echo '</table></body></html>';
+        exit;
+    }
+
+    public function reporteJson(): void
+    {
+        $modulo = preg_replace('/[^a-z_]/', '', strtolower((string) ($_GET['modulo'] ?? 'resumen')));
+        if ($modulo === '') {
+            $modulo = 'resumen';
+        }
+        $rep = $this->datosReporte($modulo);
+
+        bitacora_registrar_seguro('exportar_pdf', $modulo, null, null, null, 'Reporte PDF: ' . $rep['titulo'], $this->admin);
+
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store');
+        echo json_encode([
+            'titulo' => $rep['titulo'],
+            'fecha' => date('d/m/Y H:i'),
+            'admin' => $this->admin['nombre'],
+            'columnas' => $rep['columnas'],
+            'filas' => $rep['filas'],
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         exit;
     }
 }

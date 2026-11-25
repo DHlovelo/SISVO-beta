@@ -262,22 +262,22 @@ $carreras = $GLOBALS['carrerasInstitucion'] ?? [];
         }
 
         .empty-box-note {
-            background: #141414;
-            border: 1px dashed rgba(255, 255, 255, 0.1);
+            background: var(--bg-card);
+            border: 1px dashed var(--border-medium);
             border-radius: 14px;
             padding: 30px;
             text-align: center;
-            color: #9ca3af;
+            color: var(--text-muted);
             font-size: 14px;
         }
     </style>
 
     <?php if (!$institucion): ?>
         <div class="empty-box-note">
-            <h2 style="color: #fff; margin-bottom: 10px;">Institución no encontrada</h2>
+            <h2 style="color: var(--text-primary); margin-bottom: 10px;">Institución no encontrada</h2>
             <p>No se encontró la información de la institución seleccionada.</p>
             <br>
-            <a href="/SISVOX/PUBLIC/index.php?route=instituciones" class="btn-primary" style="display:inline-block; text-decoration: none;">Ver Directorio de Instituciones</a>
+            <a href="/SISVOX/instituciones" class="btn-primary" style="display:inline-block; text-decoration: none;">Ver Directorio de Instituciones</a>
         </div>
     <?php else: ?>
 
@@ -314,7 +314,7 @@ $carreras = $GLOBALS['carrerasInstitucion'] ?? [];
                             🌐 Sitio Web Oficial ↗
                         </a>
                     <?php endif; ?>
-                    <a href="/SISVOX/PUBLIC/index.php?route=instituciones" class="chip chip-link">
+                    <a href="/SISVOX/instituciones" class="chip chip-link">
                         ← Volver al Directorio
                     </a>
                 </div>

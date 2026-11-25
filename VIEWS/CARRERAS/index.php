@@ -109,7 +109,7 @@ if ($listaCarreras === null) {
                     </div>
 
                     <div style="border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: auto; display: flex; justify-content: flex-end;">
-                        <a href="/SISVOX/PUBLIC/index.php?route=ver_institucion&ci=<?= urlencode($carrera['CI_usu'] ?? '') ?>" style="background: var(--primary-soft); color: var(--primary-400); border: 1px solid rgba(59, 130, 246, 0.3); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                        <a href="/SISVOX/ver_institucion?ci=<?= urlencode($carrera['CI_usu'] ?? '') ?>" style="background: var(--primary-soft); color: var(--primary-400); border: 1px solid rgba(59, 130, 246, 0.3); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
                             Ver Institución →
                         </a>
                     </div>

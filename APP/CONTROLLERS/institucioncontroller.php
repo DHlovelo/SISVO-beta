@@ -17,7 +17,9 @@ class InstitucionController {
                 $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             } catch (PDOException $e) {
-                die("Error de conexión: " . $e->getMessage());
+                error_log('[SISVO InstitucionController] ' . $e->getMessage());
+                http_response_code(503);
+                die('El servicio de instituciones no está disponible en este momento.');
             }
         }
 
@@ -131,7 +133,9 @@ class InstitucionController {
             if (file_exists($layoutPathAlt)) {
                 require_once $layoutPathAlt;
             } else {
-                echo "Error crítico: No se encuentra el layout principal.";
+                error_log('[SISVO InstitucionController] Layout principal no disponible.');
+                http_response_code(500);
+                echo 'No se pudo mostrar esta sección en este momento.';
             }
         }
     }
@@ -153,7 +157,9 @@ class InstitucionController {
                 $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
                 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             } catch (PDOException $e) {
-                die("Error de conexión: " . $e->getMessage());
+                error_log('[SISVO InstitucionController] ' . $e->getMessage());
+                http_response_code(503);
+                die('El servicio de instituciones no está disponible en este momento.');
             }
         }
 

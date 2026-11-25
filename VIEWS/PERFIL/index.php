@@ -263,11 +263,11 @@ $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No regist
                     </div>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 10px; justify-content: center; align-self: center;">
-                    <a href="/SISVOX/PUBLIC/index.php?route=test" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 10px 20px; border-radius: 20px; font-size: 13.5px; font-weight: 600; text-decoration: none; text-align: center; box-shadow: 0 4px 12px var(--primary-glow);">
-                        Ver Detalles Completos →
+                    <a href="/SISVOX/mis_carreras" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 10px 20px; border-radius: 20px; font-size: 13.5px; font-weight: 600; text-decoration: none; text-align: center; box-shadow: 0 4px 12px var(--primary-glow);">
+                        🎯 Ver Mis Carreras &rarr;
                     </a>
-                    <a href="/SISVOX/PUBLIC/index.php?route=instituciones" style="background: transparent; border: 1px solid var(--border-subtle); color: var(--text-secondary); padding: 9px 18px; border-radius: 20px; font-size: 13px; font-weight: 500; text-decoration: none; text-align: center;">
-                        Explorar Instituciones
+                    <a href="/SISVOX/test" style="background: transparent; border: 1px solid var(--border-subtle); color: var(--text-secondary); padding: 9px 18px; border-radius: 20px; font-size: 13px; font-weight: 500; text-decoration: none; text-align: center;">
+                        Ver Detalles del Test
                     </a>
                 </div>
             </div>
@@ -284,7 +284,7 @@ $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No regist
                     </p>
                 </div>
                 <div>
-                    <a href="/SISVOX/PUBLIC/index.php?route=test" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 24px; border-radius: 25px; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px var(--primary-glow);">
+                    <a href="/SISVOX/test" style="background: var(--btn-accent-bg); color: var(--btn-accent-text); padding: 12px 24px; border-radius: 25px; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px var(--primary-glow);">
                         <span>Comenzar Test Ahora</span> <span>→</span>
                     </a>
                 </div>
@@ -330,7 +330,7 @@ $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No regist
         <div class="card-styled">
             <h2>🚀 Accesos Rápidos</h2>
             <div class="quick-links-list">
-                <a href="/SISVOX/PUBLIC/index.php?route=instituciones" class="quick-link-item">
+                <a href="/SISVOX/instituciones" class="quick-link-item">
                     <div class="quick-icon">🏛️</div>
                     <div class="quick-text">
                         <strong>Instituciones</strong>
@@ -338,7 +338,7 @@ $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No regist
                     </div>
                 </a>
 
-                <a href="/SISVOX/PUBLIC/index.php?route=instituciones&tab=publicaciones" class="quick-link-item">
+                <a href="/SISVOX/instituciones?tab=publicaciones" class="quick-link-item">
                     <div class="quick-icon">📢</div>
                     <div class="quick-text">
                         <strong>Publicidades y Avisos</strong>
@@ -346,7 +346,15 @@ $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No regist
                     </div>
                 </a>
 
-                <a href="/SISVOX/PUBLIC/index.php?route=test" class="quick-link-item">
+                <a href="/SISVOX/mis_carreras" class="quick-link-item">
+                    <div class="quick-icon">🎯</div>
+                    <div class="quick-text">
+                        <strong>Mis Carreras</strong>
+                        <span>Carreras afines a tu test</span>
+                    </div>
+                </a>
+
+                <a href="/SISVOX/test" class="quick-link-item">
                     <div class="quick-icon">📝</div>
                     <div class="quick-text">
                         <strong>Test Vocacional</strong>
@@ -354,15 +362,15 @@ $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No regist
                     </div>
                 </a>
 
-                <a href="/SISVOX/PUBLIC/index.php?route=chatbot" class="quick-link-item">
+                <a href="javascript:void(0)" onclick="if(window.openSisvoChat){window.openSisvoChat();}" class="quick-link-item">
                     <div class="quick-icon">🤖</div>
                     <div class="quick-text">
-                        <strong>Asistente VOX</strong>
-                        <span>Resuelve dudas vocacionales</span>
+                        <strong>Asistente SISVO</strong>
+                        <span>Abrir burbuja de orientación</span>
                     </div>
                 </a>
 
-                <a href="/SISVOX/PUBLIC/index.php?route=becas" class="quick-link-item">
+                <a href="/SISVOX/becas" class="quick-link-item">
                     <div class="quick-icon">💡</div>
                     <div class="quick-text">
                         <strong>Becas Universitarias</strong>

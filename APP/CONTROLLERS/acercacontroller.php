@@ -5,7 +5,7 @@ class AcercaController {
             session_start();
         }
         if (!isset($_SESSION['CI_usu'])) {
-            header('Location: /SISVOX/public/index.php?route=login');
+            header('Location: /SISVOX/login');
             exit;
         }
         require_once __DIR__ . '/../../views/acerca/index.php';

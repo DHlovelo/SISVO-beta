@@ -12,9 +12,9 @@ $carreras = $carreras ?? [];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Carreras - SISVOX</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/SISVOX/PUBLIC/css/theme.css">
+    <title>Gestión de Carreras - SISVO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/SISVOX/css/theme.css?v=3">
     <script>
         (function() {
             var s = localStorage.getItem('sisvo_theme') || 'dark';
@@ -94,14 +94,15 @@ $carreras = $carreras ?? [];
         }
 
         .welcome-box {
-            background: #141414;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 35px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 28px 32px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-card);
         }
-        .welcome-box h1 { font-size: 26px; margin-bottom: 8px; color: #3b82f6; }
-        .welcome-box p { color: #9ca3af; font-size: 15px; line-height: 1.5; }
+        .welcome-box h1 { font-size: 24px; margin-bottom: 8px; color: var(--text-primary); }
+        .welcome-box p { color: var(--text-muted); font-size: 14.5px; line-height: 1.5; }
 
         .grid-layout {
             display: grid;
@@ -110,44 +111,44 @@ $carreras = $carreras ?? [];
         }
         @media (max-width: 968px) {
             .grid-layout { grid-template-columns: 1fr; }
-            .navbar { padding: 20px; flex-direction: column; gap: 15px; }
         }
 
         .card-panel {
-            background: #141414;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 30px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 28px;
             height: fit-content;
+            box-shadow: var(--shadow-card);
         }
         .card-panel h3 {
             font-size: 18px;
             margin-bottom: 20px;
-            color: #ffffff;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 12px;
         }
 
         .form-group { margin-bottom: 18px; }
-        .form-group label { display: block; margin-bottom: 6px; font-size: 13px; color: #9ca3af; font-weight: 500; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-secondary); font-weight: 500; }
         .form-control {
             width: 100%;
-            padding: 12px;
-            background: #0b0b0b;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            color: #fff;
+            padding: 12px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            color: var(--text-primary);
             font-size: 14px;
             outline: none;
-            transition: border-color 0.2s;
+            transition: all 0.2s;
             font-family: inherit;
         }
-        .form-control:focus { border-color: #3b82f6; }
+        .form-control:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px var(--primary-glow); }
         textarea.form-control { resize: vertical; min-height: 90px; }
 
         .btn-submit {
-            background-color: #3b82f6;
-            color: #ffffff;
+            background: var(--btn-accent-bg);
+            color: var(--btn-accent-text);
             border: none;
             padding: 12px 24px;
             border-radius: 30px;
@@ -155,13 +156,14 @@ $carreras = $carreras ?? [];
             cursor: pointer;
             width: 100%;
             font-size: 14px;
-            transition: background 0.2s;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px var(--primary-glow);
         }
-        .btn-submit:hover { background-color: #2563eb; }
+        .btn-submit:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
         .btn-del {
-            background: rgba(239,68,68,0.15);
-            color: #ef4444;
+            background: var(--accent-rose-soft);
+            color: var(--accent-rose);
             border: 1px solid rgba(239,68,68,0.3);
             padding: 6px 14px;
             border-radius: 20px;
@@ -169,22 +171,22 @@ $carreras = $carreras ?? [];
             font-size: 13px;
             transition: 0.2s;
         }
-        .btn-del:hover { background: #ef4444; color: #ffffff; }
+        .btn-del:hover { background: var(--accent-rose); color: #ffffff; }
 
         .alert {
             padding: 12px 20px;
-            border-radius: 8px;
+            border-radius: 10px;
             margin-bottom: 20px;
             font-size: 14px;
         }
-        .alert-success { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
-        .alert-error { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
-        .alert-info { background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); }
+        .alert-success { background: var(--accent-emerald-soft); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.25); }
+        .alert-error { background: var(--accent-rose-soft); color: var(--accent-rose); border: 1px solid rgba(239, 68, 68, 0.25); }
+        .alert-info { background: var(--primary-soft); color: var(--primary-400); border: 1px solid rgba(59, 130, 246, 0.25); }
 
         .carrera-item {
-            background: #0b0b0b;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
+            background: var(--bg-body);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
             padding: 20px;
             margin-bottom: 16px;
             display: flex;
@@ -192,59 +194,37 @@ $carreras = $carreras ?? [];
             align-items: flex-start;
             gap: 15px;
         }
-        .carrera-info h4 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: #fff; }
+        .carrera-info h4 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
         .carrera-meta {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
             font-size: 13px;
-            color: #9ca3af;
+            color: var(--text-muted);
             margin-bottom: 8px;
         }
         .carrera-meta span { display: inline-flex; align-items: center; gap: 4px; }
         .carrera-meta .badge {
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
+            background: var(--primary-soft);
+            color: var(--primary-400);
             padding: 2px 8px;
             border-radius: 6px;
-            font-weight: 500;
+            font-weight: 600;
         }
-        .carrera-desc { font-size: 13px; color: #d1d5db; line-height: 1.5; }
+        .carrera-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
 
         footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid var(--border-subtle);
             text-align: center;
             padding: 25px;
-            color: #6b7280;
+            color: var(--text-muted);
             font-size: 13px;
         }
     </style>
 </head>
 <body>
 
-    <header class="navbar">
-        <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion" class="logo">
-            SIS<span>VO</span>
-            <span class="logo-inst-tag">Institucional</span>
-        </a>
-        <nav class="nav-links">
-            <a href="/SISVOX/PUBLIC/index.php?route=panel_institucion">Inicio</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_carreras" class="active">Carreras</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes">Sedes</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_convocatorias">Convocatorias</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_becas">Becas</a>
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta">Mi Cuenta</a>
-
-            <!-- Selector de Tema Claro / Oscuro -->
-            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
-                <span class="theme-icon">🌙</span>
-                <span class="theme-label">Oscuro</span>
-            </button>
-
-            <a href="/SISVOX/PUBLIC/index.php?route=institucion_cuenta" style="color: var(--primary-400); font-weight: 600;" title="Ir a Mi Cuenta"><?php echo htmlspecialchars($nombreInstitucion); ?></a>
-            <a href="/SISVOX/PUBLIC/index.php?route=logout" class="logout">Salir (<?php echo htmlspecialchars($nombreInstitucion); ?>)</a>
-        </nav>
-    </header>
+    <?php $instNavActivo = 'carreras'; require __DIR__ . '/_navbar.php'; ?>
 
     <main>
         <div class="welcome-box">
@@ -264,7 +244,7 @@ $carreras = $carreras ?? [];
 
         <?php if (empty($sedes)): ?>
             <div class="alert alert-info">
-                ℹ️ Aún no has registrado ninguna sede. Te recomendamos ir a <a href="/SISVOX/PUBLIC/index.php?route=institucion_sedes" style="color: #38bdf8; text-decoration: underline; font-weight: 600;">Mis Sedes</a> para agregar tus campus o sucursales y poder asociarlos a cada carrera.
+                ℹ️ Aún no has registrado ninguna sede. Te recomendamos ir a <a href="/SISVOX/institucion/sedes" style="color: #38bdf8; text-decoration: underline; font-weight: 600;">Mis Sedes</a> para agregar tus campus o sucursales y poder asociarlos a cada carrera.
             </div>
         <?php endif; ?>
 
@@ -272,7 +252,7 @@ $carreras = $carreras ?? [];
             <!-- Formulario de Creación -->
             <div class="card-panel">
                 <h3>Publicar Nueva Carrera</h3>
-                <form action="/SISVOX/PUBLIC/index.php?route=guardar_carrera" method="POST">
+                <form action="/SISVOX/institucion/guardar_carrera" method="POST">
                     <div class="form-group">
                         <label for="nombre_carrera">Nombre de la Carrera *</label>
                         <input type="text" id="nombre_carrera" name="nombre_carrera" class="form-control" placeholder="Ej. Licenciatura en Sistemas" required>
@@ -339,7 +319,7 @@ $carreras = $carreras ?? [];
                                 <?php endif; ?>
                             </div>
                             <div>
-                                <form action="/SISVOX/PUBLIC/index.php?route=institucion_eliminar_carrera" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta carrera?');">
+                                <form action="/SISVOX/institucion/eliminar_carrera" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta carrera?');">
                                     <input type="hidden" name="id_carrera" value="<?php echo htmlspecialchars($c['id_carrera']); ?>">
                                     <button type="submit" class="btn-del">Eliminar</button>
                                 </form>
@@ -355,7 +335,13 @@ $carreras = $carreras ?? [];
         SISVO - Panel de Gestión Institucional &copy; <?php echo date('Y'); ?>
     </footer>
 
-    <script src="/SISVOX/PUBLIC/js/theme.js"></script>
+    <script src="/SISVOX/js/theme.js"></script>
+    <?php
+        $widgetPath = __DIR__ . '/../COMPONENTS/chatbot_widget.php';
+        if (file_exists($widgetPath)) {
+            include $widgetPath;
+        }
+    ?>
 
 </body>
 </html>

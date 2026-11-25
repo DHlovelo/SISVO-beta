@@ -10,8 +10,8 @@ $color = function (string $a): string {
     if ($a === 'login_ok') return 'green';
     return '';
 };
-$qs = fn(array $extra) => http_build_query(array_filter(array_merge(['route' => 'admin_bitacora'], $filtros, $extra), fn($v) => $v !== '' && $v !== null));
-$qsCsv = http_build_query(array_filter(array_merge(['route' => 'admin_bitacora_csv'], $filtros), fn($v) => $v !== ''));
+$qs = fn(array $extra) => http_build_query(array_filter(array_merge($filtros, $extra), fn($v) => $v !== '' && $v !== null));
+$qsCsv = http_build_query(array_filter($filtros, fn($v) => $v !== ''));
 
 // Tabla de cambios (antes → después)
 $diff = function (?string $a, ?string $d) {
@@ -29,8 +29,7 @@ $diff = function (?string $a, ?string $d) {
 <h1>Bitácora</h1>
 <p class="sub">Registro de inicios de sesión y de todo lo que se edita o elimina desde este panel. Solo se puede consultar y exportar.</p>
 
-<form method="get" action="<?= $baseAdm ?>" class="card toolbar">
-    <input type="hidden" name="route" value="admin_bitacora">
+<form method="get" action="<?= $baseAdm ?>/admin/bitacora" class="card toolbar">
     <div class="form-group"><label>Desde</label><input class="form-control" type="date" name="desde" value="<?= adm_h($filtros['desde']) ?>"></div>
     <div class="form-group"><label>Hasta</label><input class="form-control" type="date" name="hasta" value="<?= adm_h($filtros['hasta']) ?>"></div>
     <div class="form-group"><label>Acción</label>
@@ -43,8 +42,10 @@ $diff = function (?string $a, ?string $d) {
         </select></div>
     <div class="form-group"><label>Buscar (usuario, CI, detalle)</label><input class="form-control" type="search" name="q" value="<?= adm_h($filtros['q']) ?>"></div>
     <button class="btn" type="submit">Filtrar</button>
-    <a class="btn sec" href="<?= $baseAdm ?>?route=admin_bitacora">Limpiar</a>
-    <a class="btn sec" href="<?= $baseAdm ?>?<?= $qsCsv ?>">Exportar CSV</a>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/bitacora">Limpiar</a>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/bitacora/csv<?= $qsCsv ? '?' . $qsCsv : '' ?>">Exportar CSV</a>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/reportes/excel?modulo=bitacora">📊 Excel</a>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/estadisticas#moduloReporte">📄 PDF</a>
 </form>
 
 <div class="card">
@@ -70,9 +71,9 @@ $diff = function (?string $a, ?string $d) {
 
     <?php if ($paginas > 1): ?>
         <div class="pager">
-            <?php if ($pagina > 1): ?><a class="btn sec sm" href="?<?= $qs(['p' => $pagina - 1]) ?>">&larr; Anterior</a><?php endif; ?>
+            <?php if ($pagina > 1): ?><a class="btn sec sm" href="<?= $baseAdm ?>/admin/bitacora?<?= $qs(['p' => $pagina - 1]) ?>">&larr; Anterior</a><?php endif; ?>
             <span>Página <?= $pagina ?> de <?= $paginas ?></span>
-            <?php if ($pagina < $paginas): ?><a class="btn sec sm" href="?<?= $qs(['p' => $pagina + 1]) ?>">Siguiente &rarr;</a><?php endif; ?>
+            <?php if ($pagina < $paginas): ?><a class="btn sec sm" href="<?= $baseAdm ?>/admin/bitacora?<?= $qs(['p' => $pagina + 1]) ?>">Siguiente &rarr;</a><?php endif; ?>
         </div>
     <?php endif; ?>
 <?php endif; ?>

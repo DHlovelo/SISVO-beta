@@ -88,7 +88,7 @@ if (session_status() === PHP_SESSION_NONE) {
     </div>
 
     <div class="cards-container">
-        <a href="/SISVOX/PUBLIC/index.php?route=login&tipo=usuario" class="role-card">
+        <a href="/SISVOX/login?tipo=usuario" class="role-card">
             <div>
                 <div class="icon-circle">🎓</div>
                 <h2>Estudiante / Usuario</h2>
@@ -97,7 +97,7 @@ if (session_status() === PHP_SESSION_NONE) {
             <div class="btn-select">Ingresar como Estudiante</div>
         </a>
 
-        <a href="/SISVOX/PUBLIC/index.php?route=login&tipo=institucion" class="role-card">
+        <a href="/SISVOX/login?tipo=institucion" class="role-card">
             <div>
                 <div class="icon-circle">🏛️</div>
                 <h2>Institución Educativa</h2>
@@ -107,7 +107,7 @@ if (session_status() === PHP_SESSION_NONE) {
         </a>
     </div>
 
-    <a href="/SISVOX/PUBLIC/index.php?route=home" class="back-link">← Volver al inicio</a>
+    <a href="/SISVOX/home" class="back-link">← Volver al inicio</a>
 
 </body>
 </html>

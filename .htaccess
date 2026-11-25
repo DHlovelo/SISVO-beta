@@ -1,0 +1,35 @@
+﻿Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /SISVOX/
+
+    # 1. Bloquear acceso directo a carpetas internas, extensiones sensibles y scripts directos
+    RewriteRule ^(CONFIG|APP|VIEWS|ROUTES|vendor|\.git)(/.*)?$ PUBLIC/index.php?route=error_acceso [L,NC]
+    RewriteRule \.(sql|lock|json|env|gitignore|md)$ PUBLIC/index.php?route=error_acceso [L,NC]
+    RewriteRule ^PUBLIC/(probar_correo|chatbot/.*)\.php$ PUBLIC/index.php?route=error_acceso [L,NC]
+
+    # 2. Rutas directas para recursos estáticos (CSS, JS, IMGS, Chatbot)
+    RewriteCond %{DOCUMENT_ROOT}/SISVOX/PUBLIC/CSS/$1 -f
+    RewriteRule ^css/(.*)$ PUBLIC/CSS/$1 [L,NC]
+
+    RewriteCond %{DOCUMENT_ROOT}/SISVOX/PUBLIC/JS/$1 -f
+    RewriteRule ^js/(.*)$ PUBLIC/JS/$1 [L,NC]
+
+    RewriteCond %{DOCUMENT_ROOT}/SISVOX/PUBLIC/IMGS/$1 -f
+    RewriteRule ^imgs/(.*)$ PUBLIC/IMGS/$1 [L,NC]
+
+    RewriteCond %{DOCUMENT_ROOT}/SISVOX/PUBLIC/chatbot/$1 -f
+    RewriteRule ^assets/chatbot/(.*)$ PUBLIC/chatbot/$1 [L,NC]
+
+    # 3. Si el archivo o directorio existe físicamente en PUBLIC/, servirlo
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !^/SISVOX/(CONFIG|APP|VIEWS|ROUTES|vendor) [NC]
+    RewriteRule ^ - [L]
+
+    # 4. Enrutar todo lo demás a PUBLIC/index.php preservando query string
+    RewriteRule ^(.*)$ PUBLIC/index.php?route=$1 [QSA,L]
+</IfModule>
+
+DirectoryIndex index.php PUBLIC/index.php
