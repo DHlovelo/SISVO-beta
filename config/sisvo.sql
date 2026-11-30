@@ -233,13 +233,6 @@ INSERT INTO `convocatorias` VALUES (2,'INS77404','beca suerte','Beca','A','2026-
 /*!40000 ALTER TABLE `convocatorias` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `directorio_instituciones`
---
-
-DROP TABLE IF EXISTS `directorio_instituciones`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `directorio_instituciones` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `categoria` varchar(20) NOT NULL DEFAULT 'universidad',
