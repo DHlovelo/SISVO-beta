@@ -50,13 +50,15 @@ function bitacora_registrar(
 
     $stmt = $pdo->prepare(
         "INSERT INTO bitacora
-            (CI_usu, nombre, rol, accion, entidad, entidad_id, datos_antes, datos_despues, detalle, ip, user_agent)
+            (CI_usu, nombre_completo, rol, accion, entidad, entidad_id, datos_antes, datos_despues, detalle, ip, user_agent)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
 
+    $nombreCompleto = trim((string) ($actor['nombre'] ?? ''));
+
     return $stmt->execute([
         $actor['ci'] ?? null,
-        isset($actor['nombre']) ? mb_substr((string) $actor['nombre'], 0, 200) : null,
+        mb_substr($nombreCompleto, 0, 200),
         $actor['rol'] ?? null,
         mb_substr($accion, 0, 50),
         $entidad,

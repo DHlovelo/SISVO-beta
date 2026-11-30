@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $userData = $usuario ?? ($GLOBALS['usuario'] ?? []);
 $mensajeAlerta = $GLOBALS['mensaje_perfil'] ?? '';
-$nombreUsu = $userData['nombre_c_usu'] ?? ($_SESSION['nombre'] ?? 'Estudiante');
+$nombreUsu = $userData['nombre_completo'] ?? (trim(($userData['nombre'] ?? '') . ' ' . ($userData['apellido_paterno'] ?? '') . ' ' . ($userData['apellido_materno'] ?? '')) ?: ($_SESSION['nombre'] ?? 'Estudiante'));
 $ciUsu = $userData['ci_usu'] ?? ($userData['CI_usu'] ?? ($_SESSION['CI_usu'] ?? ''));
 $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No registrado');
 ?>
@@ -254,8 +254,19 @@ $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No regist
                         Completado el <strong><?= date('d/m/Y \a \l\a\s H:i', strtotime($testRes['fecha_realizado'])) ?></strong>. Registrado permanentemente en tu cuenta.
                     </p>
                     <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px;">
-                        <span style="font-size: 26px; font-weight: 800; color: var(--primary-400, #60a5fa); letter-spacing: 1px;"><?= htmlspecialchars($testRes['mbti_tipo']) ?></span>
-                        <span style="font-size: 16px; font-weight: 600; color: var(--text-primary);"><?= htmlspecialchars($testRes['mbti_nombre']) ?></span>
+                        <?php
+                        $mbtiSigsP = ['E'=>'Extraversión','I'=>'Introversión','S'=>'Sensorial','N'=>'Intuitivo','T'=>'Racional','F'=>'Emocional','J'=>'Calificador','P'=>'Perceptivo'];
+                        $tipoP = $testRes['mbti_tipo'];
+                        $sigSignifP = implode(' · ', array_map(fn($l) => $mbtiSigsP[$l] ?? $l, str_split($tipoP)));
+                        ?>
+                        <img src="/SISVOX/imgs/mbti/<?= htmlspecialchars($tipoP) ?>.gif"
+                             alt="Personaje <?= htmlspecialchars($tipoP) ?>"
+                             style="width:80px; height:80px; border-radius:50%; border:2px solid var(--primary-500); object-fit:cover; flex-shrink:0;">
+                        <div>
+                            <span style="font-size: 26px; font-weight: 800; color: var(--primary-400, #60a5fa); letter-spacing: 1px; display: block;"><?= htmlspecialchars($testRes['mbti_tipo']) ?></span>
+                            <span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 2px;"><?= htmlspecialchars($sigSignifP) ?></span>
+                            <span style="font-size: 16px; font-weight: 600; color: var(--text-primary);"><?= htmlspecialchars($testRes['mbti_nombre']) ?></span>
+                        </div>
                     </div>
                     <div style="background: var(--bg-body); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 15px;">
                         <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;">Carreras sugeridas para tu perfil:</strong>
@@ -310,8 +321,18 @@ $correoUsu = $userData['correo'] ?? ($_SESSION['usuario']['email'] ?? 'No regist
                 </div>
 
                 <div class="form-group-p">
-                    <label for="nombre">Nombre Completo *</label>
-                    <input type="text" name="nombre" id="nombre" value="<?= htmlspecialchars($userData['nombre_c_usu'] ?? '') ?>" required class="input-styled-p" placeholder="Tu nombre completo">
+                    <label for="nombre">Nombre(s) *</label>
+                    <input type="text" name="nombre" id="nombre" value="<?= htmlspecialchars($userData['nombre'] ?? '') ?>" required class="input-styled-p" placeholder="Tu(s) nombre(s)">
+                </div>
+
+                <div class="form-group-p">
+                    <label for="apellido_paterno">Apellido Paterno</label>
+                    <input type="text" name="apellido_paterno" id="apellido_paterno" value="<?= htmlspecialchars($userData['apellido_paterno'] ?? '') ?>" class="input-styled-p" placeholder="Tu apellido paterno">
+                </div>
+
+                <div class="form-group-p">
+                    <label for="apellido_materno">Apellido Materno</label>
+                    <input type="text" name="apellido_materno" id="apellido_materno" value="<?= htmlspecialchars($userData['apellido_materno'] ?? '') ?>" class="input-styled-p" placeholder="Tu apellido materno">
                 </div>
 
                 <div class="form-group-p">

@@ -19,7 +19,7 @@ if ($listaCarreras === null) {
             $stmt = $pdo->prepare("
                 SELECT c.*, 
                        s.nombre_sede, s.ciudad, s.direccion,
-                       COALESCE(i.nombre_institucion, u.nombre_c_usu, 'Institución') AS nombre_institucion
+                       COALESCE(i.nombre_institucion, u.nombre, 'Institución') AS nombre_institucion
                 FROM carreras c 
                 LEFT JOIN sedes s ON c.id_sede = s.id_sede 
                 LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu

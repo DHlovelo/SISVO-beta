@@ -93,6 +93,14 @@ $recienTerminado = isset($_GET['nuevo']);
             min-width: 250px;
             text-align: center;
         }
+        .mc-mbti-gif {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid rgba(99,102,241,0.6);
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
         .mc-mbti-code {
             font-size: 34px;
             font-weight: 800;
@@ -106,6 +114,13 @@ $recienTerminado = isset($_GET['nuevo']);
             font-size: 14px;
             font-weight: 700;
             color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .mc-mbti-sig {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
             margin-bottom: 6px;
         }
         .mc-mbti-link {
@@ -352,7 +367,16 @@ $recienTerminado = isset($_GET['nuevo']);
             </div>
 
             <div class="mc-mbti-card">
+                <?php
+                $mbtiSigsC = ['E'=>'Extraversión','I'=>'Introversión','S'=>'Sensorial','N'=>'Intuitivo','T'=>'Racional','F'=>'Emocional','J'=>'Calificador','P'=>'Perceptivo'];
+                $tipoC = $test['mbti_tipo'];
+                $sigSignifC = implode(' · ', array_map(fn($l) => $mbtiSigsC[$l] ?? $l, str_split($tipoC)));
+                ?>
+                <img class="mc-mbti-gif"
+                     src="/SISVOX/imgs/mbti/<?= htmlspecialchars($tipoC) ?>.gif"
+                     alt="Personaje <?= htmlspecialchars($tipoC) ?>">
                 <div class="mc-mbti-code"><?= htmlspecialchars($test['mbti_tipo']) ?></div>
+                <div class="mc-mbti-sig"><?= htmlspecialchars($sigSignifC) ?></div>
                 <div class="mc-mbti-name"><?= htmlspecialchars($test['mbti_nombre']) ?></div>
                 <a href="/SISVOX/test" class="mc-mbti-link">Ver detalle completo del test &rarr;</a>
             </div>

@@ -3,7 +3,7 @@ declare(strict_types=1);
 function sisvov_config(): array {
     $file = __DIR__ . '/config.local.php';
     if (!is_file($file)) {
-        throw new RuntimeException('La configuración del asistente no está disponible.');
+        throw new RuntimeException('Falta configurar api/config.local.php.');
     }
     $config = require $file;
     if (!is_array($config)) {

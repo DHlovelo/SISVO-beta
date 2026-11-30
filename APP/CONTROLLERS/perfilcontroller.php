@@ -27,22 +27,35 @@ class PerfilController {
 
         $mensaje = "";
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ci_usu) {
-            $nuevoNombre = $_POST['nombre'] ?? '';
-            $nuevoPassword = $_POST['password'] ?? '';
-            $has_pwd = password_hash($nuevoPassword,PASSWORD_DEFAULT);
+            $nuevoNombre          = trim($_POST['nombre'] ?? '');
+            $nuevoApellidoPaterno = trim($_POST['apellido_paterno'] ?? '');
+            $nuevoApellidoMaterno = trim($_POST['apellido_materno'] ?? '');
+            $nuevoPassword        = $_POST['password'] ?? '';
+            $has_pwd              = password_hash($nuevoPassword, PASSWORD_DEFAULT);
             try {
                 if (!empty($nuevoPassword)) {
-                    $stmtUpdate = $pdo->prepare("UPDATE nuevo_usu SET nombre_c_usu = ?, contrasena = ? WHERE ci_usu = ?");
-                    $stmtUpdate->execute([$nuevoNombre, $has_pwd, $ci_usu]);
+                    $stmtUpdate = $pdo->prepare("UPDATE nuevo_usu SET nombre = ?, apellido_paterno = ?, apellido_materno = ?, contrasena = ? WHERE CI_usu = ?");
+                    $stmtUpdate->execute([
+                        $nuevoNombre,
+                        $nuevoApellidoPaterno !== '' ? $nuevoApellidoPaterno : null,
+                        $nuevoApellidoMaterno !== '' ? $nuevoApellidoMaterno : null,
+                        $has_pwd,
+                        $ci_usu
+                    ]);
                 } else {
-                    // Si dejó la contraseña en blanco, solo actualizamos nombre_c_usu
-                    $stmtUpdate = $pdo->prepare("UPDATE nuevo_usu SET nombre_c_usu = ? WHERE ci_usu = ?");
-                    $stmtUpdate->execute([$nuevoNombre, $ci_usu]);
+                    $stmtUpdate = $pdo->prepare("UPDATE nuevo_usu SET nombre = ?, apellido_paterno = ?, apellido_materno = ? WHERE CI_usu = ?");
+                    $stmtUpdate->execute([
+                        $nuevoNombre,
+                        $nuevoApellidoPaterno !== '' ? $nuevoApellidoPaterno : null,
+                        $nuevoApellidoMaterno !== '' ? $nuevoApellidoMaterno : null,
+                        $ci_usu
+                    ]);
                 }
-                
-                $_SESSION['nombre'] = $nuevoNombre;
+
+                $nombreCompleto = trim(implode(' ', array_filter([$nuevoNombre, $nuevoApellidoPaterno, $nuevoApellidoMaterno])));
+                $_SESSION['nombre'] = $nombreCompleto;
                 if (isset($_SESSION['usuario'])) {
-                    $_SESSION['usuario']['nombre'] = $nuevoNombre;
+                    $_SESSION['usuario']['nombre'] = $nombreCompleto;
                 }
 
                 $mensaje = "¡Perfil y contraseña actualizados con éxito!";
@@ -55,7 +68,7 @@ class PerfilController {
         $usuario = [];
         $testResultado = null;
         if ($ci_usu) {
-            $stmt = $pdo->prepare("SELECT * FROM nuevo_usu WHERE ci_usu = ?");
+            $stmt = $pdo->prepare("SELECT *, TRIM(CONCAT_WS(' ', nombre, NULLIF(apellido_paterno, ''), NULLIF(apellido_materno, ''))) AS nombre_completo FROM nuevo_usu WHERE CI_usu = ?");
             $stmt->execute([$ci_usu]);
             $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 

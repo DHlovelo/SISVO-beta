@@ -180,7 +180,7 @@ $route = $_GET['route'] ?? 'home';
             color: var(--text-primary);
         }
         .hero-gradient-text {
-            background: linear-gradient(135deg, #22d3ee 0%, #60a5fa 35%, #a855f7 70%, #f472b6 100%);
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #a855f7 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;

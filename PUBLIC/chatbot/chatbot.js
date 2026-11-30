@@ -166,7 +166,7 @@ async function submitMaintenanceReport(event) {
         const data = await response.json();
         if (!response.ok || data.status !== 'success') throw new Error(data.message || 'No se pudo enviar el reporte.');
         alertBox.className = 'alert alert-success mt-3';
-        alertBox.textContent = `Reporte Nº ${data.id_reporte} guardado correctamente. Gracias por ayudarnos a mejorar SISVO.`;
+        alertBox.textContent = `Reporte Nº ${data.id_reporte} guardado correctamente. Gracias por ayudarnos a mejorar SISVOV.`;
         form.reset();
     } catch (error) {
         alertBox.className = 'alert alert-danger mt-3';
@@ -254,10 +254,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (maintForm) maintForm.addEventListener('submit', submitMaintenanceReport);
 
-    document.querySelectorAll('[data-sisvo-modal-target="#maintenanceModal"]').forEach(btn => {
-        btn.addEventListener('click', openMaintenanceModal);
-    });
-    document.querySelectorAll('[data-sisvo-modal-dismiss="true"]').forEach(btn => {
+    const maintToggleBtn = document.getElementById('maintenance-toggle-btn');
+    if (maintToggleBtn) maintToggleBtn.addEventListener('click', openMaintenanceModal);
+    document.querySelectorAll('#maintenanceModal [data-bs-dismiss="modal"]').forEach(btn => {
         btn.addEventListener('click', closeMaintenanceModal);
     });
     const maintModal = document.getElementById('maintenanceModal');
@@ -267,9 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     const maintBackdrop = document.getElementById('maintenanceModalBackdrop');
-    if (maintBackdrop) {
-        maintBackdrop.addEventListener('click', closeMaintenanceModal);
-    }
+    if (maintBackdrop) maintBackdrop.addEventListener('click', closeMaintenanceModal);
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') closeMaintenanceModal();
     });

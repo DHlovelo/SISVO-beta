@@ -35,7 +35,7 @@ class InstitucionController {
         $instituciones = [];
         try {
             $stmt = $pdo->query("SELECT i.*, 
-                    COALESCE(i.nombre_institucion, u.nombre_c_usu, 'Institución') AS nombre_institucion,
+                    COALESCE(i.nombre_institucion, u.nombre, 'Institución') AS nombre_institucion,
                     u.correo,
                     COALESCE(i.tipo_institucion, 'universidad_privada') AS tipo_institucion
                 FROM instituciones i 
@@ -102,7 +102,7 @@ class InstitucionController {
         $publicaciones = [];
         try {
             $stmtPub = $pdo->query("SELECT a.*, 
-                    COALESCE(i.nombre_institucion, u.nombre_c_usu, 'Institución') AS nombre_institucion,
+                    COALESCE(i.nombre_institucion, u.nombre, 'Institución') AS nombre_institucion,
                     i.foto_perfil,
                     i.telefono,
                     i.sitio_web,
@@ -168,11 +168,11 @@ class InstitucionController {
 
         $institucion = null;
         if (!empty($ci)) {
-            $stmt = $pdo->prepare("SELECT i.*, u.correo, u.nombre_c_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.CI_usu = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT i.*, u.correo, u.nombre AS nombre_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.CI_usu = ? LIMIT 1");
             $stmt->execute([$ci]);
             $institucion = $stmt->fetch(PDO::FETCH_ASSOC);
         } elseif ($id > 0) {
-            $stmt = $pdo->prepare("SELECT i.*, u.correo, u.nombre_c_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.id = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT i.*, u.correo, u.nombre AS nombre_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.id = ? LIMIT 1");
             $stmt->execute([$id]);
             $institucion = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($institucion) {
@@ -188,7 +188,7 @@ class InstitucionController {
             if ($u) {
                 $institucion = [
                     'CI_usu' => $ci,
-                    'nombre_institucion' => $u['nombre_c_usu'] ?? 'Institución',
+                    'nombre_institucion' => $u['nombre'] ?? 'Institución',
                     'telefono' => $u['telefono'] ?? '',
                     'correo' => $u['correo'] ?? '',
                     'descripcion' => '',

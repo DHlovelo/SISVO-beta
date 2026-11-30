@@ -428,7 +428,7 @@ class PanelInstitucionController
         $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci'] ?? '';
         $pdo = $this->obtenerConexion();
 
-        $stmtInst = $pdo->prepare("SELECT i.*, u.correo, u.nombre_c_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.CI_usu = ? LIMIT 1");
+        $stmtInst = $pdo->prepare("SELECT i.*, u.correo, u.nombre AS nombre_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.CI_usu = ? LIMIT 1");
         $stmtInst->execute([$ciUsu]);
         $institucion = $stmtInst->fetch(PDO::FETCH_ASSOC);
 
@@ -436,7 +436,7 @@ class PanelInstitucionController
             $stmtUsu = $pdo->prepare("SELECT * FROM nuevo_usu WHERE CI_usu = ? LIMIT 1");
             $stmtUsu->execute([$ciUsu]);
             $u = $stmtUsu->fetch(PDO::FETCH_ASSOC);
-            $nombre = $u['nombre_c_usu'] ?? 'Institución';
+            $nombre = $u['nombre'] ?? 'Institución';
             $pdo->prepare("INSERT INTO instituciones (CI_usu, nombre_institucion, telefono, verificado) VALUES (?, ?, ?, 0)")
                 ->execute([$ciUsu, $nombre, $u['telefono'] ?? '']);
             
@@ -510,7 +510,7 @@ class PanelInstitucionController
         }
 
         try {
-            $pdo->prepare("UPDATE nuevo_usu SET nombre_c_usu = ?, telefono = ? WHERE CI_usu = ?")->execute([$nombreInstitucion, $telefono, $ciUsu]);
+            $pdo->prepare("UPDATE nuevo_usu SET nombre = ?, telefono = ? WHERE CI_usu = ?")->execute([$nombreInstitucion, $telefono, $ciUsu]);
         } catch (Exception $e) {}
 
         $_SESSION['nombre'] = $nombreInstitucion;

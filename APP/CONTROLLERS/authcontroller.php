@@ -72,18 +72,20 @@ class AuthController
             Usuario::marcarCorreoVerificado($usuario['CI_usu']);
             $estado = 'exito';
 
+            $nombreCompleto = $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '';
+
             bitacora_registrar_seguro('correo_verificado', 'usuarios', $usuario['CI_usu'], null, null, null, [
                 'ci'     => $usuario['CI_usu'],
-                'nombre' => $usuario['nombre_c_usu'],
+                'nombre' => $nombreCompleto,
                 'rol'    => $usuario['rol'] ?? 'usuario',
             ]);
 
             $cfg    = configCorreo();
             $cuerpo = renderizarCorreo('bienvenida', [
-                'nombre'   => $usuario['nombre_c_usu'],
+                'nombre'   => $nombreCompleto,
                 'urlLogin' => rtrim($cfg['base_url'], '/') . '/login',
             ]);
-            enviarCorreo($usuario['correo'], $usuario['nombre_c_usu'], '¡Bienvenido a SISVO!', $cuerpo);
+            enviarCorreo($usuario['correo'], $nombreCompleto, '¡Bienvenido a SISVO!', $cuerpo);
         }
 
         require_once __DIR__ . '/../../VIEWS/AUTH/verificacion.php';
@@ -111,7 +113,7 @@ class AuthController
         $usuario = $email !== '' ? Usuario::buscarPorEmail($email) : false;
 
         if ($usuario && (int) ($usuario['email_verificado'] ?? 0) !== 1) {
-            $this->enviarVerificacion($usuario['CI_usu'], $usuario['nombre_c_usu'], $usuario['correo']);
+            $this->enviarVerificacion($usuario['CI_usu'], $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', $usuario['correo']);
         }
 
         $_SESSION['ultimo_reenvio']      = time();
@@ -179,21 +181,45 @@ class AuthController
                 exit();
             }
 
-            // No dejar entrar si la cuenta está desactivada
+            // Verificar suspensión temporal (con auto-reactivación al expirar)
+            $suspHasta = $usuario['suspendido_hasta'] ?? null;
+            if ($suspHasta !== null) {
+                try {
+                    $fin = new DateTime($suspHasta, new DateTimeZone('America/La_Paz'));
+                    $now = new DateTime('now', new DateTimeZone('America/La_Paz'));
+                    if ($fin > $now) {
+                        bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
+                            'Cuenta suspendida hasta ' . $suspHasta, ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', 'rol' => $rolReal]);
+                        $_SESSION['suspension_hasta'] = $fin->format('d/m/Y H:i');
+                        $_SESSION['suspension_ci']    = $usuario['CI_usu'];
+                        header("Location: /SISVOX/cuenta-suspendida");
+                        exit();
+                    }
+                    // Si ya expiró el temporizador, reactivar automáticamente
+                    $pdo->prepare('UPDATE nuevo_usu SET activo = 1, suspendido_hasta = NULL, motivo_suspension = NULL, fecha_suspension = NULL WHERE CI_usu = ?')
+                        ->execute([$usuario['CI_usu']]);
+                    $usuario['activo'] = 1;
+                } catch (Throwable $ex) {
+                    // Si falla el parseo de fecha, continuar verificación
+                }
+            }
+
+            // No dejar entrar si la cuenta está desactivada indefinidamente
             if ((int) ($usuario['activo'] ?? 1) !== 1) {
                 bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
-                    'Cuenta desactivada', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_c_usu'], 'rol' => $rolReal]);
+                    'Cuenta desactivada', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', 'rol' => $rolReal]);
                 header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=cuenta_inactiva");
                 exit();
             }
 
+            $nombreSesion = $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '';
             session_regenerate_id(true);
             $_SESSION['CI_usu']   = $usuario['CI_usu'];
-            $_SESSION['nombre']   = $usuario['nombre_c_usu'];
+            $_SESSION['nombre']   = $nombreSesion;
             $_SESSION['user_rol'] = $rolReal;
             $_SESSION['usuario']  = [
                 'ci'     => $usuario['CI_usu'] ?? null,
-                'nombre' => $usuario['nombre_c_usu'] ?? '',
+                'nombre' => $nombreSesion,
                 'email'  => $usuario['correo'] ?? '',
                 'rol'    => $rolReal,
             ];
@@ -224,15 +250,30 @@ class AuthController
         }
 
         $ci               = trim($_POST['CI_usu'] ?? '');
-        $nombre           = trim($_POST['nombre_c_usu'] ?? '');
+        $nombre           = trim($_POST['nombre'] ?? $_POST['nombre_c_usu'] ?? '');
+        $apellidoPaterno  = trim($_POST['apellido_paterno'] ?? '');
+        $apellidoMaterno  = trim($_POST['apellido_materno'] ?? '');
         $telefono         = trim($_POST['telefono'] ?? '');
         $email            = trim($_POST['correo'] ?? '');
         $fecha_nacimiento = trim($_POST['fecha_nacimiento'] ?? '');
         $password         = $_POST['password'] ?? '';
         $rol              = 'usuario';
+        $nombreCompleto   = trim(implode(' ', array_filter([$nombre, $apellidoPaterno, $apellidoMaterno])));
 
-        if (empty($ci) || empty($nombre) || empty($email) || empty($password)) {
+        if (empty($ci) || empty($nombre) || empty($email) || empty($password) || empty($telefono) || empty($fecha_nacimiento)) {
             header("Location: /SISVOX/registro?error=campos_vacios");
+            exit();
+        }
+
+        if (!preg_match('/^[0-9]{1,10}$/', $telefono)) {
+            header("Location: /SISVOX/registro?error=telefono_invalido");
+            exit();
+        }
+
+        $dtNac = DateTime::createFromFormat('Y-m-d', $fecha_nacimiento);
+        $limiteEdad = new DateTime('-17 years');
+        if (!$dtNac || $dtNac->format('Y-m-d') !== $fecha_nacimiento || $dtNac > $limiteEdad) {
+            header("Location: /SISVOX/registro?error=edad_minima");
             exit();
         }
 
@@ -244,12 +285,12 @@ class AuthController
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
         try {
-            $creado = Usuario::crear($ci, $nombre, $telefono, $email, $fecha_nacimiento, $passwordHash, $rol);
+            $creado = Usuario::crear($ci, $nombre, $apellidoPaterno, $apellidoMaterno, $telefono, $email, $fecha_nacimiento, $passwordHash, $rol);
 
             if ($creado) {
                 bitacora_registrar_seguro('registro_usuario', 'usuarios', $ci, null, null, null, [
                     'ci'     => $ci,
-                    'nombre' => $nombre,
+                    'nombre' => $nombreCompleto,
                     'rol'    => $rol,
                 ]);
 
@@ -344,20 +385,42 @@ class AuthController
                 exit();
             }
 
+            // Verificar suspensión temporal (instituciones, con auto-reactivación al expirar)
+            $suspHastaInst = $usuario['suspendido_hasta'] ?? null;
+            if ($suspHastaInst !== null) {
+                try {
+                    $fin = new DateTime($suspHastaInst, new DateTimeZone('America/La_Paz'));
+                    $now = new DateTime('now', new DateTimeZone('America/La_Paz'));
+                    if ($fin > $now) {
+                        bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
+                            'Cuenta suspendida hasta ' . $suspHastaInst,
+                            ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', 'rol' => 'institucion']);
+                        $_SESSION['suspension_hasta'] = $fin->format('d/m/Y H:i');
+                        $_SESSION['suspension_ci']    = $usuario['CI_usu'];
+                        header("Location: /SISVOX/cuenta-suspendida");
+                        exit();
+                    }
+                    $pdo->prepare('UPDATE nuevo_usu SET activo = 1, suspendido_hasta = NULL, motivo_suspension = NULL, fecha_suspension = NULL WHERE CI_usu = ?')
+                        ->execute([$usuario['CI_usu']]);
+                    $usuario['activo'] = 1;
+                } catch (Throwable $ex) { /* ignorar */ }
+            }
+
             if ((int) ($usuario['activo'] ?? 1) !== 1) {
                 bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
-                    'Cuenta desactivada', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_c_usu'], 'rol' => 'institucion']);
+                    'Cuenta desactivada', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', 'rol' => 'institucion']);
                 header("Location: /SISVOX/login_institucion?error=cuenta_inactiva");
                 exit();
             }
 
+            $nombreSesionInst = $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '';
             session_regenerate_id(true);
             $_SESSION['CI_usu']   = $usuario['CI_usu'];
-            $_SESSION['nombre']   = $usuario['nombre_c_usu'];
+            $_SESSION['nombre']   = $nombreSesionInst;
             $_SESSION['user_rol'] = 'institucion';
             $_SESSION['usuario']  = [
                 'ci'     => $usuario['CI_usu'] ?? null,
-                'nombre' => $usuario['nombre_c_usu'] ?? '',
+                'nombre' => $nombreSesionInst,
                 'email'  => $usuario['correo'] ?? '',
                 'rol'    => 'institucion',
             ];
@@ -415,7 +478,7 @@ class AuthController
             $db->beginTransaction();
 
             // 1. Insertar en la tabla nuevo_usu
-            $stmtUsuario = $db->prepare("INSERT INTO nuevo_usu (CI_usu, nombre_c_usu, telefono, correo, fecha_nacimiento, contrasena, rol) VALUES (?, ?, ?, ?, CURDATE(), ?, ?)");
+            $stmtUsuario = $db->prepare("INSERT INTO nuevo_usu (CI_usu, nombre, telefono, correo, fecha_nacimiento, contrasena, rol) VALUES (?, ?, ?, ?, CURDATE(), ?, ?)");
             $stmtUsuario->execute([$ciUsu, $nombreInstitucion, $telefono, $correo, $contrasenaHash, $rol]);
 
             // 2. Insertar en la tabla instituciones (con verificado = 0 por defecto)

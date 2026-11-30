@@ -54,7 +54,12 @@ $qs = fn(array $extra) => http_build_query(array_filter(array_merge(['e' => $e, 
                     </td>
                 <?php endforeach; ?>
                 <td><div class="acciones">
-                    <a class="btn sm" href="<?= $baseAdm ?>/admin/editar?e=<?= adm_h($e) ?>&id=<?= urlencode((string) $idFila) ?>">Editar</a>
+                    <?php if ($e === 'usuarios'): ?>
+                        <a class="btn sm" style="background:linear-gradient(135deg,#7c3aed,#a855f7); box-shadow:0 6px 18px -6px rgba(124,58,237,.5);"
+                           href="<?= $baseAdm ?>/admin/moderar?id=<?= urlencode((string) $idFila) ?>">⚙️ Editar / Moderar</a>
+                    <?php else: ?>
+                        <a class="btn sm" href="<?= $baseAdm ?>/admin/editar?e=<?= adm_h($e) ?>&id=<?= urlencode((string) $idFila) ?>">Editar</a>
+                    <?php endif; ?>
                     <?php if (!empty($cfg['eliminable'])): ?>
                         <form method="post" action="<?= $baseAdm ?>/admin/eliminar" onsubmit="return confirm('¿Eliminar este registro? Esta acción no se puede deshacer.');">
                             <?= csrf_campo() ?>

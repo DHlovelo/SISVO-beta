@@ -48,7 +48,7 @@ $colorAccion = function (string $a): string {
             <?php foreach ($ultimos as $r): ?>
                 <tr>
                     <td class="muted"><?= adm_h($r['fecha']) ?></td>
-                    <td><?= adm_h($r['nombre'] ?? '—') ?></td>
+                    <td><?= adm_h($r['nombre_completo'] ?? $r['nombre'] ?? '—') ?></td>
                     <td><span class="badge <?= $colorAccion($r['accion']) ?>"><?= adm_h($r['accion']) ?></span></td>
                     <td><?= adm_h(trim(($r['entidad'] ?? '') . ' ' . ($r['entidad_id'] ?? ''))) ?></td>
                 </tr>

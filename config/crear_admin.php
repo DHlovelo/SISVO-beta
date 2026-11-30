@@ -42,7 +42,7 @@ if ($existente) {
     $ciFinal = $existente['CI_usu'];
 } else {
     $pdo->prepare(
-        "INSERT INTO nuevo_usu (CI_usu, nombre_c_usu, telefono, correo, fecha_nacimiento, contrasena, rol, token_verificacion, email_verificado, activo)
+        "INSERT INTO nuevo_usu (CI_usu, nombre, telefono, correo, fecha_nacimiento, contrasena, rol, token_verificacion, email_verificado, activo)
          VALUES (?, ?, ?, ?, CURDATE(), ?, 'admin', '', 1, 1)"
     )->execute([$ci, $nombre, $telefono, $correo, $hash]);
     $ciFinal = $ci;

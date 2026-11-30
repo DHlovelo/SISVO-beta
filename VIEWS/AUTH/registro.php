@@ -15,13 +15,36 @@
 
     <main class="register-box">
         <h3>Crear Cuenta</h3>
+        <?php
+        $err = $_GET['error'] ?? '';
+        $erroresMap = [
+            'campos_vacios'     => 'Completa todos los campos obligatorios.',
+            'email_duplicado'   => 'Ese correo electrónico ya está registrado.',
+            'telefono_invalido' => 'El teléfono debe contener solo números (máximo 10 dígitos).',
+            'edad_minima'       => 'Debes tener al menos 17 años para registrarte.',
+        ];
+        if (isset($erroresMap[$err])): ?>
+            <div style="background:rgba(244,63,94,.14); border:1px solid rgba(244,63,94,.4); color:#fda4af; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:14px;">
+                <?= htmlspecialchars($erroresMap[$err], ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
 
         <form action="/SISVOX/store_register" method="POST">
             <div class="form-grid">
                 
                 <div class="input-group full-width">
-                    <label for="nombre_c_usu">Nombre completo</label>
-                    <input type="text" id="nombre_c_usu" name="nombre_c_usu" required placeholder="nombre completo">
+                    <label for="nombre">Nombre(s)</label>
+                    <input type="text" id="nombre" name="nombre" required placeholder="Tu(s) nombre(s)">
+                </div>
+
+                <div class="input-group">
+                    <label for="apellido_paterno">Apellido paterno</label>
+                    <input type="text" id="apellido_paterno" name="apellido_paterno" required placeholder="Apellido paterno">
+                </div>
+
+                <div class="input-group">
+                    <label for="apellido_materno">Apellido materno</label>
+                    <input type="text" id="apellido_materno" name="apellido_materno" placeholder="Apellido materno">
                 </div>
 
                 <div class="input-group">
@@ -30,8 +53,11 @@
                 </div>
 
                 <div class="input-group">
-                    <label for="telefono">Telefono</label>
-                    <input type="text" id="telefono" name="telefono" placeholder="telf">
+                    <label for="telefono">Teléfono (máx. 10 dígitos)</label>
+                    <input type="tel" id="telefono" name="telefono" required maxlength="10"
+                           pattern="[0-9]{1,10}" inputmode="numeric"
+                           oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10);"
+                           placeholder="Solo números (ej: 71234567)">
                 </div>
 
                 <div class="input-group full-width">
@@ -40,8 +66,9 @@
                 </div>
 
                 <div class="input-group">
-                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
-                    <input type="date" id="fecha_nacimiento" name="fecha_nacimiento">
+                    <label for="fecha_nacimiento">Fecha de nacimiento (mín. 17 años)</label>
+                    <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" required
+                           max="<?= date('Y-m-d', strtotime('-17 years')) ?>">
                 </div>
 
                 <div class="input-group">

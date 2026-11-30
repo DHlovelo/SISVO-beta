@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../HELPERS/auth.php';
 require_once __DIR__ . '/../HELPERS/bitacora.php';
+require_once __DIR__ . '/../HELPERS/mailer.php';
 
 if (!function_exists('adm_h')) {
     function adm_h($valor): string
@@ -22,20 +23,22 @@ class AdminController
             'tabla'     => 'nuevo_usu',
             'pk_col'    => 'CI_usu',
             'pk'        => 'CI_usu',
-            'select'    => 'CI_usu, nombre_c_usu, telefono, correo, fecha_nacimiento, rol, activo, email_verificado',
+            'select'    => 'CI_usu, nombre, apellido_paterno, apellido_materno, telefono, correo, fecha_nacimiento, rol, activo, email_verificado',
             'from'      => 'nuevo_usu',
-            'buscar'    => ['CI_usu', 'nombre_c_usu', 'correo'],
-            'orden'     => 'nombre_c_usu ASC',
+            'buscar'    => ['CI_usu', 'nombre', 'apellido_paterno', 'apellido_materno', 'correo'],
+            'orden'     => 'nombre ASC, apellido_paterno ASC',
             'eliminable' => false,
-            'columnas'  => ['CI_usu' => 'CI', 'nombre_c_usu' => 'Nombre', 'correo' => 'Correo', 'rol' => 'Rol', 'activo' => 'Estado'],
+            'columnas'  => ['CI_usu' => 'CI', 'nombre' => 'Nombre', 'apellido_paterno' => 'Ap. Paterno', 'apellido_materno' => 'Ap. Materno', 'correo' => 'Correo', 'rol' => 'Rol', 'activo' => 'Estado'],
             'campos'    => [
-                'nombre_c_usu'     => ['label' => 'Nombre completo', 'tipo' => 'text',   'req' => true,  'max' => 200],
-                'telefono'         => ['label' => 'Teléfono',        'tipo' => 'text',   'req' => false, 'max' => 20],
-                'correo'           => ['label' => 'Correo',          'tipo' => 'email',  'req' => true,  'max' => 100],
+                'nombre'           => ['label' => 'Nombre(s)',        'tipo' => 'text',   'req' => true,  'max' => 100],
+                'apellido_paterno' => ['label' => 'Apellido paterno', 'tipo' => 'text',   'req' => false, 'max' => 60,  'nullable' => true],
+                'apellido_materno' => ['label' => 'Apellido materno', 'tipo' => 'text',   'req' => false, 'max' => 60,  'nullable' => true],
+                'telefono'         => ['label' => 'Teléfono (máx. 10 dígitos)', 'tipo' => 'text', 'req' => true, 'max' => 10],
+                'correo'           => ['label' => 'Correo',           'tipo' => 'email',  'req' => true,  'max' => 100],
                 'fecha_nacimiento' => ['label' => 'Fecha de nacimiento', 'tipo' => 'date', 'req' => true],
-                'rol'              => ['label' => 'Rol',             'tipo' => 'select', 'req' => true,
+                'rol'              => ['label' => 'Rol',              'tipo' => 'select', 'req' => true,
                                        'opciones' => ['usuario' => 'Estudiante', 'institucion' => 'Institución', 'admin' => 'Administrador']],
-                'activo'           => ['label' => 'Cuenta',          'tipo' => 'select', 'req' => true,
+                'activo'           => ['label' => 'Cuenta',           'tipo' => 'select', 'req' => true,
                                        'opciones' => ['1' => 'Activa', '0' => 'Desactivada']],
                 'email_verificado' => ['label' => 'Correo verificado', 'tipo' => 'select', 'req' => true,
                                        'opciones' => ['1' => 'Sí', '0' => 'No']],
@@ -154,7 +157,7 @@ class AdminController
         }
 
         try {
-            $stmt = $this->pdo->prepare('SELECT CI_usu, nombre_c_usu, rol, activo FROM nuevo_usu WHERE CI_usu = ?');
+            $stmt = $this->pdo->prepare("SELECT CI_usu, TRIM(CONCAT_WS(' ', nombre, NULLIF(apellido_paterno, ''), NULLIF(apellido_materno, ''))) AS nombre_completo, rol, activo FROM nuevo_usu WHERE CI_usu = ?");
             $stmt->execute([$ci]);
             $u = $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
@@ -169,7 +172,7 @@ class AdminController
             $this->ir('home');
         }
 
-        $this->admin = ['ci' => $u['CI_usu'], 'nombre' => $u['nombre_c_usu'], 'rol' => 'admin'];
+        $this->admin = ['ci' => $u['CI_usu'], 'nombre' => $u['nombre_completo'], 'rol' => 'admin'];
     }
 
     private function exigirPost(): void
@@ -190,16 +193,17 @@ class AdminController
     private function ir(string $route, array $query = []): void
     {
         $map = [
-            'login'              => '/SISVOX/login',
-            'home'               => '/SISVOX/home',
-            'admin_dashboard'    => '/SISVOX/admin/dashboard',
-            'admin_estadisticas' => '/SISVOX/admin/estadisticas',
-            'admin_listado'      => '/SISVOX/admin/listado',
-            'admin_editar'       => '/SISVOX/admin/editar',
-            'admin_guardar'      => '/SISVOX/admin/guardar',
-            'admin_eliminar'     => '/SISVOX/admin/eliminar',
-            'admin_bitacora'     => '/SISVOX/admin/bitacora',
-            'admin_bitacora_csv' => '/SISVOX/admin/bitacora/csv',
+            'login'                => '/SISVOX/login',
+            'home'                 => '/SISVOX/home',
+            'admin_dashboard'      => '/SISVOX/admin/dashboard',
+            'admin_estadisticas'   => '/SISVOX/admin/estadisticas',
+            'admin_listado'        => '/SISVOX/admin/listado',
+            'admin_editar'         => '/SISVOX/admin/editar',
+            'admin_guardar'        => '/SISVOX/admin/guardar',
+            'admin_eliminar'       => '/SISVOX/admin/eliminar',
+            'admin_bitacora'       => '/SISVOX/admin/bitacora',
+            'admin_bitacora_csv'   => '/SISVOX/admin/bitacora/csv',
+            'admin_moderar'        => '/SISVOX/admin/moderar',
         ];
 
         $target = $map[$route] ?? (self::BASE . '/' . ltrim($route, '/'));
@@ -367,6 +371,9 @@ class AdminController
     public function editar(): void
     {
         $e = $_GET['e'] ?? null;
+        if ($e === 'usuarios') {
+            $this->ir('admin_moderar', ['id' => (string) ($_GET['id'] ?? '')]);
+        }
         $cfg = $this->entidad($e);
 
         $fila = $this->buscarFila($cfg, (string) ($_GET['id'] ?? ''));
@@ -396,6 +403,12 @@ class AdminController
 
         [$datos, $errores] = $this->validar($cfg, $_POST);
         $nuevaClave = null;
+
+        if ($e === 'directorio' && !$errores && $datos['telefono'] !== '') {
+            if (!preg_match('/^[0-9]{1,15}$/', $datos['telefono'])) {
+                $errores[] = '«Teléfono» en el directorio debe contener solo números (sin espacios, guiones ni paréntesis).';
+            }
+        }
 
         if ($e === 'usuarios' && !$errores) {
             // No dejar el sistema sin administradores ni bloquearse a uno mismo
@@ -540,7 +553,7 @@ class AdminController
         }
         if ($f['q'] !== '') {
             $like = '%' . addcslashes($f['q'], '%_\\') . '%';
-            $where[] = '(nombre LIKE ? OR CI_usu LIKE ? OR detalle LIKE ? OR entidad_id LIKE ?)';
+            $where[] = '(nombre_completo LIKE ? OR CI_usu LIKE ? OR detalle LIKE ? OR entidad_id LIKE ?)';
             array_push($params, $like, $like, $like, $like);
         }
         if ($f['accion'] !== '') {
@@ -594,7 +607,7 @@ class AdminController
         echo "\xEF\xBB\xBF";
 
         $out = fopen('php://output', 'w');
-        fputcsv($out, ['id', 'fecha', 'CI', 'nombre', 'rol', 'accion', 'entidad', 'entidad_id', 'detalle', 'datos_antes', 'datos_despues', 'ip']);
+        fputcsv($out, ['fecha', 'nombre', 'rol', 'accion', 'entidad', 'detalle', 'datos_antes', 'datos_despues', 'ip']);
 
         // Evita inyección de fórmulas al abrir el CSV en Excel
         $seguro = function ($v) {
@@ -604,8 +617,8 @@ class AdminController
 
         while ($r = $stmt->fetch(PDO::FETCH_ASSOC)) {
             fputcsv($out, array_map($seguro, [
-                $r['id'], $r['fecha'], $r['CI_usu'], $r['nombre'], $r['rol'], $r['accion'],
-                $r['entidad'], $r['entidad_id'], $r['detalle'], $r['datos_antes'], $r['datos_despues'], $r['ip'],
+                $r['fecha'], $r['nombre_completo'] ?? $r['nombre'] ?? '', $r['rol'], $r['accion'],
+                $r['entidad'], $r['detalle'], $r['datos_antes'], $r['datos_despues'], $r['ip'],
             ]));
         }
         fclose($out);
@@ -743,12 +756,11 @@ class AdminController
         switch ($modulo) {
             case 'usuarios':
                 $titulo = 'Reporte de Usuarios Registrados - SISVO';
-                $columnas = ['CI', 'Nombre completo', 'Correo', 'Teléfono', 'Rol', 'Estado', 'Verificado'];
-                $rows = $this->filasSeguro($this->pdo, 'SELECT CI_usu, nombre_c_usu, correo, telefono, rol, activo, email_verificado FROM nuevo_usu ORDER BY nombre_c_usu ASC');
+                $columnas = ['Nombre completo', 'Correo', 'Teléfono', 'Rol', 'Estado', 'Verificado'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT TRIM(CONCAT_WS(' ', nombre, NULLIF(apellido_paterno, ''), NULLIF(apellido_materno, ''))) AS nombre_completo, correo, telefono, rol, activo, email_verificado FROM nuevo_usu ORDER BY nombre ASC, apellido_paterno ASC");
                 foreach ($rows as $r) {
                     $filas[] = [
-                        (string) ($r['CI_usu'] ?? ''),
-                        (string) ($r['nombre_c_usu'] ?? ''),
+                        (string) ($r['nombre_completo'] ?? ''),
                         (string) ($r['correo'] ?? ''),
                         (string) ($r['telefono'] ?? '—'),
                         (string) ($r['rol'] ?? ''),
@@ -760,15 +772,14 @@ class AdminController
 
             case 'instituciones':
                 $titulo = 'Reporte de Instituciones - SISVO';
-                $columnas = ['ID', 'CI Usuario', 'Institución', 'NIT', 'Teléfono', 'Verificación'];
-                $rows = $this->filasSeguro($this->pdo, 'SELECT id, CI_usu, nombre_institucion, nit, telefono, verificado FROM instituciones ORDER BY nombre_institucion ASC');
+                $columnas = ['Institución', 'NIT', 'Teléfono', 'Sitio Web', 'Verificación'];
+                $rows = $this->filasSeguro($this->pdo, 'SELECT nombre_institucion, nit, telefono, sitio_web, verificado FROM instituciones ORDER BY nombre_institucion ASC');
                 foreach ($rows as $r) {
                     $filas[] = [
-                        (string) ($r['id'] ?? ''),
-                        (string) ($r['CI_usu'] ?? ''),
                         (string) ($r['nombre_institucion'] ?? ''),
                         (string) ($r['nit'] ?? '—'),
                         (string) ($r['telefono'] ?? '—'),
+                        (string) ($r['sitio_web'] ?? '—'),
                         ((int) ($r['verificado'] ?? 0) === 1) ? 'Verificada' : 'Pendiente',
                     ];
                 }
@@ -776,11 +787,10 @@ class AdminController
 
             case 'directorio':
                 $titulo = 'Directorio Oficial de Universidades e Institutos - SISVO';
-                $columnas = ['ID', 'Sigla', 'Nombre', 'Categoría', 'Tipo', 'Teléfono', 'Sitio Web'];
-                $rows = $this->filasSeguro($this->pdo, 'SELECT id, sigla, nombre, categoria, tipo, telefono, sitio_web FROM directorio_instituciones ORDER BY categoria ASC, nombre ASC');
+                $columnas = ['Sigla', 'Nombre', 'Categoría', 'Tipo', 'Teléfono', 'Sitio Web'];
+                $rows = $this->filasSeguro($this->pdo, 'SELECT sigla, nombre, categoria, tipo, telefono, sitio_web FROM directorio_instituciones ORDER BY categoria ASC, nombre ASC');
                 foreach ($rows as $r) {
                     $filas[] = [
-                        (string) ($r['id'] ?? ''),
                         (string) ($r['sigla'] ?? '—'),
                         (string) ($r['nombre'] ?? ''),
                         (string) ($r['categoria'] ?? ''),
@@ -793,11 +803,10 @@ class AdminController
 
             case 'carreras':
                 $titulo = 'Reporte de Carreras Ofertadas - SISVO';
-                $columnas = ['ID', 'Carrera', 'Institución', 'Sede', 'Nivel', 'Duración'];
-                $rows = $this->filasSeguro($this->pdo, "SELECT c.id_carrera, c.nombre_carrera, COALESCE(i.nombre_institucion, c.CI_usu) AS inst, COALESCE(s.nombre_sede, 'Central') AS sede, c.nivel, c.duracion FROM carreras c LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu LEFT JOIN sedes s ON c.id_sede = s.id_sede ORDER BY c.id_carrera DESC");
+                $columnas = ['Carrera', 'Institución', 'Sede', 'Nivel', 'Duración'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT c.nombre_carrera, COALESCE(i.nombre_institucion, u.nombre, 'Institución') AS inst, COALESCE(s.nombre_sede, 'Central') AS sede, c.nivel, c.duracion FROM carreras c LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu LEFT JOIN nuevo_usu u ON c.CI_usu = u.CI_usu LEFT JOIN sedes s ON c.id_sede = s.id_sede ORDER BY c.id_carrera DESC");
                 foreach ($rows as $r) {
                     $filas[] = [
-                        (string) ($r['id_carrera'] ?? ''),
                         (string) ($r['nombre_carrera'] ?? ''),
                         (string) ($r['inst'] ?? ''),
                         (string) ($r['sede'] ?? ''),
@@ -809,11 +818,10 @@ class AdminController
 
             case 'becas':
                 $titulo = 'Reporte de Becas Publicadas - SISVO';
-                $columnas = ['ID', 'Título', 'Institución', 'Fecha Cierre', 'Publicado'];
-                $rows = $this->filasSeguro($this->pdo, "SELECT b.id, b.titulo, COALESCE(i.nombre_institucion, b.CI_usu) AS inst, b.fecha_cierre, b.created_at FROM becas b LEFT JOIN instituciones i ON b.CI_usu = i.CI_usu ORDER BY b.created_at DESC");
+                $columnas = ['Título', 'Institución', 'Fecha Cierre', 'Publicado'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT b.titulo, COALESCE(i.nombre_institucion, u.nombre, 'Institución') AS inst, b.fecha_cierre, b.created_at FROM becas b LEFT JOIN instituciones i ON b.CI_usu = i.CI_usu LEFT JOIN nuevo_usu u ON b.CI_usu = u.CI_usu ORDER BY b.created_at DESC");
                 foreach ($rows as $r) {
                     $filas[] = [
-                        (string) ($r['id'] ?? ''),
                         (string) ($r['titulo'] ?? ''),
                         (string) ($r['inst'] ?? ''),
                         (string) ($r['fecha_cierre'] ?? ''),
@@ -824,11 +832,10 @@ class AdminController
 
             case 'convocatorias':
                 $titulo = 'Reporte de Convocatorias Vigentes - SISVO';
-                $columnas = ['ID', 'Título', 'Categoría', 'Institución', 'Fecha Cierre', 'Publicado'];
-                $rows = $this->filasSeguro($this->pdo, "SELECT c.id, c.titulo, c.categoria, COALESCE(i.nombre_institucion, c.CI_usu) AS inst, c.fecha_cierre, c.created_at FROM convocatorias c LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu ORDER BY c.created_at DESC");
+                $columnas = ['Título', 'Categoría', 'Institución', 'Fecha Cierre', 'Publicado'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT c.titulo, c.categoria, COALESCE(i.nombre_institucion, u.nombre, 'Institución') AS inst, c.fecha_cierre, c.created_at FROM convocatorias c LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu LEFT JOIN nuevo_usu u ON c.CI_usu = u.CI_usu ORDER BY c.created_at DESC");
                 foreach ($rows as $r) {
                     $filas[] = [
-                        (string) ($r['id'] ?? ''),
                         (string) ($r['titulo'] ?? ''),
                         (string) ($r['categoria'] ?? ''),
                         (string) ($r['inst'] ?? ''),
@@ -840,12 +847,10 @@ class AdminController
 
             case 'test_resultados':
                 $titulo = 'Reporte de Resultados Test Vocacional MBTI - SISVO';
-                $columnas = ['ID', 'CI Estudiante', 'Estudiante', 'Tipo MBTI', 'Nombre Perfil', 'Fecha'];
-                $rows = $this->filasSeguro($this->pdo, "SELECT t.id, t.CI_usu, COALESCE(u.nombre_c_usu, t.CI_usu) AS nombre, t.mbti_tipo, t.mbti_nombre, t.fecha_realizado FROM test_resultados t LEFT JOIN nuevo_usu u ON u.CI_usu = t.CI_usu ORDER BY t.fecha_realizado DESC");
+                $columnas = ['Estudiante', 'Tipo MBTI', 'Nombre Perfil', 'Fecha'];
+                $rows = $this->filasSeguro($this->pdo, "SELECT COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.nombre, NULLIF(u.apellido_paterno, ''), NULLIF(u.apellido_materno, ''))), ''), 'Estudiante') AS nombre, t.mbti_tipo, t.mbti_nombre, t.fecha_realizado FROM test_resultados t LEFT JOIN nuevo_usu u ON u.CI_usu = t.CI_usu ORDER BY t.fecha_realizado DESC");
                 foreach ($rows as $r) {
                     $filas[] = [
-                        (string) ($r['id'] ?? ''),
-                        (string) ($r['CI_usu'] ?? ''),
                         (string) ($r['nombre'] ?? ''),
                         (string) ($r['mbti_tipo'] ?? ''),
                         (string) ($r['mbti_nombre'] ?? ''),
@@ -856,15 +861,15 @@ class AdminController
 
             case 'reportes_mantenimiento':
                 $titulo = 'Reporte de Buzón de Mantenimiento - SISVO';
-                $columnas = ['ID', 'Tipo', 'Correo', 'Usuario', 'Estado', 'Detalle', 'Fecha'];
+                $columnas = ['Tipo', 'Correo', 'Usuario', 'Estado', 'Detalle', 'Fecha'];
                 $cbPdo = $this->chatbotPdo();
-                $rows = $cbPdo ? $this->filasSeguro($cbPdo, 'SELECT * FROM reportes_mantenimiento ORDER BY id_reporte DESC') : [];
+                $rows = $cbPdo ? $this->filasSeguro($cbPdo, 'SELECT tipo_reporte, correo_contacto, nombre_usuario, estado_revision, detalle_mensaje, fecha_envio FROM reportes_mantenimiento ORDER BY id_reporte DESC') : [];
                 foreach ($rows as $r) {
+                    $nombreRep = trim((string) ($r['nombre_usuario'] ?? ''));
                     $filas[] = [
-                        (string) ($r['id_reporte'] ?? ''),
                         (string) ($r['tipo_reporte'] ?? ''),
                         (string) ($r['correo_contacto'] ?? ''),
-                        (string) ($r['nombre_usuario'] ?? ($r['ci_usuario'] ?? '—')),
+                        $nombreRep !== '' ? $nombreRep : 'Visitante',
                         (string) ($r['estado_revision'] ?? 'Pendiente'),
                         (string) ($r['detalle_mensaje'] ?? ''),
                         (string) ($r['fecha_envio'] ?? ''),
@@ -874,13 +879,12 @@ class AdminController
 
             case 'bitacora':
                 $titulo = 'Reporte de Bitácora de Auditoría - SISVO';
-                $columnas = ['ID', 'Fecha', 'Usuario', 'Rol', 'Acción', 'Entidad', 'Detalle', 'IP'];
-                $rows = $this->filasSeguro($this->pdo, 'SELECT id, fecha, nombre, rol, accion, entidad, detalle, ip FROM bitacora ORDER BY id DESC LIMIT 1000');
+                $columnas = ['Fecha', 'Usuario', 'Rol', 'Acción', 'Entidad', 'Detalle', 'IP'];
+                $rows = $this->filasSeguro($this->pdo, 'SELECT fecha, nombre_completo, rol, accion, entidad, detalle, ip FROM bitacora ORDER BY id DESC LIMIT 1000');
                 foreach ($rows as $r) {
                     $filas[] = [
-                        (string) ($r['id'] ?? ''),
                         (string) ($r['fecha'] ?? ''),
-                        (string) ($r['nombre'] ?? '—'),
+                        (string) ($r['nombre_completo'] ?? $r['nombre'] ?? '—'),
                         (string) ($r['rol'] ?? '—'),
                         (string) ($r['accion'] ?? ''),
                         (string) ($r['entidad'] ?? '—'),
@@ -979,6 +983,438 @@ class AdminController
             'columnas' => $rep['columnas'],
             'filas' => $rep['filas'],
         ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+
+    /* ===================== Moderación y Edición Unificada de Cuentas ===================== */
+
+    /**
+     * Verifica los datos de corroboración (nombre, correo) contra la BD.
+     * Devuelve [nombre_real, correo_real, activo] o null si no existe.
+     */
+    private function corroborarUsuario(string $ci): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT TRIM(CONCAT_WS(' ', nombre, NULLIF(apellido_paterno, ''), NULLIF(apellido_materno, ''))) AS nombre_real, correo, activo
+             FROM nuevo_usu WHERE CI_usu = ? LIMIT 1"
+        );
+        $stmt->execute([$ci]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /**
+     * Ejecuta la suspensión de cuenta directamente (sin procedimiento almacenado).
+     */
+    private function ejecutarSuspension(string $ci, string $nombreCheck, string $correoCheck, string $motivo, ?string $suspendidoHasta, string $ipAdmin): string
+    {
+        $usuario = $this->corroborarUsuario($ci);
+        if (!$usuario) return 'NO_ENCONTRADO';
+        if ((int) $usuario['activo'] === 0) return 'YA_SUSPENDIDO';
+        if ($usuario['nombre_real'] !== $nombreCheck || $usuario['correo'] !== $correoCheck) return 'DATOS_INVALIDOS';
+
+        $this->pdo->beginTransaction();
+        try {
+            $this->pdo->prepare(
+                'UPDATE nuevo_usu SET activo = 0, motivo_suspension = ?, fecha_suspension = NOW(), suspendido_hasta = ? WHERE CI_usu = ?'
+            )->execute([$motivo, $suspendidoHasta, $ci]);
+
+            bitacora_registrar('suspender_cuenta', 'usuarios', $ci, ['activo' => 1], ['activo' => 0, 'motivo_suspension' => $motivo],
+                'Motivo: ' . $motivo, $this->admin);
+
+            $this->pdo->commit();
+            return 'OK';
+        } catch (Throwable $ex) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $ex;
+        }
+    }
+
+    /**
+     * Ejecuta la reactivación de cuenta directamente (sin procedimiento almacenado).
+     */
+    private function ejecutarReactivacion(string $ci, string $nombreCheck, string $correoCheck): string
+    {
+        $usuario = $this->corroborarUsuario($ci);
+        if (!$usuario) return 'NO_ENCONTRADO';
+        if ((int) $usuario['activo'] === 1) return 'YA_ACTIVO';
+        if ($usuario['nombre_real'] !== $nombreCheck || $usuario['correo'] !== $correoCheck) return 'DATOS_INVALIDOS';
+
+        $this->pdo->beginTransaction();
+        try {
+            $this->pdo->prepare(
+                'UPDATE nuevo_usu SET activo = 1, motivo_suspension = NULL, fecha_suspension = NULL, suspendido_hasta = NULL WHERE CI_usu = ?'
+            )->execute([$ci]);
+
+            bitacora_registrar('reactivar_cuenta', 'usuarios', $ci, ['activo' => 0], ['activo' => 1],
+                'Cuenta reactivada por el administrador', $this->admin);
+
+            $this->pdo->commit();
+            return 'OK';
+        } catch (Throwable $ex) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $ex;
+        }
+    }
+
+    /**
+     * Ejecuta la eliminación de test vocacional directamente (sin procedimiento almacenado).
+     */
+    private function ejecutarEliminarTest(string $ci, string $nombreCheck, string $correoCheck): string
+    {
+        $usuario = $this->corroborarUsuario($ci);
+        if (!$usuario) return 'NO_ENCONTRADO';
+        if ($usuario['nombre_real'] !== $nombreCheck || $usuario['correo'] !== $correoCheck) return 'DATOS_INVALIDOS';
+
+        $countStmt = $this->pdo->prepare('SELECT COUNT(*) FROM test_resultados WHERE CI_usu = ?');
+        $countStmt->execute([$ci]);
+        if ((int) $countStmt->fetchColumn() === 0) return 'SIN_TEST';
+
+        $this->pdo->beginTransaction();
+        try {
+            $this->pdo->prepare('DELETE FROM test_resultados WHERE CI_usu = ?')->execute([$ci]);
+
+            bitacora_registrar('eliminar_test', 'usuarios', $ci, null, null,
+                'Intento de test vocacional eliminado', $this->admin);
+
+            $this->pdo->commit();
+            return 'OK';
+        } catch (Throwable $ex) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $ex;
+        }
+    }
+
+    public function moderar(): void
+    {
+        $e  = 'usuarios';
+        $id = trim((string) ($_GET['id'] ?? $_POST['id'] ?? ''));
+
+        if ($id === '') {
+            $this->flash('error', 'No se especificó el usuario a editar o moderar.');
+            $this->ir('admin_listado', ['e' => $e]);
+        }
+
+        // ---- POST: procesar acción unificada --------------------------------
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->exigirPost();
+
+            $accionModerar = trim((string) ($_POST['accion_moderar'] ?? 'editar_datos'));
+            $ipAdmin       = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+
+            if ($accionModerar === 'suspender' || $accionModerar === 'reactivar') {
+                $idObjetivo  = trim((string) ($_POST['id_confirmar'] ?? ''));
+                $nombreCheck = trim((string) ($_POST['nombre_check'] ?? ''));
+                $correoCheck = trim((string) ($_POST['correo_check'] ?? ''));
+                $motivo      = trim((string) ($_POST['motivo_suspension'] ?? ''));
+
+                if ($idObjetivo === '' || $nombreCheck === '' || $correoCheck === '') {
+                    $this->flash('error', 'Debes ingresar el ID (CI), nombre y correo para corroborar los datos del usuario.');
+                    $this->ir('admin_moderar', ['id' => $id]);
+                }
+
+                if ($accionModerar === 'suspender') {
+                    if ($idObjetivo === (string) $this->admin['ci']) {
+                        $this->flash('error', 'No puedes suspender tu propia cuenta de administrador.');
+                        $this->ir('admin_moderar', ['id' => $id]);
+                    }
+                    if ($motivo === '') {
+                        $this->flash('error', 'Debes indicar el motivo de la suspensión.');
+                        $this->ir('admin_moderar', ['id' => $id]);
+                    }
+
+                    $duracion = max(0, (int) ($_POST['suspend_duracion'] ?? 0));
+                    $unidad   = in_array($_POST['suspend_unidad'] ?? '', ['minutes', 'hours', 'days', 'weeks'], true)
+                        ? $_POST['suspend_unidad']
+                        : 'hours';
+
+                    $suspendHasta  = null;
+                    $hastaTexto    = '';
+                    $duracionTexto = 'Indefinida (hasta revisión del administrador)';
+                    if ($duracion > 0) {
+                        $tz  = new DateTimeZone('America/La_Paz');
+                        $fin = new DateTime('now', $tz);
+                        $mapEn = ['minutes' => 'minute', 'hours' => 'hour', 'days' => 'day', 'weeks' => 'week'];
+                        $mapEs = ['minutes' => 'minuto(s)', 'hours' => 'hora(s)', 'days' => 'día(s)', 'weeks' => 'semana(s)'];
+                        $fin->modify("+{$duracion} {$mapEn[$unidad]}");
+                        $suspendHasta  = $fin->format('Y-m-d H:i:s');
+                        $hastaTexto    = $fin->format('d/m/Y H:i');
+                        $duracionTexto = "{$duracion} {$mapEs[$unidad]}";
+                    }
+
+                    try {
+                        $res = $this->ejecutarSuspension($idObjetivo, $nombreCheck, $correoCheck, $motivo, $suspendHasta, $ipAdmin);
+                    } catch (Throwable $ex) {
+                        error_log('[admin-suspender] ' . $ex->getMessage());
+                        $this->flash('error', 'Error al suspender la cuenta: ' . $ex->getMessage());
+                        $this->ir('admin_moderar', ['id' => $id]);
+                    }
+
+                    $correoEnviado = false;
+                    if ($res === 'OK') {
+                        try {
+                            $stU = $this->pdo->prepare("SELECT TRIM(CONCAT_WS(' ', nombre, NULLIF(apellido_paterno, ''), NULLIF(apellido_materno, ''))) AS nombre_completo, correo FROM nuevo_usu WHERE CI_usu = ? LIMIT 1");
+                            $stU->execute([$idObjetivo]);
+                            $uObj = $stU->fetch(PDO::FETCH_ASSOC);
+                            if ($uObj && !empty($uObj['correo'])) {
+                                $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                                $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
+                                $urlApelacion = $scheme . '://' . $host . '/SISVOX/login';
+                                $html = renderizarCorreo('suspension', [
+                                    'nombre'        => $uObj['nombre_completo'],
+                                    'motivo'        => $motivo,
+                                    'duracionTexto' => $duracionTexto,
+                                    'hastaTexto'    => $hastaTexto,
+                                    'urlApelacion'  => $urlApelacion,
+                                ]);
+                                $correoEnviado = enviarCorreo(
+                                    $uObj['correo'],
+                                    $uObj['nombre_completo'],
+                                    'Aviso importante: Tu cuenta de SISVO ha sido inhabilitada',
+                                    $html
+                                );
+                            }
+                        } catch (Throwable $mailEx) {
+                            error_log('[admin-suspender-mail] ' . $mailEx->getMessage());
+                        }
+                    }
+
+                    $msgOk = "Cuenta del usuario «{$idObjetivo}» suspendida" . ($hastaTexto !== '' ? " hasta {$hastaTexto}" : ' (indefinida)') . '.';
+                    $msgOk .= $correoEnviado ? ' Se envió la notificación por correo al usuario.' : ' (No se pudo enviar el correo de notificación).';
+
+                    $mensajes = [
+                        'OK'              => ['ok', $msgOk],
+                        'NO_ENCONTRADO'   => ['error', "No existe ningún usuario con el ID «{$idObjetivo}»."],
+                        'YA_SUSPENDIDO'   => ['info', "La cuenta «{$idObjetivo}» ya se encontraba suspendida."],
+                        'DATOS_INVALIDOS' => ['error', 'Los datos de corroboración (nombre o correo) no coinciden con el ID ingresado. No se aplicó la suspensión.'],
+                    ];
+                    [$tipo, $msg] = $mensajes[$res] ?? ['error', "Resultado inesperado: {$res}"];
+                    $this->flash($tipo, $msg);
+                    $this->ir('admin_moderar', ['id' => $idObjetivo !== '' ? $idObjetivo : $id]);
+                }
+
+                // Reactivar cuenta
+                try {
+                    $res = $this->ejecutarReactivacion($idObjetivo, $nombreCheck, $correoCheck);
+                } catch (Throwable $ex) {
+                    error_log('[admin-reactivar] ' . $ex->getMessage());
+                    $this->flash('error', 'Error al reactivar la cuenta: ' . $ex->getMessage());
+                    $this->ir('admin_moderar', ['id' => $id]);
+                }
+
+                $mensajes = [
+                    'OK'              => ['ok', "Cuenta del usuario «{$idObjetivo}» reactivada correctamente."],
+                    'NO_ENCONTRADO'   => ['error', "No existe ningún usuario con el ID «{$idObjetivo}»."],
+                    'YA_ACTIVO'       => ['info', "La cuenta «{$idObjetivo}» ya se encontraba activa."],
+                    'DATOS_INVALIDOS' => ['error', 'Los datos de corroboración (nombre o correo) no coinciden con el ID ingresado.'],
+                ];
+                [$tipo, $msg] = $mensajes[$res] ?? ['error', "Resultado inesperado: {$res}"];
+                $this->flash($tipo, $msg);
+                $this->ir('admin_moderar', ['id' => $idObjetivo !== '' ? $idObjetivo : $id]);
+            }
+
+            if ($accionModerar === 'eliminar_test') {
+                $idObjetivo  = trim((string) ($_POST['id_confirmar'] ?? $id));
+                $nombreCheck = trim((string) ($_POST['nombre_check'] ?? ''));
+                $correoCheck = trim((string) ($_POST['correo_check'] ?? ''));
+
+                if ($idObjetivo === '' || $nombreCheck === '' || $correoCheck === '') {
+                    $this->flash('error', 'Faltan datos de corroboración (ID, nombre o correo) para eliminar el intento de test.');
+                    $this->ir('admin_moderar', ['id' => $id]);
+                }
+
+                try {
+                    $res = $this->ejecutarEliminarTest($idObjetivo, $nombreCheck, $correoCheck);
+                } catch (Throwable $ex) {
+                    error_log('[admin-eliminar-test] ' . $ex->getMessage());
+                    $this->flash('error', 'Error al eliminar el intento de test: ' . $ex->getMessage());
+                    $this->ir('admin_moderar', ['id' => $id]);
+                }
+
+                $mensajes = [
+                    'OK'              => ['ok', "Intento de test del usuario «{$idObjetivo}» eliminado. El usuario ya puede volver a realizar el test vocacional."],
+                    'NO_ENCONTRADO'   => ['error', "No existe ningún usuario con el ID «{$idObjetivo}»."],
+                    'SIN_TEST'        => ['info', "El usuario «{$idObjetivo}» no tiene ningún intento de test registrado."],
+                    'DATOS_INVALIDOS' => ['error', 'Los datos de corroboración (nombre o correo) no coinciden con el ID ingresado.'],
+                ];
+                [$tipo, $msg] = $mensajes[$res] ?? ['error', "Resultado inesperado: {$res}"];
+                $this->flash($tipo, $msg);
+                $this->ir('admin_moderar', ['id' => $id]);
+            }
+
+            // ---- editar_datos: actualización de perfil y credenciales ------
+            $cfg = $this->entidad($e);
+            $actual = $this->buscarFila($cfg, $id);
+            if (!$actual) {
+                $this->flash('error', 'Usuario no encontrado.');
+                $this->ir('admin_listado', ['e' => $e]);
+            }
+
+            $entrada = $_POST;
+            $entrada['activo'] = (string) ($actual['activo'] ?? '1'); // El estado activo se gestiona desde Suspensión/Reactivación
+            [$datos, $errores] = $this->validar($cfg, $entrada);
+            $nuevaClave = null;
+
+            if (!$errores) {
+                if (!preg_match('/^[0-9]{1,10}$/', $datos['telefono'])) {
+                    $errores[] = 'El teléfono debe contener solo números y máximo 10 dígitos.';
+                }
+
+                if ($datos['rol'] === 'usuario' && $datos['fecha_nacimiento'] !== (string) ($actual['fecha_nacimiento'] ?? '')) {
+                    $dtNac = DateTime::createFromFormat('Y-m-d', $datos['fecha_nacimiento']);
+                    if (!$dtNac || $dtNac > new DateTime('-17 years')) {
+                        $errores[] = 'La fecha de nacimiento debe corresponder a una persona de 17 años o más.';
+                    }
+                }
+
+                if ($id === (string) $this->admin['ci'] && $datos['rol'] !== 'admin') {
+                    $errores[] = 'No puedes quitarte el rol de administrador.';
+                }
+
+                $dup = $this->pdo->prepare('SELECT COUNT(*) FROM nuevo_usu WHERE correo = ? AND CI_usu <> ?');
+                $dup->execute([$datos['correo'], $id]);
+                if ((int) $dup->fetchColumn() > 0) {
+                    $errores[] = 'Ese correo ya pertenece a otra cuenta.';
+                }
+
+                $clave = (string) ($_POST['nueva_contrasena'] ?? '');
+                if ($clave !== '') {
+                    if (mb_strlen($clave) < 8) {
+                        $errores[] = 'La nueva contraseña debe tener al menos 8 caracteres.';
+                    } else {
+                        $nuevaClave = password_hash($clave, PASSWORD_DEFAULT);
+                    }
+                }
+            }
+
+            if ($errores) {
+                $this->flash('error', implode(' ', $errores));
+                $this->ir('admin_moderar', ['id' => $id]);
+            }
+
+            $antes = [];
+            $despues = [];
+            foreach ($datos as $campo => $valor) {
+                if ((string) ($actual[$campo] ?? '') !== (string) $valor) {
+                    $antes[$campo] = $actual[$campo];
+                    $despues[$campo] = $valor;
+                }
+            }
+
+            if (!$antes && $nuevaClave === null) {
+                $this->flash('info', 'No hiciste ningún cambio en los datos del usuario.');
+                $this->ir('admin_moderar', ['id' => $id]);
+            }
+
+            try {
+                $this->pdo->beginTransaction();
+
+                $sets = [];
+                $vals = [];
+                foreach (array_keys($despues) as $campo) {
+                    $sets[] = "$campo = ?";
+                    $vals[] = ($datos[$campo] === '' && !empty($cfg['campos'][$campo]['nullable']))
+                        ? null
+                        : $datos[$campo];
+                }
+                if ($nuevaClave !== null) {
+                    $sets[] = 'contrasena = ?';
+                    $vals[] = $nuevaClave;
+                }
+                $vals[] = $id;
+
+                $this->pdo->prepare('UPDATE nuevo_usu SET ' . implode(', ', $sets) . ' WHERE CI_usu = ?')
+                    ->execute($vals);
+
+                $detalle = $nuevaClave !== null ? 'Contraseña restablecida por el administrador' : null;
+                bitacora_registrar('editar', 'usuarios', $id, $antes, $despues, $detalle, $this->admin);
+
+                $this->pdo->commit();
+            } catch (Throwable $ex) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+                error_log('[admin-moderar-editar] ' . $ex->getMessage());
+                $this->flash('error', 'No se pudo guardar el cambio.');
+                $this->ir('admin_moderar', ['id' => $id]);
+            }
+
+            $this->flash('ok', 'Datos del usuario actualizados y registrados en la bitácora.');
+            $this->ir('admin_moderar', ['id' => $id]);
+        }
+
+        // ---- GET: mostrar formulario unificado ------------------------------
+        $stmt = $this->pdo->prepare("SELECT *, TRIM(CONCAT_WS(' ', nombre, NULLIF(apellido_paterno, ''), NULLIF(apellido_materno, ''))) AS nombre_completo FROM nuevo_usu WHERE CI_usu = ? LIMIT 1");
+        $stmt->execute([$id]);
+        $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$usuario) {
+            $this->flash('error', 'Usuario no encontrado.');
+            $this->ir('admin_listado', ['e' => $e]);
+        }
+
+        $testUsuario = null;
+        try {
+            $st = $this->pdo->prepare('SELECT id, mbti_tipo, mbti_nombre, fecha_realizado FROM test_resultados WHERE CI_usu = ? LIMIT 1');
+            $st->execute([$id]);
+            $testUsuario = $st->fetch(PDO::FETCH_ASSOC) ?: null;
+        } catch (Throwable $ex) {
+            $testUsuario = null;
+        }
+
+        $apelaciones = [];
+        try {
+            $sa = $this->pdo->prepare('SELECT * FROM suspension_apelaciones WHERE usuario_ci = ? ORDER BY creado_en DESC LIMIT 10');
+            $sa->execute([$id]);
+            $apelaciones = $sa->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $ex) {
+            $apelaciones = [];
+        }
+
+        $admin = $this->admin;
+        require __DIR__ . '/../../VIEWS/ADMIN/moderar.php';
+    }
+
+    public function resolverApelacion(): void
+    {
+        $this->exigirPost();
+
+        $apelacionId = (int) ($_POST['apelacion_id'] ?? 0);
+        $estado      = $_POST['estado'] ?? '';
+        $respuesta   = trim($_POST['respuesta_admin'] ?? '');
+
+        if ($apelacionId <= 0 || !in_array($estado, ['resuelta', 'rechazada'], true)) {
+            $this->flash('error', 'Datos de apelación no válidos.');
+            $this->ir('admin_listado', ['e' => 'usuarios']);
+        }
+
+        try {
+            // Obtener CI del usuario para redirigir de vuelta
+            $stmt = $this->pdo->prepare('SELECT usuario_ci FROM suspension_apelaciones WHERE id = ?');
+            $stmt->execute([$apelacionId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $ci  = $row ? $row['usuario_ci'] : '';
+
+            $this->pdo->prepare(
+                'UPDATE suspension_apelaciones SET estado = ?, respuesta_admin = ?, revisado_en = NOW() WHERE id = ?'
+            )->execute([$estado, $respuesta ?: null, $apelacionId]);
+
+            // Si se resuelve a favor → levantar suspensión
+            if ($estado === 'resuelta' && $ci) {
+                $this->pdo->prepare('UPDATE nuevo_usu SET suspendido_hasta = NULL, motivo_suspension = NULL, fecha_suspension = NULL, activo = 1 WHERE CI_usu = ?')
+                           ->execute([$ci]);
+                $this->flash('ok', 'Apelación resuelta: suspensión levantada y cuenta reactivada.');
+            } else {
+                $this->flash('ok', 'Apelación marcada como rechazada.');
+            }
+
+            bitacora_registrar('resolver_apelacion', 'usuarios', $ci, [], ['estado' => $estado], "Apelación #{$apelacionId}", $this->admin);
+        } catch (Throwable $ex) {
+            error_log('[admin-apelacion] ' . $ex->getMessage());
+            $this->flash('error', 'No se pudo actualizar la apelación.');
+        }
+
+        $ci = $ci ?? '';
+        header('Location: /SISVOX/admin/moderar?id=' . urlencode($ci));
         exit;
     }
 }

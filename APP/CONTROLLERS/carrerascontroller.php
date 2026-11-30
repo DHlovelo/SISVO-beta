@@ -21,7 +21,7 @@ class CarrerasController {
         try {
             $sql = "SELECT c.*, 
                            s.nombre_sede, s.ciudad, s.direccion, s.telefono_sede, s.url_maps,
-                           COALESCE(i.nombre_institucion, u.nombre_c_usu, 'Institución') AS nombre_institucion,
+                           COALESCE(i.nombre_institucion, u.nombre, 'Institución') AS nombre_institucion,
                            COALESCE(i.telefono, u.telefono, '') AS telefono_institucion
                     FROM carreras c 
                     LEFT JOIN sedes s ON c.id_sede = s.id_sede 
@@ -78,7 +78,7 @@ class CarrerasController {
             try {
                 $sql = "SELECT c.*,
                                s.nombre_sede, s.ciudad, s.direccion, s.telefono_sede, s.url_maps,
-                               COALESCE(i.nombre_institucion, u.nombre_c_usu, 'Institución') AS nombre_institucion,
+                               COALESCE(i.nombre_institucion, u.nombre, 'Institución') AS nombre_institucion,
                                COALESCE(i.tipo_institucion, '') AS tipo_institucion,
                                COALESCE(i.verificado, 0) AS inst_verificada
                         FROM carreras c

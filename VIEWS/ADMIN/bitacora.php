@@ -59,7 +59,7 @@ $diff = function (?string $a, ?string $d) {
         <?php foreach ($filas as $r): ?>
             <tr>
                 <td class="muted" style="white-space:nowrap"><?= adm_h($r['fecha']) ?></td>
-                <td><?= adm_h($r['nombre'] ?? '—') ?><br><span class="muted"><?= adm_h($r['CI_usu'] ?? '') ?><?= $r['rol'] ? ' · ' . adm_h($r['rol']) : '' ?></span></td>
+                <td><?= adm_h($r['nombre_completo'] ?? $r['nombre'] ?? '—') ?><br><span class="muted"><?= adm_h($r['CI_usu'] ?? '') ?><?= $r['rol'] ? ' · ' . adm_h($r['rol']) : '' ?></span></td>
                 <td><span class="badge <?= $color($r['accion']) ?>"><?= adm_h($r['accion']) ?></span></td>
                 <td><?= adm_h(trim(($r['entidad'] ?? '') . ' ' . ($r['entidad_id'] ?? ''))) ?: '—' ?></td>
                 <td><?= adm_h($r['detalle'] ?? '') ?><?= $diff($r['datos_antes'], $r['datos_despues']) ?></td>

@@ -533,6 +533,19 @@ switch ($route) {
         (new AdminController())->estadisticas();
         break;
 
+    case 'admin/moderar':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->moderar();
+        break;
+
+    case 'admin/resolver-apelacion':
+    case 'admin/resolver_apelacion':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/AdminController.php';
+        (new AdminController())->resolverApelacion();
+        break;
+
     case 'admin/reportes/excel':
         require_once __DIR__ . '/../config/sisvo_conexion.php';
         require_once __DIR__ . '/../APP/Controllers/AdminController.php';
@@ -549,6 +562,21 @@ switch ($route) {
         require_once __DIR__ . '/../config/sisvo_conexion.php';
         require_once __DIR__ . '/../APP/Controllers/AdminController.php';
         (new AdminController())->actualizarEstadoReporte();
+        break;
+
+    // --- SUSPENSIÓN DE CUENTAS ---
+    case 'cuenta-suspendida':
+    case 'cuenta_suspendida':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/SuspensionController.php';
+        (new SuspensionController())->index();
+        break;
+
+    case 'enviar-apelacion':
+    case 'enviar_apelacion':
+        require_once __DIR__ . '/../config/sisvo_conexion.php';
+        require_once __DIR__ . '/../APP/Controllers/SuspensionController.php';
+        (new SuspensionController())->enviarApelacion();
         break;
 
     // --- PROTECCIÓN DE RECURSOS Y RUTAS NO ENCONTRADAS ---
