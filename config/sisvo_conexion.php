@@ -1,8 +1,7 @@
 <?php
-// CONFIG/sisvo_conexion.php
 
 $host = 'localhost';
-$dbname = 'sisvo'; // Nombre exacto de tu base de datos en el SQL
+$dbname = 'sisvo'; 
 $username = 'root';
 $password = '';
 
