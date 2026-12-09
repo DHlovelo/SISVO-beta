@@ -143,7 +143,10 @@ class PanelInstitucionController
             if (!empty($titulo) && !empty($categoria) && !empty($fechaCierre)) {
                 $stmt = $pdo->prepare("INSERT INTO convocatorias (CI_usu, titulo, categoria, descripcion, fecha_cierre) VALUES (?, ?, ?, ?, ?)");
                 $stmt->execute([$ciUsu, $titulo, $categoria, $descripcion, $fechaCierre]);
-                
+
+                require_once __DIR__ . '/../HELPERS/notificador.php';
+                notificarNuevaPublicacion($pdo, 'convocatoria', $ciUsu, $titulo, $descripcion, $fechaCierre);
+
                 header("Location: /SISVOX/institucion/convocatorias?exito=creado");
                 exit();
             } else {
@@ -187,7 +190,11 @@ class PanelInstitucionController
             if (!empty($titulo) && !empty($fechaCierre)) {
                 $stmt = $pdo->prepare("INSERT INTO becas (CI_usu, titulo, descripcion, requisitos, fecha_cierre) VALUES (?, ?, ?, ?, ?)");
                 $stmt->execute([$ciUsu, $titulo, $descripcion, $requisitos, $fechaCierre]);
-                
+
+                require_once __DIR__ . '/../HELPERS/notificador.php';
+                $detalleBeca = trim($descripcion . ($requisitos !== '' ? "\n\nRequisitos: {$requisitos}" : ''));
+                notificarNuevaPublicacion($pdo, 'beca', $ciUsu, $titulo, $detalleBeca, $fechaCierre);
+
                 header("Location: /SISVOX/institucion/becas?exito=creado");
                 exit();
             } else {
@@ -287,6 +294,10 @@ class PanelInstitucionController
             $stmt = $pdo->prepare("INSERT INTO sedes (CI_usu, nombre_sede, ciudad, direccion, telefono_sede, url_maps) VALUES (?, ?, ?, ?, ?, ?)");
             $stmt->execute([$ci_usu, $nombre_sede, $ciudad, $direccion, $telefono_sede, $url_maps]);
 
+            require_once __DIR__ . '/../HELPERS/notificador.php';
+            $detalleSede = trim("Ciudad: {$ciudad}\nDirección: {$direccion}" . ($telefono_sede !== '' ? "\nTeléfono: {$telefono_sede}" : ''));
+            notificarNuevaPublicacion($pdo, 'sede', (string)$ci_usu, $nombre_sede, $detalleSede);
+
             header('Location: /SISVOX/institucion/sedes?exito=creado');
             exit;
         } catch (Exception $e) {
@@ -360,6 +371,10 @@ class PanelInstitucionController
             $pdo = $this->obtenerConexion();
             $stmt = $pdo->prepare("INSERT INTO carreras (CI_usu, id_sede, nombre_carrera, nivel, duracion, descripcion) VALUES (?, ?, ?, ?, ?, ?)");
             $stmt->execute([$ci_usu, $id_sede, $nombre_carrera, $nivel, $duracion, $descripcion]);
+
+            require_once __DIR__ . '/../HELPERS/notificador.php';
+            $detalleCarrera = trim(($nivel !== '' ? "Nivel: {$nivel}" : '') . ($duracion !== '' ? " · Duración: {$duracion}" : '') . ($descripcion !== '' ? "\n{$descripcion}" : ''));
+            notificarNuevaPublicacion($pdo, 'carrera', (string)$ci_usu, $nombre_carrera, $detalleCarrera);
 
             header("Location: /SISVOX/institucion/carreras?exito=creado");
             exit;
@@ -565,6 +580,9 @@ class PanelInstitucionController
         $pdo = $this->obtenerConexion();
         $stmt = $pdo->prepare("INSERT INTO institucion_anuncios (CI_usu, titulo, descripcion, imagen) VALUES (?, ?, ?, ?)");
         $stmt->execute([$ciUsu, $titulo, $descripcion, $imagenPath]);
+
+        require_once __DIR__ . '/../HELPERS/notificador.php';
+        notificarNuevaPublicacion($pdo, 'anuncio', $ciUsu, $titulo, $descripcion);
 
         header("Location: /SISVOX/institucion/cuenta?exito=anuncio_creado");
         exit;

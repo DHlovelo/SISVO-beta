@@ -264,7 +264,6 @@ $jsonSafe = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
             <table>
                 <thead>
                     <tr>
-                        <th>#</th>
                         <th>Fecha</th>
                         <th>Tipo</th>
                         <th>Usuario / Correo</th>
@@ -279,7 +278,6 @@ $jsonSafe = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
                         $estCls = $est === 'Resuelto' ? 'green' : ($est === 'En Revisión' ? 'blue' : 'amber');
                     ?>
                     <tr>
-                        <td><?= (int) $rep['id_reporte'] ?></td>
                         <td class="muted" style="white-space:nowrap;"><?= adm_h($rep['fecha_envio']) ?></td>
                         <td><span class="badge blue"><?= adm_h($rep['tipo_reporte']) ?></span></td>
                         <td>

@@ -141,6 +141,11 @@ if ($route === 'api/chatbot/reporte') {
 
 require_once __DIR__ . '/../config/sisvo_conexion.php';
 
+if (!$esRutaApi && $requestMethod === 'GET' && isset($pdo) && $pdo instanceof PDO) {
+    require_once __DIR__ . '/../APP/HELPERS/notificador.php';
+    sisvo_disparar_caducidad_automatica($pdo);
+}
+
 if ($route === 'registro_instituciones' || $route === 'registro_institucion' || $route === 'registro-institucion' || $route === 'institucion/registro') {
     $rutaMin = __DIR__ . '/../views/auth/registro_instituciones.php';
     $rutaMay = __DIR__ . '/../VIEWS/auth/registro_instituciones.php';

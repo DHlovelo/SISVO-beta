@@ -56,7 +56,7 @@ class AdminController
             'orden'     => 'b.activo DESC, b.created_at DESC',
             'creable'   => true,
             'eliminable' => true,
-            'columnas'  => ['id' => '#', 'titulo' => 'Título', 'nombre_institucion' => 'Institución', 'fecha_cierre' => 'Cierre', 'activo' => 'Estado'],
+            'columnas'  => ['titulo' => 'Título', 'nombre_institucion' => 'Institución', 'fecha_cierre' => 'Cierre', 'activo' => 'Estado'],
             'campos'    => [
                 'titulo'       => ['label' => 'Título',       'tipo' => 'text',     'req' => true,  'max' => 200],
                 'descripcion'  => ['label' => 'Descripción',  'tipo' => 'textarea', 'req' => false, 'max' => 5000],
@@ -78,7 +78,7 @@ class AdminController
             'orden'     => 'c.activo DESC, c.created_at DESC',
             'creable'   => true,
             'eliminable' => true,
-            'columnas'  => ['id' => '#', 'titulo' => 'Título', 'categoria' => 'Categoría', 'nombre_institucion' => 'Institución', 'fecha_cierre' => 'Cierre', 'activo' => 'Estado'],
+            'columnas'  => ['titulo' => 'Título', 'categoria' => 'Categoría', 'nombre_institucion' => 'Institución', 'fecha_cierre' => 'Cierre', 'activo' => 'Estado'],
             'campos'    => [
                 'titulo'       => ['label' => 'Título',    'tipo' => 'text',     'req' => true,  'max' => 200],
                 'categoria'    => ['label' => 'Categoría', 'tipo' => 'text',     'req' => true,  'max' => 100],
@@ -100,7 +100,7 @@ class AdminController
             'orden'     => 'a.activo DESC, a.fecha DESC',
             'creable'   => true,
             'eliminable' => true,
-            'columnas'  => ['id' => '#', 'titulo' => 'Título', 'nombre_institucion' => 'Institución', 'fecha' => 'Fecha', 'activo' => 'Estado'],
+            'columnas'  => ['titulo' => 'Título', 'nombre_institucion' => 'Institución', 'fecha' => 'Fecha', 'activo' => 'Estado'],
             'campos'    => [
                 'titulo'      => ['label' => 'Título',      'tipo' => 'text',     'req' => true,  'max' => 200],
                 'descripcion' => ['label' => 'Descripción', 'tipo' => 'textarea', 'req' => false, 'max' => 5000],
@@ -120,7 +120,7 @@ class AdminController
             'orden'     => 'i.activo DESC, i.verificado ASC, i.nombre_institucion ASC',
             'creable'   => true,
             'eliminable' => true,
-            'columnas'  => ['id' => '#', 'nombre_institucion' => 'Nombre', 'tipo_institucion' => 'Tipo', 'nit' => 'NIT', 'telefono' => 'Teléfono', 'verificado' => 'Verificación', 'activo' => 'Estado'],
+            'columnas'  => ['nombre_institucion' => 'Nombre', 'tipo_institucion' => 'Tipo', 'nit' => 'NIT', 'telefono' => 'Teléfono', 'verificado' => 'Verificación', 'activo' => 'Estado'],
             'campos'    => [
                 'nombre_institucion' => ['label' => 'Nombre', 'tipo' => 'text', 'req' => true,  'max' => 150],
                 'tipo_institucion'   => ['label' => 'Tipo de institución', 'tipo' => 'select', 'req' => true,
@@ -151,7 +151,7 @@ class AdminController
             'buscar'    => ['d.nombre', 'd.sigla', 'd.sedes'],
             'orden'     => "d.activo DESC, d.categoria ASC, (d.tipo = 'Pública') DESC, (d.tipo = 'Privada') DESC, d.nombre ASC",
             'eliminable' => true,
-            'columnas'  => ['id' => '#', 'sigla' => 'Sigla', 'nombre' => 'Nombre', 'tipo' => 'Tipo', 'categoria' => 'Categoría', 'telefono' => 'Teléfono', 'activo' => 'Estado'],
+            'columnas'  => ['sigla' => 'Sigla', 'nombre' => 'Nombre', 'tipo' => 'Tipo', 'categoria' => 'Categoría', 'telefono' => 'Teléfono', 'activo' => 'Estado'],
             'campos'    => [
                 'categoria'     => ['label' => 'Categoría', 'tipo' => 'select', 'req' => true,
                                     'opciones' => ['universidad' => 'Universidad', 'instituto' => 'Instituto']],
@@ -709,6 +709,9 @@ class AdminController
                 $nuevoId = (string) $this->pdo->lastInsertId();
                 bitacora_registrar('crear', 'becas', $nuevoId, null, $datos, 'Beca creada por administrador para ' . $instRow['nombre_institucion'], $this->admin);
                 $this->pdo->commit();
+                require_once __DIR__ . '/../HELPERS/notificador.php';
+                $detalleBeca = trim($datos['descripcion'] . ($datos['requisitos'] !== '' ? "\n\nRequisitos: {$datos['requisitos']}" : ''));
+                notificarNuevaPublicacion($this->pdo, 'beca', $ciInst, $datos['titulo'], $detalleBeca, $datos['fecha_cierre']);
             } catch (Throwable $ex) {
                 if ($this->pdo->inTransaction()) $this->pdo->rollBack();
                 error_log('[admin crear beca] ' . $ex->getMessage());
@@ -747,6 +750,8 @@ class AdminController
                 $nuevoId = (string) $this->pdo->lastInsertId();
                 bitacora_registrar('crear', 'convocatorias', $nuevoId, null, $datos, 'Convocatoria creada por administrador para ' . $instRow['nombre_institucion'], $this->admin);
                 $this->pdo->commit();
+                require_once __DIR__ . '/../HELPERS/notificador.php';
+                notificarNuevaPublicacion($this->pdo, 'convocatoria', $ciInst, $datos['titulo'], $datos['descripcion'], $datos['fecha_cierre']);
             } catch (Throwable $ex) {
                 if ($this->pdo->inTransaction()) $this->pdo->rollBack();
                 error_log('[admin crear convocatoria] ' . $ex->getMessage());
@@ -786,6 +791,8 @@ class AdminController
                 $nuevoId = (string) $this->pdo->lastInsertId();
                 bitacora_registrar('crear', 'anuncios', $nuevoId, null, $datos, 'Publicación creada por administrador para ' . $instRow['nombre_institucion'], $this->admin);
                 $this->pdo->commit();
+                require_once __DIR__ . '/../HELPERS/notificador.php';
+                notificarNuevaPublicacion($this->pdo, 'anuncio', $ciInst, $datos['titulo'], $datos['descripcion']);
             } catch (Throwable $ex) {
                 if ($this->pdo->inTransaction()) $this->pdo->rollBack();
                 error_log('[admin crear anuncio] ' . $ex->getMessage());
