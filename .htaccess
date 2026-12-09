@@ -19,6 +19,9 @@
     RewriteCond %{DOCUMENT_ROOT}/SISVOX/PUBLIC/IMGS/$1 -f
     RewriteRule ^imgs/(.*)$ PUBLIC/IMGS/$1 [L,NC]
 
+    RewriteCond %{DOCUMENT_ROOT}/SISVOX/PUBLIC/UPLOADS/$1 -f
+    RewriteRule ^uploads/(.*)$ PUBLIC/UPLOADS/$1 [L,NC]
+
     RewriteCond %{DOCUMENT_ROOT}/SISVOX/PUBLIC/chatbot/$1 -f
     RewriteRule ^assets/chatbot/(.*)$ PUBLIC/chatbot/$1 [L,NC]
 

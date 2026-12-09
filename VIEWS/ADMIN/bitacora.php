@@ -5,9 +5,9 @@ require __DIR__ . '/_header.php';
 
 $color = function (string $a): string {
     if (in_array($a, ['login_fallido', 'acceso_denegado', 'csrf_invalido', 'login_bloqueado'], true)) return 'red';
-    if ($a === 'eliminar') return 'amber';
+    if (in_array($a, ['eliminar', 'desactivar'], true)) return 'amber';
     if ($a === 'editar') return 'blue';
-    if ($a === 'login_ok') return 'green';
+    if (in_array($a, ['login_ok', 'crear', 'activar'], true)) return 'green';
     return '';
 };
 $qs = fn(array $extra) => http_build_query(array_filter(array_merge($filtros, $extra), fn($v) => $v !== '' && $v !== null));
@@ -26,8 +26,17 @@ $diff = function (?string $a, ?string $d) {
     return $h . '</tbody></table></details>';
 };
 ?>
-<h1>Bitácora</h1>
-<p class="sub">Registro de inicios de sesión y de todo lo que se edita o elimina desde este panel. Solo se puede consultar y exportar.</p>
+<div class="page-head">
+    <div>
+        <h1>Bitácora del sistema</h1>
+        <p class="sub">Registro de inicios de sesión y de todo lo que se crea, edita, desactiva o reactiva desde este panel. Solo se puede consultar y exportar.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn sec" href="<?= $baseAdm ?>/admin/bitacora/csv<?= $qsCsv ? '?' . $qsCsv : '' ?>">📥 Exportar CSV</a>
+        <a class="btn sec" href="<?= $baseAdm ?>/admin/reportes/excel?modulo=bitacora">📊 Excel</a>
+        <a class="btn sec" href="<?= $baseAdm ?>/admin/estadisticas#moduloReporte">📄 PDF</a>
+    </div>
+</div>
 
 <form method="get" action="<?= $baseAdm ?>/admin/bitacora" class="card toolbar">
     <div class="form-group"><label>Desde</label><input class="form-control" type="date" name="desde" value="<?= adm_h($filtros['desde']) ?>"></div>
@@ -43,9 +52,6 @@ $diff = function (?string $a, ?string $d) {
     <div class="form-group"><label>Buscar (usuario, CI, detalle)</label><input class="form-control" type="search" name="q" value="<?= adm_h($filtros['q']) ?>"></div>
     <button class="btn" type="submit">Filtrar</button>
     <a class="btn sec" href="<?= $baseAdm ?>/admin/bitacora">Limpiar</a>
-    <a class="btn sec" href="<?= $baseAdm ?>/admin/bitacora/csv<?= $qsCsv ? '?' . $qsCsv : '' ?>">Exportar CSV</a>
-    <a class="btn sec" href="<?= $baseAdm ?>/admin/reportes/excel?modulo=bitacora">📊 Excel</a>
-    <a class="btn sec" href="<?= $baseAdm ?>/admin/estadisticas#moduloReporte">📄 PDF</a>
 </form>
 
 <div class="card">

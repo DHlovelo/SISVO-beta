@@ -40,6 +40,7 @@ class InstitucionController {
                     COALESCE(i.tipo_institucion, 'universidad_privada') AS tipo_institucion
                 FROM instituciones i 
                 LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu 
+                WHERE i.activo = 1
                 ORDER BY i.nombre_institucion ASC");
             $instituciones = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
@@ -111,6 +112,7 @@ class InstitucionController {
                 FROM institucion_anuncios a
                 LEFT JOIN instituciones i ON a.CI_usu = i.CI_usu
                 LEFT JOIN nuevo_usu u ON a.CI_usu = u.CI_usu
+                WHERE a.activo = 1 AND (i.activo IS NULL OR i.activo = 1)
                 ORDER BY a.fecha DESC");
             $publicaciones = $stmtPub->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
@@ -168,11 +170,11 @@ class InstitucionController {
 
         $institucion = null;
         if (!empty($ci)) {
-            $stmt = $pdo->prepare("SELECT i.*, u.correo, u.nombre AS nombre_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.CI_usu = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT i.*, u.correo, u.nombre AS nombre_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.CI_usu = ? AND i.activo = 1 LIMIT 1");
             $stmt->execute([$ci]);
             $institucion = $stmt->fetch(PDO::FETCH_ASSOC);
         } elseif ($id > 0) {
-            $stmt = $pdo->prepare("SELECT i.*, u.correo, u.nombre AS nombre_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.id = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT i.*, u.correo, u.nombre AS nombre_usu FROM instituciones i LEFT JOIN nuevo_usu u ON i.CI_usu = u.CI_usu WHERE i.id = ? AND i.activo = 1 LIMIT 1");
             $stmt->execute([$id]);
             $institucion = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($institucion) {
@@ -204,7 +206,7 @@ class InstitucionController {
         $anuncios = [];
         if (!empty($ci)) {
             try {
-                $stmtAnuncios = $pdo->prepare("SELECT * FROM institucion_anuncios WHERE CI_usu = ? ORDER BY fecha DESC");
+                $stmtAnuncios = $pdo->prepare("SELECT * FROM institucion_anuncios WHERE CI_usu = ? AND activo = 1 ORDER BY fecha DESC");
                 $stmtAnuncios->execute([$ci]);
                 $anuncios = $stmtAnuncios->fetchAll(PDO::FETCH_ASSOC);
             } catch (Exception $e) {
@@ -231,7 +233,7 @@ class InstitucionController {
                 $stmtCarreras = $pdo->prepare("SELECT c.*, s.nombre_sede, s.ciudad 
                     FROM carreras c 
                     LEFT JOIN sedes s ON c.id_sede = s.id_sede 
-                    WHERE c.CI_usu = ? 
+                    WHERE c.CI_usu = ? AND c.activo = 1 
                     ORDER BY c.nombre_carrera ASC");
                 $stmtCarreras->execute([$ci]);
                 $carreras = $stmtCarreras->fetchAll(PDO::FETCH_ASSOC);

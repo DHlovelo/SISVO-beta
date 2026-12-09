@@ -77,7 +77,7 @@ async function processUserInput() {
             throw new Error(data.message || 'No fue posible procesar tu consulta.');
         }
         const reply = String(data.reply || '').trim();
-        if (!reply) throw new Error('n8n devolvió una respuesta vacía.');
+        if (!reply) throw new Error('El asistente devolvió una respuesta vacía.');
         const robotBubbleText = document.getElementById('robot-bubble-text');
         if (robotBubbleText) robotBubbleText.textContent = reply;
         appendMessage(reply, 'bot');
@@ -87,8 +87,8 @@ async function processUserInput() {
     } catch (error) {
         if (generation !== chatGeneration) return;
         const message = error.name === 'AbortError'
-            ? 'La consulta tardó demasiado. Verifica que n8n esté iniciado e inténtalo de nuevo.'
-            : (error.message || 'No se pudo conectar con n8n.');
+            ? 'La consulta tardó demasiado. Inténtalo de nuevo.'
+            : (error.message || 'No se pudo conectar con el asistente.');
         appendMessage(message, 'bot');
         const robotBubbleText = document.getElementById('robot-bubble-text');
         if (robotBubbleText) robotBubbleText.textContent = 'No pude conectarme al motor de respuestas.';
@@ -111,36 +111,6 @@ function sendQuickMessage(text) {
     if (modal) modal.classList.remove('hidden');
     if (input) input.value = text;
     processUserInput();
-}
-
-function setupVoiceButton() {
-    const voiceButton = document.getElementById('voice-btn');
-    if (!voiceButton) return;
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        voiceButton.title = 'Reconocimiento de voz no disponible en este navegador';
-        voiceButton.addEventListener('click', () => appendMessage('Tu navegador no admite el reconocimiento de voz. Puedes escribir tu pregunta.', 'bot'));
-        return;
-    }
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'es-BO';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    voiceButton.addEventListener('click', () => {
-        if (chatBusy) return;
-        try { recognition.start(); } catch (_) { /* Podría estar escuchando */ }
-    });
-    recognition.addEventListener('start', () => voiceButton.classList.add('voice-listening'));
-    recognition.addEventListener('end', () => voiceButton.classList.remove('voice-listening'));
-    recognition.addEventListener('result', event => {
-        const text = event.results[0][0].transcript;
-        const input = document.getElementById('user-input');
-        if (input) input.value = text;
-        processUserInput();
-    });
-    recognition.addEventListener('error', () => {
-        appendMessage('No pude reconocer el audio. Revisa el permiso del micrófono o escribe tu pregunta.', 'bot');
-    });
 }
 
 async function submitMaintenanceReport(event) {
@@ -270,6 +240,4 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') closeMaintenanceModal();
     });
-
-    setupVoiceButton();
 });

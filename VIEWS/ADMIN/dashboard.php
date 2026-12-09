@@ -5,17 +5,27 @@ require __DIR__ . '/_header.php';
 
 $colorAccion = function (string $a): string {
     if (in_array($a, ['login_fallido', 'acceso_denegado', 'csrf_invalido', 'login_bloqueado'], true)) return 'red';
-    if ($a === 'eliminar') return 'amber';
+    if (in_array($a, ['eliminar', 'desactivar'], true)) return 'amber';
     if ($a === 'editar') return 'blue';
-    if ($a === 'login_ok') return 'green';
+    if (in_array($a, ['login_ok', 'crear', 'activar'], true)) return 'green';
     return '';
 };
 ?>
-<h1>Panel de administración</h1>
-<p class="sub">Gestiona usuarios, universidades, instituciones, becas, convocatorias, estadísticas y reportes oficiales.</p>
+<div class="page-head">
+    <div>
+        <h1>Panel de administración</h1>
+        <p class="sub">Gestiona usuarios, universidades, instituciones, becas, convocatorias, publicaciones y reportes oficiales.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn ok" href="<?= $baseAdm ?>/admin/crear?e=instituciones">+ Nueva Institución</a>
+        <a class="btn" href="<?= $baseAdm ?>/admin/crear?e=becas">+ Nueva Beca</a>
+        <a class="btn" href="<?= $baseAdm ?>/admin/crear?e=convocatorias">+ Nueva Convocatoria</a>
+        <a class="btn" href="<?= $baseAdm ?>/admin/crear?e=anuncios">+ Nueva Publicación</a>
+    </div>
+</div>
 
 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;">
-    <a class="btn" href="<?= $baseAdm ?>/admin/estadisticas">📊 Estadísticas y Gráficas</a>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/estadisticas">📊 Estadísticas y Gráficas</a>
     <a class="btn sec" href="<?= $baseAdm ?>/admin/reportes/excel?modulo=resumen">📥 Resumen Excel</a>
     <a class="btn sec" href="<?= $baseAdm ?>/admin/estadisticas#moduloReporte">📄 Reportes PDF</a>
 </div>
@@ -29,11 +39,13 @@ $colorAccion = function (string $a): string {
 <?php endif; ?>
 
 <div class="stats">
-    <a class="stat" href="<?= $baseAdm ?>/admin/usuarios"><b><?= $stats['usuarios'] ?></b><span>Usuarios registrados</span></a>
-    <a class="stat" href="<?= $baseAdm ?>/admin/directorio"><b><?= $stats['directorio'] ?></b><span>Universidades en el directorio</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/usuarios"><b><?= $stats['usuarios'] ?></b><span>Usuarios activos</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/instituciones"><b><?= $stats['instituciones'] ?? 0 ?></b><span>Instituciones activas</span></a>
     <a class="stat" href="<?= $baseAdm ?>/admin/instituciones"><b class="<?= $stats['inst_pendientes'] ? 'warn' : '' ?>"><?= $stats['inst_pendientes'] ?></b><span>Instituciones por verificar</span></a>
-    <a class="stat" href="<?= $baseAdm ?>/admin/becas"><b><?= $stats['becas'] ?></b><span>Becas publicadas</span></a>
-    <a class="stat" href="<?= $baseAdm ?>/admin/convocatorias"><b><?= $stats['convocatorias'] ?></b><span>Convocatorias publicadas</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/becas"><b><?= $stats['becas'] ?></b><span>Becas activas</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/convocatorias"><b><?= $stats['convocatorias'] ?></b><span>Convocatorias activas</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/anuncios"><b><?= $stats['anuncios'] ?? 0 ?></b><span>Publicaciones activas</span></a>
+    <a class="stat" href="<?= $baseAdm ?>/admin/directorio"><b><?= $stats['directorio'] ?></b><span>Universidades en directorio</span></a>
     <a class="stat <?= $fallidos24h >= 5 ? 'danger' : '' ?>" href="<?= $baseAdm ?>/admin/bitacora?accion=login_fallido"><b><?= $fallidos24h ?></b><span>Inicios de sesión fallidos (24 h)</span></a>
 </div>
 

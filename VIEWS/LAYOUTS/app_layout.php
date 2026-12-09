@@ -66,17 +66,13 @@ $route = $_GET['route'] ?? 'home';
             gap: 10px;
             flex-shrink: 0;
         }
-        .logo-mark {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--brand-gradient);
-            color: #ffffff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 17px;
-            box-shadow: 0 6px 16px var(--primary-glow);
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            object-fit: cover;
+            display: block;
+            box-shadow: 0 4px 14px var(--primary-glow);
         }
         .logo span {
             background: var(--brand-gradient);
@@ -144,8 +140,10 @@ $route = $_GET['route'] ?? 'home';
             flex: 1;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            padding: 42px 20px 70px;
+            justify-content: flex-start;
+            align-items: stretch;
+            width: 100%;
+            padding: 32px 28px 70px;
         }
 
         /* Hero Section */
@@ -417,7 +415,7 @@ $route = $_GET['route'] ?? 'home';
     <header class="navbar-wrap">
         <div class="navbar">
             <a href="/SISVOX/home" class="logo">
-                <span class="logo-mark">🎓</span>
+                <img src="/SISVOX/imgs/logo_sisvo.jpg" alt="SISVO" class="logo-img">
                 <span>SIS<span>VO</span></span>
             </a>
 
@@ -534,7 +532,7 @@ $route = $_GET['route'] ?? 'home';
                 require_once __DIR__ . '/../BECAS/index.php';
             ?>
         <?php else: ?>
-            <div style="max-width: 1200px; margin: 0 auto; width: 100%; padding: 0 20px;">
+            <div style="max-width: 1400px; margin: 0 auto; width: 100%; padding: 0 12px;">
                 <?php
                     $viewPath = '';
 

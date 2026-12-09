@@ -457,7 +457,8 @@ body {
     letter-spacing: 0.2px;
 }
 
-.input-group input {
+.input-group input,
+.input-group select {
     width: 100%;
     padding: 13px 16px;
     border: 1.5px solid var(--input-border);
@@ -466,21 +467,53 @@ body {
     background-color: var(--input-bg);
     color: var(--text);
     font-size: 14.5px;
+    font-family: inherit;
     transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.input-group select {
+    cursor: pointer;
+}
+
+.input-group select option {
+    background-color: var(--bg);
+    color: var(--text);
 }
 
 .input-group input::placeholder {
     color: var(--placeholder);
 }
 
-.input-group input:hover {
+.input-group input:hover,
+.input-group select:hover {
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-.input-group input:focus {
+.input-group input:focus,
+.input-group select:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
     background-color: var(--input-focus-bg);
+}
+
+/* Grupo compuesto para Cédula de Identidad con Extensión */
+.ci-group {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.ci-group input {
+    flex: 1;
+    min-width: 0;
+}
+
+.ci-group select {
+    width: 95px;
+    flex-shrink: 0;
+    text-align: center;
+    padding-left: 8px;
+    padding-right: 8px;
 }
 
 input[type="date"] {
@@ -493,7 +526,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* Variante de campos: solo línea inferior */
-:root[data-inputs="linea"] .input-group input {
+:root[data-inputs="linea"] .input-group input,
+:root[data-inputs="linea"] .input-group select {
     background-color: transparent;
     border-color: transparent;
     border-bottom-color: var(--input-border);
@@ -502,22 +536,26 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     padding-right: 2px;
 }
 
-:root[data-inputs="linea"] .input-group input:hover {
+:root[data-inputs="linea"] .input-group input:hover,
+:root[data-inputs="linea"] .input-group select:hover {
     border-bottom-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
-:root[data-inputs="linea"] .input-group input:focus {
+:root[data-inputs="linea"] .input-group input:focus,
+:root[data-inputs="linea"] .input-group select:focus {
     background-color: transparent;
     border-bottom-color: var(--accent);
     box-shadow: 0 8px 12px -10px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
 /* Variante de campos: contorno */
-:root[data-inputs="contorno"] .input-group input {
+:root[data-inputs="contorno"] .input-group input,
+:root[data-inputs="contorno"] .input-group select {
     background-color: transparent;
 }
 
-:root[data-inputs="contorno"] .input-group input:focus {
+:root[data-inputs="contorno"] .input-group input:focus,
+:root[data-inputs="contorno"] .input-group select:focus {
     background-color: transparent;
 }
 

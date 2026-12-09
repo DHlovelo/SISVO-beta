@@ -47,6 +47,14 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
             align-items: center;
             gap: 10px;
         }
+        .about-logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            object-fit: cover;
+            display: block;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
         .about-logo span {
             background: var(--brand-gradient);
             -webkit-background-clip: text;
@@ -148,7 +156,8 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
     <div class="about-wrap">
         <div class="about-topbar">
             <a href="/SISVOX/inicio_estudiante" class="about-logo">
-                🎓 SIS<span>VO</span>
+                <img src="/SISVOX/imgs/logo_sisvo.jpg" alt="SISVO" class="about-logo-img">
+                SIS<span>VO</span>
             </a>
             <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar a Modo Claro / Oscuro">
                 <span class="theme-icon">🌙</span>

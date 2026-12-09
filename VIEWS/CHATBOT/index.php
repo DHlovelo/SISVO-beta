@@ -192,24 +192,6 @@ if (session_status() === PHP_SESSION_NONE) {
             border-color: var(--primary-500);
             box-shadow: 0 0 0 3px var(--primary-glow);
         }
-        .sisvo-page-voice-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            border: 1px solid var(--border-subtle);
-            background: var(--bg-input);
-            color: #ef4444;
-            font-size: 17px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .sisvo-page-voice-btn.listening {
-            background: rgba(239, 68, 68, 0.16);
-            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
-        }
         .sisvo-page-send-btn {
             background: var(--brand-gradient);
             color: #ffffff;
@@ -275,9 +257,6 @@ if (session_status() === PHP_SESSION_NONE) {
         </div>
 
         <div class="sisvo-chat-input-bar">
-            <button type="button" id="page-voice-btn" class="sisvo-page-voice-btn" title="Usar micrófono">
-                <i class="bi bi-mic-fill"></i>
-            </button>
             <input type="text" id="page-user-input" placeholder="Escribe tu pregunta sobre vocación, carreras o instituciones..." maxlength="500" autocomplete="off">
             <button type="button" id="page-send-btn" class="sisvo-page-send-btn">Enviar &rarr;</button>
         </div>
@@ -302,7 +281,6 @@ if (session_status() === PHP_SESSION_NONE) {
     const inputEl = document.getElementById('page-user-input');
     const sendBtn = document.getElementById('page-send-btn');
     const clearBtn = document.getElementById('page-clear-btn');
-    const voiceBtn = document.getElementById('page-voice-btn');
     const statusDot = document.getElementById('page-status-dot');
     const statusText = document.getElementById('page-status-text');
 
@@ -373,7 +351,7 @@ if (session_status() === PHP_SESSION_NONE) {
             if (gen !== pageGen) return;
             typingRow.remove();
             const msg = err.name === 'AbortError'
-                ? 'La consulta tardó demasiado. Verifica que n8n esté iniciado e inténtalo de nuevo.'
+                ? 'La consulta tardó demasiado. Inténtalo de nuevo.'
                 : (err.message || 'No se pudo conectar con el asistente.');
             addBubble(msg, 'bot');
             setOnline(false);
@@ -409,26 +387,5 @@ if (session_status() === PHP_SESSION_NONE) {
         addBubble('¡Hola! Conversación reiniciada. ¿En qué puedo ayudarte hoy?', 'bot');
         inputEl.focus();
     });
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (voiceBtn) {
-        if (!SpeechRecognition) {
-            voiceBtn.title = 'Reconocimiento de voz no disponible en este navegador';
-            voiceBtn.addEventListener('click', () => addBubble('Tu navegador no admite el reconocimiento de voz. Puedes escribir tu pregunta.', 'bot'));
-        } else {
-            const rec = new SpeechRecognition();
-            rec.lang = 'es-BO';
-            rec.interimResults = false;
-            rec.maxAlternatives = 1;
-            voiceBtn.addEventListener('click', () => { if (!pageBusy) try { rec.start(); } catch (_) {} });
-            rec.addEventListener('start', () => voiceBtn.classList.add('listening'));
-            rec.addEventListener('end', () => voiceBtn.classList.remove('listening'));
-            rec.addEventListener('result', e => {
-                inputEl.value = e.results[0][0].transcript;
-                sendMessage();
-            });
-            rec.addEventListener('error', () => addBubble('No pude reconocer el audio. Revisa el permiso del micrófono o escribe tu pregunta.', 'bot'));
-        }
-    }
 })();
 </script>

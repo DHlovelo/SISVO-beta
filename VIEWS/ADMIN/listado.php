@@ -18,8 +18,15 @@ $badge = function (string $col, $valor): string {
 };
 $qs = fn(array $extra) => http_build_query(array_filter(array_merge(['e' => $e, 'q' => $q], $extra), fn($v) => $v !== '' && $v !== null));
 ?>
-<h1><?= adm_h($cfg['titulo']) ?></h1>
-<p class="sub"><?= $total ?> registro(s)<?= $q !== '' ? ' para «' . adm_h($q) . '»' : '' ?>. Los cambios quedan registrados en la bitácora.</p>
+<div class="page-head">
+    <div>
+        <h1><?= adm_h($cfg['titulo']) ?></h1>
+        <p class="sub"><?= $total ?> registro(s)<?= $q !== '' ? ' para «' . adm_h($q) . '»' : '' ?>. Los cambios y estados quedan registrados en la bitácora.</p>
+    </div>
+    <?php if (!empty($cfg['creable'])): ?>
+        <a class="btn ok" href="<?= $baseAdm ?>/admin/crear?e=<?= adm_h($e) ?>">+ Crear <?= adm_h($cfg['singular']) ?></a>
+    <?php endif; ?>
+</div>
 
 <form method="get" action="<?= $baseAdm ?>/admin/listado" class="toolbar">
     <input type="hidden" name="e" value="<?= adm_h($e) ?>">
@@ -41,8 +48,11 @@ $qs = fn(array $extra) => http_build_query(array_filter(array_merge(['e' => $e, 
         </tr></thead>
         <tbody>
         <?php foreach ($filas as $f): ?>
-            <?php $idFila = $f[$cfg['pk_col']]; ?>
-            <tr>
+            <?php
+            $idFila = $f[$cfg['pk_col']];
+            $estaActivoFila = (int) ($f['activo'] ?? 1) === 1;
+            ?>
+            <tr class="<?= !$estaActivoFila ? 'is-inactive' : '' ?>">
                 <?php foreach ($cfg['columnas'] as $col => $etq): ?>
                     <td>
                         <?php $cls = $badge($col, $f[$col] ?? ''); ?>
@@ -61,11 +71,16 @@ $qs = fn(array $extra) => http_build_query(array_filter(array_merge(['e' => $e, 
                         <a class="btn sm" href="<?= $baseAdm ?>/admin/editar?e=<?= adm_h($e) ?>&id=<?= urlencode((string) $idFila) ?>">Editar</a>
                     <?php endif; ?>
                     <?php if (!empty($cfg['eliminable'])): ?>
-                        <form method="post" action="<?= $baseAdm ?>/admin/eliminar" onsubmit="return confirm('¿Eliminar este registro? Esta acción no se puede deshacer.');">
+                        <form method="post" action="<?= $baseAdm ?>/admin/eliminar"
+                              onsubmit="return confirm('<?= $estaActivoFila ? '¿Desactivar este registro? Dejará de mostrarse al público, pero podrás reactivarlo después.' : '¿Reactivar este registro para que vuelva a estar visible?' ?>');">
                             <?= csrf_campo() ?>
                             <input type="hidden" name="e" value="<?= adm_h($e) ?>">
                             <input type="hidden" name="id" value="<?= adm_h($idFila) ?>">
-                            <button class="btn del sm" type="submit">Eliminar</button>
+                            <?php if ($estaActivoFila): ?>
+                                <button class="btn warn sm" type="submit">Desactivar</button>
+                            <?php else: ?>
+                                <button class="btn ok sm" type="submit">Reactivar</button>
+                            <?php endif; ?>
                         </form>
                     <?php endif; ?>
                 </div></td>

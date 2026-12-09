@@ -4,11 +4,16 @@ $navActivo = $e;
 require __DIR__ . '/_header.php';
 $idFila = $fila[$cfg['pk_col']];
 ?>
-<h1>Editar <?= adm_h($cfg['singular']) ?></h1>
-<p class="sub">
-    Registro <b><?= adm_h($idFila) ?></b><?php $nomFila = $fila['nombre_institucion'] ?? ($e === 'directorio' ? ($fila['nombre'] ?? '') : ''); ?><?= $nomFila !== '' && $e !== 'instituciones' ? ' · ' . adm_h($nomFila) : '' ?>.
-    Se guardará en la bitácora qué campos cambiaste, con su valor anterior y el nuevo.
-</p>
+<div class="page-head">
+    <div>
+        <h1>Editar <?= adm_h($cfg['singular']) ?></h1>
+        <p class="sub">
+            Registro <b><?= adm_h($idFila) ?></b><?php $nomFila = $fila['nombre_institucion'] ?? ($e === 'directorio' ? ($fila['nombre'] ?? '') : ''); ?><?= $nomFila !== '' && $e !== 'instituciones' ? ' · ' . adm_h($nomFila) : '' ?>.
+            Se guardará en la bitácora qué campos cambiaste, con su valor anterior y el nuevo.
+        </p>
+    </div>
+    <a class="btn sec" href="<?= $baseAdm ?>/admin/listado?e=<?= adm_h($e) ?>">&larr; Volver al listado</a>
+</div>
 
 <?php if (!empty($errores)): ?>
     <div class="alert error">Revisa los datos:<ul><?php foreach ($errores as $m): ?><li><?= adm_h($m) ?></li><?php endforeach; ?></ul></div>

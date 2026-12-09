@@ -106,6 +106,7 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; border-top: 1px solid var(--border-subtle); padding-top: 20px; gap: 12px; flex-wrap: wrap;">
                 <button id="btn-anterior" onclick="preguntaAnterior()" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 10px 22px; border-radius: 25px; font-weight: 600; cursor: pointer; font-size: 14px; transition: all 0.2s;" disabled>← Anterior</button>
                 <span id="auto-hint" style="color: var(--text-muted); font-size: 12.5px;">Al elegir una opción se avanzará automáticamente</span>
+                <button id="btn-finalizar" onclick="finalizarTest()" style="display: none; background: var(--btn-accent-bg); color: var(--btn-accent-text); border: none; padding: 10px 28px; border-radius: 25px; font-weight: 600; cursor: pointer; font-size: 14px; transition: all 0.2s; box-shadow: 0 4px 14px var(--primary-glow);">Finalizar test 🔒</button>
             </div>
         </div>
 
@@ -154,108 +155,8 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
         </div>
 
         <script>
-        const preguntasMBTI = [
-            // --- Dimensión E / I (21 preguntas) ---
-            { id: 1, dim: 'EI', texto: "Cuando vas a una fiesta o reunión social, ¿cómo te sientes al terminar?", opA: "Con mucha energía y ganas de seguir conversando", opB: "Agotado, con ganas de volver a casa a descansar", valA: "E", valB: "I" },
-            { id: 2, dim: 'EI', texto: "¿Cómo prefieres trabajar en un proyecto académico importante?", opA: "En equipo, intercambiando ideas en voz alta", opB: "De forma individual, concentrado en mi propio espacio", valA: "E", valB: "I" },
-            { id: 3, dim: 'EI', texto: "Al conocer personas nuevas, ¿qué sueles hacer?", opA: "Inicio la conversación con facilidad", opB: "Espero a que los demás se acerquen o hablen primero", valA: "E", valB: "I" },
-            { id: 4, dim: 'EI', texto: "¿Cómo procesas mejor tus ideas?", opA: "Hablando con otras personas mientras las ordeno", opB: "Pensándolas en silencio antes de expresarlas", valA: "E", valB: "I" },
-            { id: 5, dim: 'EI', texto: "En tu tiempo libre, ¿qué actividad recarga más tus baterías?", opA: "Salir con amigos o asistir a eventos", opB: "Leer, ver algo tranquilo o hacer una actividad a solas", valA: "E", valB: "I" },
-            { id: 6, dim: 'EI', texto: "¿Cómo describirías tu círculo de amistades?", opA: "Amplio, conozco y me llevo bien con mucha gente", opB: "Pequeño, prefiero pocos amigos pero muy cercanos", valA: "E", valB: "I" },
-            { id: 7, dim: 'EI', texto: "En una clase o debate, ¿con qué frecuencia participas?", opA: "Participo activamente casi desde el inicio", opB: "Prefiero escuchar primero y hablar solo si es necesario", valA: "E", valB: "I" },
-            { id: 8, dim: 'EI', texto: "Cuando suena el teléfono con un número desconocido o inesperado:", opA: "Contesto sin problema", opB: "Prefiero que escriban un mensaje antes de llamar", valA: "E", valB: "I" },
-            { id: 9, dim: 'EI', texto: "¿Te resulta fácil ser el centro de atención en un grupo?", opA: "Sí, me siento cómodo y natural", opB: "No, prefiero pasar desapercibido", valA: "E", valB: "I" },
-            { id: 10, dim: 'EI', texto: "Si tienes un fin de semana completamente libre:", opA: "Busco planes para salir y ver gente", opB: "Aprovecho para quedarme tranquilo en casa", valA: "E", valB: "I" },
-            { id: 11, dim: 'EI', texto: "¿Qué ambiente de estudio te ayuda a rendir mejor?", opA: "Un lugar con movimiento o acompañado de compañeros", opB: "Un espacio silencioso y sin interrupciones", valA: "E", valB: "I" },
-            { id: 12, dim: 'EI', texto: "Cuando tienes una buena noticia:", opA: "La cuento enseguida a varias personas", opB: "La comparto solo con una o dos personas de confianza", valA: "E", valB: "I" },
-            { id: 13, dim: 'EI', texto: "¿Cómo te perciben las personas que recién te conocen?", opA: "Abierto, expresivo y fácil de descifrar", opB: "Reservado, tranquilo y algo difícil de conocer al principio", valA: "E", valB: "I" },
-            { id: 14, dim: 'EI', texto: "En una actividad grupal nueva:", opA: "Me integro rápido y propongo dinámicas", opB: "Observo primero cómo funciona el grupo antes de actuar", valA: "E", valB: "I" },
-            { id: 15, dim: 'EI', texto: "¿Prefieres tener:", opA: "Muchas experiencias variadas aunque sean breves", opB: "Pocas experiencias pero vividas con profundidad", valA: "E", valB: "I" },
-            { id: 16, dim: 'EI', texto: "Después de pasar varios días en actividades con mucha gente:", opA: "Me siento motivado y activo", opB: "Necesito urgentemente un tiempo a solas", valA: "E", valB: "I" },
-            { id: 17, dim: 'EI', texto: "Al explicar un tema que dominas:", opA: "Prefiero exponerlo oralmente frente al grupo", opB: "Prefiero redactarlo o explicarlo uno a uno", valA: "E", valB: "I" },
-            { id: 18, dim: 'EI', texto: "En conversaciones cotidianas:", opA: "Suelo hablar más de lo que escucho", opB: "Suelo escuchar más de lo que hablo", valA: "E", valB: "I" },
-            { id: 19, dim: 'EI', texto: "Cuando enfrentas un problema difícil:", opA: "Busco comentarlo con alguien para encontrar salida", opB: "Lo analizo por mi cuenta hasta tener claridad", valA: "E", valB: "I" },
-            { id: 20, dim: 'EI', texto: "¿Qué prefieres en una carrera universitaria?", opA: "Trato constante con personas, clientes o equipos", opB: "Trabajo enfocado, técnico o de investigación personal", valA: "E", valB: "I" },
-            { id: 21, dim: 'EI', texto: "¿Sueles expresar tus opiniones de inmediato?", opA: "Sí, digo lo que pienso en el momento", opB: "No, prefiero madurar la idea antes de decirla", valA: "E", valB: "I" },
-
-            // --- Dimensión S / N (26 preguntas) ---
-            { id: 22, dim: 'SN', texto: "¿En qué confías más al analizar una situación?", opA: "En los hechos concretos y mi experiencia directa", opB: "En mi intuición y los patrones que percibo", valA: "S", valB: "N" },
-            { id: 23, dim: 'SN', texto: "¿Qué tipo de materias o tareas disfrutas más?", opA: "Las prácticas, con pasos claros y aplicación inmediata", opB: "Las teóricas, creativas o que invitan a imaginar posibilidades", valA: "S", valB: "N" },
-            { id: 24, dim: 'SN', texto: "Al leer instrucciones para armar o usar algo nuevo:", opA: "Las sigo paso a paso exactamente como indican", opB: "Las reviso por encima y pruebo intuitivamente", valA: "S", valB: "N" },
-            { id: 25, dim: 'SN', texto: "¿Qué te llama más la atención de una idea?", opA: "Si es realista, útil y funciona hoy", opB: "Si es original, innovadora y abre nuevas rutas", valA: "S", valB: "N" },
-            { id: 26, dim: 'SN', texto: "Cuando recuerdas un evento pasado, ¿qué recuerdas mejor?", opA: "Detalles exactos: qué se dijo, colores, fechas o lugares", opB: "La impresión general o el significado que tuvo para mí", valA: "S", valB: "N" },
-            { id: 27, dim: 'SN', texto: "¿Con cuál descripción te identificas más?", opA: "Realista y con los pies en la tierra", opB: "Imaginativo y visionario", valA: "S", valB: "N" },
-            { id: 28, dim: 'SN', texto: "Si escribes o cuentas una historia, prefieres:", opA: "Ir directo a los hechos en orden cronológico", opB: "Usar metáforas, analogías y explorar significados", valA: "S", valB: "N" },
-            { id: 29, dim: 'SN', texto: "¿Qué prefieres aprender primero sobre un tema?", opA: "Cómo se aplica en la vida real", opB: "El concepto global y por qué funciona así", valA: "S", valB: "N" },
-            { id: 30, dim: 'SN', texto: "¿Hacia dónde tiende más tu mente?", opA: "Al presente y a lo que ocurre ahora", opB: "Al futuro y a lo que podría llegar a ocurrir", valA: "S", valB: "N" },
-            { id: 31, dim: 'SN', texto: "Al resolver un problema:", opA: "Uso métodos comprobados que ya sé que funcionan", opB: "Busco inventar una forma nueva o diferente de resolverlo", valA: "S", valB: "N" },
-            { id: 32, dim: 'SN', texto: "¿Qué tipo de errores te molestan más en un trabajo?", opA: "Errores de datos, cifras o detalles concretos", opB: "Falta de coherencia conceptual o visión general", valA: "S", valB: "N" },
-            { id: 33, dim: 'SN', texto: "¿Prefieres trabajar con:", opA: "Hechos, cifras y resultados tangibles", opB: "Teorías, símbolos e ideas abstractas", valA: "S", valB: "N" },
-            { id: 34, dim: 'SN', texto: "Cuando escuchas una canción o ves una película:", opA: "Disfruto la historia literal, el ritmo y la producción", opB: "Busco mensajes ocultos, simbolismos e interpretaciones", valA: "S", valB: "N" },
-            { id: 35, dim: 'SN', texto: "¿Qué te parece más interesante?", opA: "Mejorar lo que ya existe para que sea más eficiente", opB: "Crear algo completamente nuevo desde cero", valA: "S", valB: "N" },
-            { id: 36, dim: 'SN', texto: "En clase, prefieres profesores que:", opA: "Den ejemplos claros, ejercicios prácticos y guías exactas", opB: "Fomenten el debate abierto y el pensamiento abstracto", valA: "S", valB: "N" },
-            { id: 37, dim: 'SN', texto: "¿Te consideras una persona:", opA: "Observadora de los detalles de tu entorno", opB: "Distraída porque suele estar perdida en sus pensamientos", valA: "S", valB: "N" },
-            { id: 38, dim: 'SN', texto: "¿Cuál cualidad valoras más?", opA: "El sentido común y la practicidad", opB: "La creatividad y la inventiva", valA: "S", valB: "N" },
-            { id: 39, dim: 'SN', texto: "Cuando compras algo importante:", opA: "Comparo especificaciones técnicas, precio y durabilidad", opB: "Me dejo llevar por el diseño, el concepto y cómo me proyecta", valA: "S", valB: "N" },
-            { id: 40, dim: 'SN', texto: "¿Cómo prefieres que te expliquen una tarea?", opA: "De forma literal, específica y sin ambigüedades", opB: "Con la idea general, dejándome libertad para interpretarla", valA: "S", valB: "N" },
-            { id: 41, dim: 'SN', texto: "¿Qué te aburre más rápido?", opA: "Las discusiones filosóficas sin conclusión práctica", opB: "Las tareas repetitivas y mecánicas de rutina", valA: "S", valB: "N" },
-            { id: 42, dim: 'SN', texto: "Al describir un lugar que visitaste:", opA: "Cuento exactamente cómo era, qué había y qué hice", opB: "Describo la atmósfera, lo que sentí y lo que me inspiró", valA: "S", valB: "N" },
-            { id: 43, dim: 'SN', texto: "Si tienes que elegir un proyecto:", opA: "Uno con resultados concretos y medibles a corto plazo", opB: "Uno experimental aunque su resultado sea incierto", valA: "S", valB: "N" },
-            { id: 44, dim: 'SN', texto: "¿Sueles notar rápidamente cuando alguien cambia algo pequeño en una habitación?", opA: "Sí, noto enseguida los cambios físicos o de detalle", opB: "Casi nunca, suelo fijarme poco en esos detalles", valA: "S", valB: "N" },
-            { id: 45, dim: 'SN', texto: "En tu forma de hablar:", opA: "Voy al grano con ejemplos reales", opB: "Salto de una idea a otra conectando conceptos", valA: "S", valB: "N" },
-            { id: 46, dim: 'SN', texto: "¿Qué palabra te representa mejor?", opA: "Preciso", opB: "Visionario", valA: "S", valB: "N" },
-            { id: 47, dim: 'SN', texto: "Cuando piensas en tu futura profesión:", opA: "Quiero dominar habilidades concretas y especializadas", opB: "Quiero explorar ideas nuevas y transformar paradigmas", valA: "S", valB: "N" },
-
-            // --- Dimensión T / F (24 preguntas) ---
-            { id: 48, dim: 'TF', texto: "Al tomar una decisión difícil, ¿qué pesa más?", opA: "La lógica objetiva y los pros y contras", opB: "Los valores personales y el impacto en las personas", valA: "T", valB: "F" },
-            { id: 49, dim: 'TF', texto: "¿Qué prefieres que reconozcan en ti?", opA: "Que eres justo, competente y racional", opB: "Que eres empático, cálido y comprensivo", valA: "T", valB: "F" },
-            { id: 50, dim: 'TF', texto: "Cuando un amigo te cuenta un problema:", opA: "Busco analizar la causa y darle soluciones prácticas", opB: "Lo escucho, valido sus emociones y le doy apoyo afectivo", valA: "T", valB: "F" },
-            { id: 51, dim: 'TF', texto: "En una discusión o desacuerdo:", opA: "Defiendo la verdad objetiva aunque incomode", opB: "Busco mantener la armonía y evitar herir susceptibilidades", valA: "T", valB: "F" },
-            { id: 52, dim: 'TF', texto: "¿Qué te convence más en un argumento?", opA: "Datos verificables y razonamiento lógico", opB: "Historias humanas y el beneficio emocional o social", valA: "T", valB: "F" },
-            { id: 53, dim: 'TF', texto: "Si debes evaluar el trabajo de un compañero:", opA: "Señalo con franqueza lo que está mal para mejorarlo", opB: "Cuido mucho cómo decirlo para no desanimarlo", valA: "T", valB: "F" },
-            { id: 54, dim: 'TF', texto: "¿Qué consideras peor defecto?", opA: "Ser irracional o dejarse llevar demasiado por las emociones", opB: "Ser frío, insensible o indiferente con los demás", valA: "T", valB: "F" },
-            { id: 55, dim: 'TF', texto: "Al trabajar en equipo, ¿qué priorizas?", opA: "Cumplir el objetivo con eficiencia técnica", opB: "Que todos se sientan cómodos, escuchados e integrados", valA: "T", valB: "F" },
-            { id: 56, dim: 'TF', texto: "Cuando ves una injusticia:", opA: "Analizo qué norma o principio lógico se rompió", opB: "Siento de inmediato compasión por quien la sufre", valA: "T", valB: "F" },
-            { id: 57, dim: 'TF', texto: "¿Cómo te describes frente a las críticas?", opA: "Las tomo de forma objetiva si tienen fundamento", opB: "Me afectan personalmente aunque intente disimularlo", valA: "T", valB: "F" },
-            { id: 58, dim: 'TF', texto: "¿Qué cualidad valoras más en un líder?", opA: "Firmeza, imparcialidad y claridad estratégica", opB: "Cercanía, empatía y capacidad de inspirar al equipo", valA: "T", valB: "F" },
-            { id: 59, dim: 'TF', texto: "Cuando debes elegir entre dos opciones igualmente buenas:", opA: "Uso un criterio numérico o de costo-beneficio", opB: "Sigo lo que siente mi corazón o lo que me ilusiona más", valA: "T", valB: "F" },
-            { id: 60, dim: 'TF', texto: "¿Qué te motiva más en una carrera?", opA: "Resolver problemas complejos y dominar sistemas", opB: "Ayudar directamente a las personas y mejorar vidas", valA: "T", valB: "F" },
-            { id: 61, dim: 'TF', texto: "En un debate académico:", opA: "Disfruto cuestionar ideas para encontrar fallas lógicas", opB: "Me incomoda el conflicto y prefiero encontrar puntos en común", valA: "T", valB: "F" },
-            { id: 62, dim: 'TF', texto: "¿Te resulta fácil decir 'no' cuando una petición no tiene sentido?", opA: "Sí, digo que no sin culpa si no es lógico", opB: "Me cuesta, porque temo decepcionar a la otra persona", valA: "T", valB: "F" },
-            { id: 63, dim: 'TF', texto: "¿Qué es más importante al aplicar una regla?", opA: "Que se aplique igual para todos sin excepciones", opB: "Considerar las circunstancias personales de cada caso", valA: "T", valB: "F" },
-            { id: 64, dim: 'TF', texto: "Cuando alguien llora frente a ti:", opA: "Intento calmar la situación y buscar una solución racional", opB: "Me conmuevo fácilmente y trato de consolarlo", valA: "T", valB: "F" },
-            { id: 65, dim: 'TF', texto: "¿Qué elogio te hace sentir mejor?", opA: "‘Qué inteligente y capaz eres’", opB: "‘Qué buena persona y qué atento eres’", valA: "T", valB: "F" },
-            { id: 66, dim: 'TF', texto: "Al elegir un grupo de trabajo:", opA: "Elijo a los más capaces aunque no seamos tan amigos", opB: "Elijo a quienes me generan confianza y buena relación", valA: "T", valB: "F" },
-            { id: 67, dim: 'TF', texto: "¿Cómo tomas la mayoría de tus decisiones diarias?", opA: "Con la cabeza fría", opB: "Guiado por mis sentimientos", valA: "T", valB: "F" },
-            { id: 68, dim: 'TF', texto: "Si una verdad duele:", opA: "Es mejor decirla clara y directamente", opB: "Es mejor suavizarla para proteger a la persona", valA: "T", valB: "F" },
-            { id: 69, dim: 'TF', texto: "¿Qué te genera más satisfacción?", opA: "Alcanzar una meta difícil con precisión", opB: "Saber que alguien está bien gracias a tu apoyo", valA: "T", valB: "F" },
-            { id: 70, dim: 'TF', texto: "Frente a una película dramática:", opA: "Analizo el guion, las actuaciones y la coherencia", opB: "Me involucro emocionalmente con los personajes", valA: "T", valB: "F" },
-            { id: 71, dim: 'TF', texto: "¿Cuál palabra te define mejor?", opA: "Objetivo", opB: "Compasivo", valA: "T", valB: "F" },
-
-            // --- Dimensión J / P (22 preguntas) ---
-            { id: 72, dim: 'JP', texto: "¿Cómo manejas tus tareas y plazos de entrega?", opA: "Empiezo con tiempo para terminar antes de la fecha límite", opB: "Trabajo mejor bajo presión cuando falta poco para entregar", valA: "J", valB: "P" },
-            { id: 73, dim: 'JP', texto: "Al planear un viaje o salida:", opA: "Hago un itinerario detallado de horarios y lugares", opB: "Prefiero improvisar y decidir sobre la marcha", valA: "J", valB: "P" },
-            { id: 74, dim: 'JP', texto: "¿Cómo suele estar tu escritorio o espacio de estudio?", opA: "Ordenado y con cada cosa en su lugar", opB: "Con cierto desorden creativo donde igual encuentro todo", valA: "J", valB: "P" },
-            { id: 75, dim: 'JP', texto: "Cuando tienes una lista de pendientes:", opA: "La sigo paso a paso y tacho cada punto completado", opB: "La uso solo como referencia y voy cambiando según el ánimo", valA: "J", valB: "P" },
-            { id: 76, dim: 'JP', texto: "¿Cómo te sientes cuando cambian tus planes a último minuto?", opA: "Me estresa o molesta porque ya me había organizado", opB: "Me adapto rápido, incluso me parece emocionante", valA: "J", valB: "P" },
-            { id: 77, dim: 'JP', texto: "Al tomar una decisión sobre un tema abierto:", opA: "Prefiero definirlo cuanto antes y cerrar el asunto", opB: "Prefiero dejar las opciones abiertas por si aparece algo mejor", valA: "J", valB: "P" },
-            { id: 78, dim: 'JP', texto: "¿Cómo prefieres trabajar?", opA: "Con metas claras, horarios fijos y estructura", opB: "Con flexibilidad, libertad de horarios y variedad", valA: "J", valB: "P" },
-            { id: 79, dim: 'JP', texto: "Antes de divertirte o descansar:", opA: "Necesito haber terminado primero mis obligaciones", opB: "Puedo descansar tranquilo y luego retomar lo pendiente", valA: "J", valB: "P" },
-            { id: 80, dim: 'JP', texto: "¿Qué te describe mejor respecto a la puntualidad?", opA: "Llego puntual o unos minutos antes", opB: "A veces se me pasa la hora y llego justo o tarde", valA: "J", valB: "P" },
-            { id: 81, dim: 'JP', texto: "Al iniciar varios proyectos a la vez:", opA: "Prefiero terminar uno completamente antes de pasar al otro", opB: "Avanzo un poco en varios al mismo tiempo según me inspire", valA: "J", valB: "P" },
-            { id: 82, dim: 'JP', texto: "¿Cómo ves las reglas y procedimientos?", opA: "Son necesarios para mantener el orden y la eficiencia", opB: "A veces limitan la creatividad y conviene flexibilizarlos", valA: "J", valB: "P" },
-            { id: 83, dim: 'JP', texto: "Cuando haces compras para la semana:", opA: "Llevo una lista preparada y compro exactamente eso", opB: "Recorro los pasillos y elijo lo que me provoca en el momento", valA: "J", valB: "P" },
-            { id: 84, dim: 'JP', texto: "En tu día a día, te sientes más tranquilo cuando:", opA: "Todo está decidido, agendado y bajo control", opB: "Tienes espacio libre para improvisar si surge algo nuevo", valA: "J", valB: "P" },
-            { id: 85, dim: 'JP', texto: "¿Cómo estudias para un examen importante?", opA: "Repaso por bloques organizados desde días antes", opB: "Estudio intensivamente en sesiones largas cerca del examen", valA: "J", valB: "P" },
-            { id: 86, dim: 'JP', texto: "Si alguien te invita a salir de forma repentina hoy:", opA: "Reviso si encaja en mi agenda antes de aceptar", opB: "Acepto encantado sin pensarlo mucho", valA: "J", valB: "P" },
-            { id: 87, dim: 'JP', texto: "¿Qué te genera más ansiedad?", opA: "La incertidumbre y no saber qué pasará después", opB: "Sentirme atado a una rutina rígida sin escapatoria", valA: "J", valB: "P" },
-            { id: 88, dim: 'JP', texto: "Cuando empiezas a leer un libro o serie:", opA: "No me gusta dejarlo a medias; lo termino aunque sea lento", opB: "Si me aburre, lo dejo y paso a otro sin problema", valA: "J", valB: "P" },
-            { id: 89, dim: 'JP', texto: "¿Cómo prefieres que sea tu futuro trabajo?", opA: "Predecible, estable y con procesos bien definidos", opB: "Dinámico, cambiante y lleno de retos inesperados", valA: "J", valB: "P" },
-            { id: 90, dim: 'JP', texto: "Respecto a tus archivos, apuntes o carpetas digitales:", opA: "Los tengo clasificados por carpetas y nombres claros", opB: "Los guardo rápido donde caigan y luego uso el buscador", valA: "J", valB: "P" },
-            { id: 91, dim: 'JP', texto: "Cuando terminas una tarea grande:", opA: "Siento alivio por haber cerrado un ciclo", opB: "Ya estoy pensando en qué otra cosa nueva explorar", valA: "J", valB: "P" },
-            { id: 92, dim: 'JP', texto: "En una conversación de grupo sobre qué hacer:", opA: "Propongo concretar hora y lugar para definir ya", opB: "Dejo que fluyan propuestas sin apurar la decisión", valA: "J", valB: "P" },
-            { id: 93, dim: 'JP', texto: "¿Cuál estilo de vida te atrae más?", opA: "Planificado, metódico y constante", opB: "Espontáneo, adaptable y abierto al cambio", valA: "J", valB: "P" }
-        ];
+        const preguntasMBTI = <?= json_encode($GLOBALS['testPreguntas'] ?? [],
+        JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
         let indiceActual = 0;
         let autoAvanceTimer = null;
@@ -289,6 +190,22 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             btnAnt.disabled = indiceActual === 0;
             btnAnt.style.opacity = indiceActual === 0 ? '0.4' : '1';
             btnAnt.style.cursor = indiceActual === 0 ? 'not-allowed' : 'pointer';
+
+            // Última pregunta: no se guarda sola, se espera a que el usuario pulse "Finalizar test"
+            const esUltima = indiceActual === preguntasMBTI.length - 1;
+            const ultimaRespondida = respuestasUsuario[preguntasMBTI.length - 1] !== undefined;
+            const btnFin = document.getElementById('btn-finalizar');
+            btnFin.style.display = (esUltima && ultimaRespondida) ? 'inline-block' : 'none';
+            const hint = document.getElementById('auto-hint');
+            if (hint) {
+                if (!esUltima) {
+                    hint.textContent = 'Al elegir una opción se avanzará automáticamente';
+                } else if (!ultimaRespondida) {
+                    hint.textContent = 'Última pregunta: elige una opción y luego pulsa "Finalizar test".';
+                } else {
+                    hint.textContent = 'Puedes revisar con "Anterior". Al finalizar se guardará de forma permanente.';
+                }
+            }
         }
 
         function guardarRespuesta(valor) {
@@ -299,15 +216,37 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             respuestasUsuario[indiceActual] = valor;
             cargarPregunta();
 
-            autoAvanceTimer = setTimeout(() => {
-                autoAvanceTimer = null;
-                if (indiceActual < preguntasMBTI.length - 1) {
+            if (indiceActual < preguntasMBTI.length - 1) {
+                autoAvanceTimer = setTimeout(() => {
+                    autoAvanceTimer = null;
                     indiceActual++;
                     cargarPregunta();
-                } else {
-                    calcularYGuardarResultado();
+                }, 220);
+            }
+        }
+
+        function finalizarTest() {
+            if (autoAvanceTimer) {
+                clearTimeout(autoAvanceTimer);
+                autoAvanceTimer = null;
+            }
+
+            // Verificar que no quede ninguna pregunta sin responder
+            for (let i = 0; i < preguntasMBTI.length; i++) {
+                if (!respuestasUsuario[i]) {
+                    alert('Te falta responder la pregunta ' + (i + 1) + '. Te llevo hasta ella.');
+                    indiceActual = i;
+                    cargarPregunta();
+                    return;
                 }
-            }, 220);
+            }
+
+            if (!confirm('Una vez finalizado, tu resultado se guardará de forma permanente y no podrás repetir el test. ¿Deseas finalizar?')) {
+                return;
+            }
+
+            document.getElementById('btn-finalizar').disabled = true;
+            calcularYGuardarResultado();
         }
 
         function preguntaAnterior() {
@@ -373,6 +312,7 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             // Enviar datos al backend para guardado definitivo
             document.getElementById('quiz-card').style.opacity = '0.5';
             document.getElementById('btn-anterior').disabled = true;
+            document.getElementById('btn-finalizar').style.display = 'none';
             const autoHint = document.getElementById('auto-hint');
             if (autoHint) autoHint.textContent = 'Guardando resultado en tu cuenta...';
 
@@ -430,7 +370,16 @@ $ciUsu = $_SESSION['CI_usu'] ?? $_SESSION['ci_usu'] ?? ($_SESSION['usuario']['ci
             });
         }
 
-        window.onload = cargarPregunta;
+        window.onload = function () {
+            if (!preguntasMBTI.length) {
+                document.getElementById('question-container').textContent =
+                    'No se pudieron cargar las preguntas del test. Avisa al administrador.';
+                document.getElementById('btn-anterior').style.display = 'none';
+                document.getElementById('auto-hint').style.display = 'none';
+                return;
+            }
+            cargarPregunta();
+        };
         </script>
 
     <?php endif; ?>

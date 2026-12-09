@@ -33,7 +33,7 @@ class AdminController
                 'nombre'           => ['label' => 'Nombre(s)',        'tipo' => 'text',   'req' => true,  'max' => 100],
                 'apellido_paterno' => ['label' => 'Apellido paterno', 'tipo' => 'text',   'req' => false, 'max' => 60,  'nullable' => true],
                 'apellido_materno' => ['label' => 'Apellido materno', 'tipo' => 'text',   'req' => false, 'max' => 60,  'nullable' => true],
-                'telefono'         => ['label' => 'Teléfono (máx. 10 dígitos)', 'tipo' => 'text', 'req' => true, 'max' => 10],
+                'telefono'         => ['label' => 'Celular (8 dígitos)', 'tipo' => 'text', 'req' => true, 'max' => 8],
                 'correo'           => ['label' => 'Correo',           'tipo' => 'email',  'req' => true,  'max' => 100],
                 'fecha_nacimiento' => ['label' => 'Fecha de nacimiento', 'tipo' => 'date', 'req' => true],
                 'rol'              => ['label' => 'Rol',              'tipo' => 'select', 'req' => true,
@@ -50,17 +50,20 @@ class AdminController
             'tabla'     => 'becas',
             'pk_col'    => 'id',
             'pk'        => 'b.id',
-            'select'    => 'b.id, b.CI_usu, b.titulo, b.descripcion, b.requisitos, b.fecha_cierre, b.created_at, i.nombre_institucion',
+            'select'    => 'b.id, b.CI_usu, b.titulo, b.descripcion, b.requisitos, b.fecha_cierre, b.created_at, b.activo, COALESCE(i.nombre_institucion, "Institución") AS nombre_institucion',
             'from'      => 'becas b LEFT JOIN instituciones i ON i.CI_usu = b.CI_usu',
             'buscar'    => ['b.titulo', 'i.nombre_institucion'],
-            'orden'     => 'b.created_at DESC',
+            'orden'     => 'b.activo DESC, b.created_at DESC',
+            'creable'   => true,
             'eliminable' => true,
-            'columnas'  => ['id' => '#', 'titulo' => 'Título', 'nombre_institucion' => 'Institución', 'fecha_cierre' => 'Cierre'],
+            'columnas'  => ['id' => '#', 'titulo' => 'Título', 'nombre_institucion' => 'Institución', 'fecha_cierre' => 'Cierre', 'activo' => 'Estado'],
             'campos'    => [
                 'titulo'       => ['label' => 'Título',       'tipo' => 'text',     'req' => true,  'max' => 200],
                 'descripcion'  => ['label' => 'Descripción',  'tipo' => 'textarea', 'req' => false, 'max' => 5000],
                 'requisitos'   => ['label' => 'Requisitos',   'tipo' => 'textarea', 'req' => false, 'max' => 5000],
                 'fecha_cierre' => ['label' => 'Fecha de cierre', 'tipo' => 'date',  'req' => true],
+                'activo'       => ['label' => 'Estado',       'tipo' => 'select',   'req' => true,
+                                   'opciones' => ['1' => 'Activa', '0' => 'Inactiva']],
             ],
         ],
         'convocatorias' => [
@@ -69,17 +72,40 @@ class AdminController
             'tabla'     => 'convocatorias',
             'pk_col'    => 'id',
             'pk'        => 'c.id',
-            'select'    => 'c.id, c.CI_usu, c.titulo, c.categoria, c.descripcion, c.fecha_cierre, c.created_at, i.nombre_institucion',
+            'select'    => 'c.id, c.CI_usu, c.titulo, c.categoria, c.descripcion, c.fecha_cierre, c.created_at, c.activo, COALESCE(i.nombre_institucion, "Institución") AS nombre_institucion',
             'from'      => 'convocatorias c LEFT JOIN instituciones i ON i.CI_usu = c.CI_usu',
             'buscar'    => ['c.titulo', 'c.categoria', 'i.nombre_institucion'],
-            'orden'     => 'c.created_at DESC',
+            'orden'     => 'c.activo DESC, c.created_at DESC',
+            'creable'   => true,
             'eliminable' => true,
-            'columnas'  => ['id' => '#', 'titulo' => 'Título', 'categoria' => 'Categoría', 'nombre_institucion' => 'Institución', 'fecha_cierre' => 'Cierre'],
+            'columnas'  => ['id' => '#', 'titulo' => 'Título', 'categoria' => 'Categoría', 'nombre_institucion' => 'Institución', 'fecha_cierre' => 'Cierre', 'activo' => 'Estado'],
             'campos'    => [
                 'titulo'       => ['label' => 'Título',    'tipo' => 'text',     'req' => true,  'max' => 200],
                 'categoria'    => ['label' => 'Categoría', 'tipo' => 'text',     'req' => true,  'max' => 100],
                 'descripcion'  => ['label' => 'Descripción', 'tipo' => 'textarea', 'req' => false, 'max' => 5000],
                 'fecha_cierre' => ['label' => 'Fecha de cierre', 'tipo' => 'date', 'req' => true],
+                'activo'       => ['label' => 'Estado',    'tipo' => 'select',   'req' => true,
+                                   'opciones' => ['1' => 'Activa', '0' => 'Inactiva']],
+            ],
+        ],
+        'anuncios' => [
+            'titulo'    => 'Publicaciones',
+            'singular'  => 'publicación',
+            'tabla'     => 'institucion_anuncios',
+            'pk_col'    => 'id',
+            'pk'        => 'a.id',
+            'select'    => 'a.id, a.CI_usu, a.titulo, a.descripcion, a.imagen, a.fecha, a.activo, COALESCE(i.nombre_institucion, "Institución") AS nombre_institucion',
+            'from'      => 'institucion_anuncios a LEFT JOIN instituciones i ON i.CI_usu = a.CI_usu',
+            'buscar'    => ['a.titulo', 'a.descripcion', 'i.nombre_institucion'],
+            'orden'     => 'a.activo DESC, a.fecha DESC',
+            'creable'   => true,
+            'eliminable' => true,
+            'columnas'  => ['id' => '#', 'titulo' => 'Título', 'nombre_institucion' => 'Institución', 'fecha' => 'Fecha', 'activo' => 'Estado'],
+            'campos'    => [
+                'titulo'      => ['label' => 'Título',      'tipo' => 'text',     'req' => true,  'max' => 200],
+                'descripcion' => ['label' => 'Descripción', 'tipo' => 'textarea', 'req' => false, 'max' => 5000],
+                'activo'      => ['label' => 'Estado',      'tipo' => 'select',   'req' => true,
+                                  'opciones' => ['1' => 'Activa', '0' => 'Inactiva']],
             ],
         ],
         'instituciones' => [
@@ -88,18 +114,30 @@ class AdminController
             'tabla'     => 'instituciones',
             'pk_col'    => 'id',
             'pk'        => 'i.id',
-            'select'    => 'i.id, i.CI_usu, i.nombre_institucion, i.nit, i.telefono, i.verificado',
+            'select'    => 'i.id, i.CI_usu, i.nombre_institucion, i.tipo_institucion, i.nit, i.telefono, i.sitio_web, i.descripcion, i.verificado, i.activo',
             'from'      => 'instituciones i',
-            'buscar'    => ['i.nombre_institucion', 'i.nit'],
-            'orden'     => 'i.verificado ASC, i.nombre_institucion ASC',
-            'eliminable' => false,
-            'columnas'  => ['id' => '#', 'nombre_institucion' => 'Nombre', 'nit' => 'NIT', 'telefono' => 'Teléfono', 'verificado' => 'Verificación'],
+            'buscar'    => ['i.nombre_institucion', 'i.nit', 'i.tipo_institucion'],
+            'orden'     => 'i.activo DESC, i.verificado ASC, i.nombre_institucion ASC',
+            'creable'   => true,
+            'eliminable' => true,
+            'columnas'  => ['id' => '#', 'nombre_institucion' => 'Nombre', 'tipo_institucion' => 'Tipo', 'nit' => 'NIT', 'telefono' => 'Teléfono', 'verificado' => 'Verificación', 'activo' => 'Estado'],
             'campos'    => [
                 'nombre_institucion' => ['label' => 'Nombre', 'tipo' => 'text', 'req' => true,  'max' => 150],
+                'tipo_institucion'   => ['label' => 'Tipo de institución', 'tipo' => 'select', 'req' => true,
+                                         'opciones' => [
+                                             'universidad_publica' => 'Universidad Pública',
+                                             'universidad_privada' => 'Universidad Privada',
+                                             'instituto_tecnico'   => 'Instituto Técnico',
+                                             'especial'            => 'Escuela / Centro Especial',
+                                         ]],
                 'nit'                => ['label' => 'NIT',    'tipo' => 'text', 'req' => false, 'max' => 50],
                 'telefono'           => ['label' => 'Teléfono', 'tipo' => 'text', 'req' => false, 'max' => 20],
+                'sitio_web'          => ['label' => 'Sitio web', 'tipo' => 'text', 'req' => false, 'max' => 150],
+                'descripcion'        => ['label' => 'Descripción', 'tipo' => 'textarea', 'req' => false, 'max' => 5000],
                 'verificado'         => ['label' => 'Verificación', 'tipo' => 'select', 'req' => true,
                                          'opciones' => ['0' => 'Pendiente', '1' => 'Verificada']],
+                'activo'             => ['label' => 'Estado', 'tipo' => 'select', 'req' => true,
+                                         'opciones' => ['1' => 'Activa', '0' => 'Inactiva']],
             ],
         ],
         'directorio' => [
@@ -108,13 +146,12 @@ class AdminController
             'tabla'     => 'directorio_instituciones',
             'pk_col'    => 'id',
             'pk'        => 'd.id',
-            'select'    => 'd.id, d.categoria, d.sigla, d.nombre, d.tipo, d.regimen, d.anio_creacion, d.sedes, d.direccion, d.telefono, d.sitio_web, d.observaciones',
+            'select'    => 'd.id, d.categoria, d.sigla, d.nombre, d.tipo, d.regimen, d.anio_creacion, d.sedes, d.direccion, d.telefono, d.sitio_web, d.observaciones, d.activo',
             'from'      => 'directorio_instituciones d',
             'buscar'    => ['d.nombre', 'd.sigla', 'd.sedes'],
-            'orden'     => "d.categoria ASC, (d.tipo = 'Pública') DESC, (d.tipo = 'Privada') DESC, d.nombre ASC",
-            // No se elimina desde aquí: borrar una universidad borraría en cascada todas sus carreras (institucion_carrera)
-            'eliminable' => false,
-            'columnas'  => ['id' => '#', 'sigla' => 'Sigla', 'nombre' => 'Nombre', 'tipo' => 'Tipo', 'categoria' => 'Categoría', 'telefono' => 'Teléfono'],
+            'orden'     => "d.activo DESC, d.categoria ASC, (d.tipo = 'Pública') DESC, (d.tipo = 'Privada') DESC, d.nombre ASC",
+            'eliminable' => true,
+            'columnas'  => ['id' => '#', 'sigla' => 'Sigla', 'nombre' => 'Nombre', 'tipo' => 'Tipo', 'categoria' => 'Categoría', 'telefono' => 'Teléfono', 'activo' => 'Estado'],
             'campos'    => [
                 'categoria'     => ['label' => 'Categoría', 'tipo' => 'select', 'req' => true,
                                     'opciones' => ['universidad' => 'Universidad', 'instituto' => 'Instituto']],
@@ -128,6 +165,8 @@ class AdminController
                 'sedes'         => ['label' => 'Sedes',            'tipo' => 'textarea', 'req' => false, 'max' => 5000, 'nullable' => true],
                 'direccion'     => ['label' => 'Dirección',        'tipo' => 'textarea', 'req' => false, 'max' => 5000, 'nullable' => true],
                 'observaciones' => ['label' => 'Observaciones',    'tipo' => 'textarea', 'req' => false, 'max' => 5000, 'nullable' => true],
+                'activo'        => ['label' => 'Estado',           'tipo' => 'select',   'req' => true,
+                                    'opciones' => ['1' => 'Activo', '0' => 'Inactivo']],
             ],
         ],
     ];
@@ -297,12 +336,14 @@ class AdminController
         };
 
         $stats = [
-            'usuarios'        => $conteo("SELECT COUNT(*) FROM nuevo_usu"),
+            'usuarios'        => $conteo("SELECT COUNT(*) FROM nuevo_usu WHERE activo = 1"),
             'admins'          => $conteo("SELECT COUNT(*) FROM nuevo_usu WHERE rol = 'admin' AND activo = 1"),
-            'inst_pendientes' => $conteo("SELECT COUNT(*) FROM instituciones WHERE verificado = 0"),
-            'becas'           => $conteo("SELECT COUNT(*) FROM becas"),
-            'convocatorias'   => $conteo("SELECT COUNT(*) FROM convocatorias"),
-            'directorio'      => $conteo("SELECT COUNT(*) FROM directorio_instituciones"),
+            'instituciones'   => $conteo("SELECT COUNT(*) FROM instituciones WHERE activo = 1"),
+            'inst_pendientes' => $conteo("SELECT COUNT(*) FROM instituciones WHERE verificado = 0 AND activo = 1"),
+            'becas'           => $conteo("SELECT COUNT(*) FROM becas WHERE activo = 1"),
+            'convocatorias'   => $conteo("SELECT COUNT(*) FROM convocatorias WHERE activo = 1"),
+            'anuncios'        => $conteo("SELECT COUNT(*) FROM institucion_anuncios WHERE activo = 1"),
+            'directorio'      => $conteo("SELECT COUNT(*) FROM directorio_instituciones WHERE activo = 1"),
         ];
 
         $bitacoraLista = true;
@@ -491,6 +532,273 @@ class AdminController
         $this->ir('admin_listado', ['e' => $e]);
     }
 
+    public function crear(): void
+    {
+        $e = $_GET['e'] ?? null;
+        $cfg = $this->entidad($e);
+        if (empty($cfg['creable'])) {
+            $this->flash('error', 'Esta sección no permite crear registros desde el panel.');
+            $this->ir('admin_listado', ['e' => $e]);
+        }
+
+        $institucionesDisponibles = $this->pdo->query(
+            "SELECT CI_usu, nombre_institucion, tipo_institucion FROM instituciones WHERE activo = 1 ORDER BY nombre_institucion ASC"
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $datos = $_POST ?: [];
+        $errores = [];
+        $admin = $this->admin;
+        require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+    }
+
+    private function subirImagenAdmin(array $archivo, string $subcarpeta, string $prefijo): ?string
+    {
+        if (($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            return null;
+        }
+        $ext = strtolower(pathinfo($archivo['name'] ?? '', PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+            return null;
+        }
+        $dir = __DIR__ . '/../../PUBLIC/IMGS/' . $subcarpeta . '/';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        $nombre = $prefijo . '_' . time() . '_' . random_int(1000, 9999) . '.' . $ext;
+        if (move_uploaded_file($archivo['tmp_name'], $dir . $nombre)) {
+            return '/SISVOX/imgs/' . $subcarpeta . '/' . $nombre;
+        }
+        return null;
+    }
+
+    private function generarCiInstitucion(): string
+    {
+        do {
+            $ci = 'INS' . random_int(10000, 99999);
+            $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM nuevo_usu WHERE CI_usu = ?');
+            $stmt->execute([$ci]);
+        } while ((int) $stmt->fetchColumn() > 0);
+        return $ci;
+    }
+
+    public function guardarNuevo(): void
+    {
+        $this->exigirPost();
+
+        $e = $_POST['e'] ?? null;
+        $cfg = $this->entidad($e);
+        if (empty($cfg['creable'])) {
+            http_response_code(403);
+            exit('Esta sección no permite crear registros.');
+        }
+
+        $institucionesDisponibles = $this->pdo->query(
+            "SELECT CI_usu, nombre_institucion, tipo_institucion FROM instituciones WHERE activo = 1 ORDER BY nombre_institucion ASC"
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $errores = [];
+        $datos = [];
+
+        if ($e === 'instituciones') {
+            $datos = [
+                'nombre_institucion' => trim((string) ($_POST['nombre_institucion'] ?? '')),
+                'tipo_institucion'   => trim((string) ($_POST['tipo_institucion'] ?? 'universidad_privada')),
+                'nit'                => trim((string) ($_POST['nit'] ?? '')),
+                'telefono'           => trim((string) ($_POST['telefono'] ?? '')),
+                'sitio_web'          => trim((string) ($_POST['sitio_web'] ?? '')),
+                'descripcion'        => trim((string) ($_POST['descripcion'] ?? '')),
+                'verificado'         => (string) ($_POST['verificado'] ?? '1'),
+            ];
+
+            if ($datos['nombre_institucion'] === '') {
+                $errores[] = '«Nombre de la institución» es obligatorio.';
+            }
+            if (!array_key_exists($datos['tipo_institucion'], $cfg['campos']['tipo_institucion']['opciones'])) {
+                $errores[] = '«Tipo de institución» no es válido.';
+            }
+            if (!in_array($datos['verificado'], ['0', '1'], true)) {
+                $datos['verificado'] = '1';
+            }
+
+            if ($errores) {
+                $admin = $this->admin;
+                require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+                return;
+            }
+
+            $fotoPerfil = isset($_FILES['foto_perfil']) ? $this->subirImagenAdmin($_FILES['foto_perfil'], 'instituciones', 'inst_admin') : null;
+            $ciInst = $this->generarCiInstitucion();
+            $telNum = preg_replace('/\D/', '', $datos['telefono']);
+            $telNum = $telNum !== '' ? substr($telNum, 0, 15) : '0';
+            $correoInterno = 'inst_' . strtolower($ciInst) . '@sin-cuenta.sisvo.local';
+            $claveInterna = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+
+            try {
+                $this->pdo->beginTransaction();
+
+                $this->pdo->prepare(
+                    "INSERT INTO nuevo_usu (CI_usu, nombre, telefono, correo, fecha_nacimiento, contrasena, rol, estado_verificacion, email_verificado, activo)
+                     VALUES (?, ?, ?, ?, ?, ?, 'institucion', 1, 1, 1)"
+                )->execute([$ciInst, $datos['nombre_institucion'], $telNum, $correoInterno, date('Y-m-d'), $claveInterna]);
+
+                $this->pdo->prepare(
+                    "INSERT INTO instituciones (CI_usu, nombre_institucion, nit, info_verificacion, telefono, verificado, descripcion, foto_perfil, sitio_web, tipo_institucion, activo)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)"
+                )->execute([
+                    $ciInst,
+                    $datos['nombre_institucion'],
+                    $datos['nit'] !== '' ? $datos['nit'] : null,
+                    'Creada por administrador (sin cuenta propia)',
+                    $datos['telefono'] !== '' ? $datos['telefono'] : null,
+                    (int) $datos['verificado'],
+                    $datos['descripcion'] !== '' ? $datos['descripcion'] : null,
+                    $fotoPerfil,
+                    $datos['sitio_web'] !== '' ? $datos['sitio_web'] : null,
+                    $datos['tipo_institucion'],
+                ]);
+
+                $nuevoId = (string) $this->pdo->lastInsertId();
+                bitacora_registrar('crear', 'instituciones', $nuevoId, null, array_merge(['CI_usu' => $ciInst], $datos), 'Institución creada por administrador sin cuenta previa', $this->admin);
+                $this->pdo->commit();
+            } catch (Throwable $ex) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+                error_log('[admin crear institucion] ' . $ex->getMessage());
+                $errores[] = 'No se pudo crear la institución. Intenta nuevamente.';
+                $admin = $this->admin;
+                require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+                return;
+            }
+
+            $this->flash('ok', 'Institución creada correctamente. Ya puedes asignarle becas, convocatorias y publicaciones.');
+            $this->ir('admin_listado', ['e' => 'instituciones']);
+        }
+
+        // Publicaciones: becas, convocatorias, anuncios
+        $ciInst = trim((string) ($_POST['CI_usu'] ?? ''));
+        $stmtInst = $this->pdo->prepare('SELECT CI_usu, nombre_institucion FROM instituciones WHERE CI_usu = ? AND activo = 1 LIMIT 1');
+        $stmtInst->execute([$ciInst]);
+        $instRow = $stmtInst->fetch(PDO::FETCH_ASSOC);
+        if (!$instRow) {
+            $errores[] = 'Debes seleccionar una institución activa válida.';
+        }
+
+        if ($e === 'becas') {
+            $datos = [
+                'CI_usu'       => $ciInst,
+                'titulo'       => trim((string) ($_POST['titulo'] ?? '')),
+                'descripcion'  => trim((string) ($_POST['descripcion'] ?? '')),
+                'requisitos'   => trim((string) ($_POST['requisitos'] ?? '')),
+                'fecha_cierre' => trim((string) ($_POST['fecha_cierre'] ?? '')),
+            ];
+            if ($datos['titulo'] === '') $errores[] = '«Título» es obligatorio.';
+            if ($datos['fecha_cierre'] === '') $errores[] = '«Fecha de cierre» es obligatoria.';
+
+            if ($errores) {
+                $admin = $this->admin;
+                require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+                return;
+            }
+
+            try {
+                $this->pdo->beginTransaction();
+                $this->pdo->prepare(
+                    "INSERT INTO becas (CI_usu, titulo, descripcion, requisitos, fecha_cierre, activo) VALUES (?, ?, ?, ?, ?, 1)"
+                )->execute([$ciInst, $datos['titulo'], $datos['descripcion'], $datos['requisitos'], $datos['fecha_cierre']]);
+                $nuevoId = (string) $this->pdo->lastInsertId();
+                bitacora_registrar('crear', 'becas', $nuevoId, null, $datos, 'Beca creada por administrador para ' . $instRow['nombre_institucion'], $this->admin);
+                $this->pdo->commit();
+            } catch (Throwable $ex) {
+                if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+                error_log('[admin crear beca] ' . $ex->getMessage());
+                $errores[] = 'No se pudo guardar la beca.';
+                $admin = $this->admin;
+                require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+                return;
+            }
+            $this->flash('ok', 'Beca creada y publicada correctamente.');
+            $this->ir('admin_listado', ['e' => 'becas']);
+        }
+
+        if ($e === 'convocatorias') {
+            $datos = [
+                'CI_usu'       => $ciInst,
+                'titulo'       => trim((string) ($_POST['titulo'] ?? '')),
+                'categoria'    => trim((string) ($_POST['categoria'] ?? '')),
+                'descripcion'  => trim((string) ($_POST['descripcion'] ?? '')),
+                'fecha_cierre' => trim((string) ($_POST['fecha_cierre'] ?? '')),
+            ];
+            if ($datos['titulo'] === '') $errores[] = '«Título» es obligatorio.';
+            if ($datos['categoria'] === '') $errores[] = '«Categoría» es obligatoria.';
+            if ($datos['fecha_cierre'] === '') $errores[] = '«Fecha de cierre» es obligatoria.';
+
+            if ($errores) {
+                $admin = $this->admin;
+                require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+                return;
+            }
+
+            try {
+                $this->pdo->beginTransaction();
+                $this->pdo->prepare(
+                    "INSERT INTO convocatorias (CI_usu, titulo, categoria, descripcion, fecha_cierre, activo) VALUES (?, ?, ?, ?, ?, 1)"
+                )->execute([$ciInst, $datos['titulo'], $datos['categoria'], $datos['descripcion'], $datos['fecha_cierre']]);
+                $nuevoId = (string) $this->pdo->lastInsertId();
+                bitacora_registrar('crear', 'convocatorias', $nuevoId, null, $datos, 'Convocatoria creada por administrador para ' . $instRow['nombre_institucion'], $this->admin);
+                $this->pdo->commit();
+            } catch (Throwable $ex) {
+                if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+                error_log('[admin crear convocatoria] ' . $ex->getMessage());
+                $errores[] = 'No se pudo guardar la convocatoria.';
+                $admin = $this->admin;
+                require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+                return;
+            }
+            $this->flash('ok', 'Convocatoria creada y publicada correctamente.');
+            $this->ir('admin_listado', ['e' => 'convocatorias']);
+        }
+
+        if ($e === 'anuncios') {
+            $datos = [
+                'CI_usu'      => $ciInst,
+                'titulo'      => trim((string) ($_POST['titulo'] ?? '')),
+                'descripcion' => trim((string) ($_POST['descripcion'] ?? '')),
+            ];
+            if ($datos['titulo'] === '') $errores[] = '«Título» es obligatorio.';
+
+            if ($errores) {
+                $admin = $this->admin;
+                require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+                return;
+            }
+
+            $imagenPath = isset($_FILES['imagen']) ? $this->subirImagenAdmin($_FILES['imagen'], 'anuncios', 'anuncio_admin') : null;
+            if ($imagenPath) {
+                $datos['imagen'] = $imagenPath;
+            }
+
+            try {
+                $this->pdo->beginTransaction();
+                $this->pdo->prepare(
+                    "INSERT INTO institucion_anuncios (CI_usu, titulo, descripcion, imagen, activo) VALUES (?, ?, ?, ?, 1)"
+                )->execute([$ciInst, $datos['titulo'], $datos['descripcion'], $imagenPath]);
+                $nuevoId = (string) $this->pdo->lastInsertId();
+                bitacora_registrar('crear', 'anuncios', $nuevoId, null, $datos, 'Publicación creada por administrador para ' . $instRow['nombre_institucion'], $this->admin);
+                $this->pdo->commit();
+            } catch (Throwable $ex) {
+                if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+                error_log('[admin crear anuncio] ' . $ex->getMessage());
+                $errores[] = 'No se pudo guardar la publicación.';
+                $admin = $this->admin;
+                require __DIR__ . '/../../VIEWS/ADMIN/crear.php';
+                return;
+            }
+            $this->flash('ok', 'Publicación creada correctamente.');
+            $this->ir('admin_listado', ['e' => 'anuncios']);
+        }
+    }
+
     public function eliminar(): void
     {
         $this->exigirPost();
@@ -499,7 +807,7 @@ class AdminController
         $cfg = $this->entidad($e);
         if (empty($cfg['eliminable'])) {
             http_response_code(403);
-            exit('Esta sección no permite eliminar registros.');
+            exit('Esta sección no permite cambiar el estado de registros.');
         }
 
         $id = (string) ($_POST['id'] ?? '');
@@ -509,21 +817,38 @@ class AdminController
             $this->ir('admin_listado', ['e' => $e]);
         }
 
+        $estadoActual = (int) ($actual['activo'] ?? 1);
+        $nuevoEstado = $estadoActual === 1 ? 0 : 1;
+        $accion = $nuevoEstado === 0 ? 'desactivar' : 'activar';
+        $detalle = $nuevoEstado === 0
+            ? 'Eliminación lógica (registro marcado como inactivo)'
+            : 'Registro reactivado (marcado como activo)';
+
         try {
             $this->pdo->beginTransaction();
-            $this->pdo->prepare("DELETE FROM {$cfg['tabla']} WHERE {$cfg['pk_col']} = ?")->execute([$id]);
-            bitacora_registrar('eliminar', $e, $id, $actual, null, 'Registro eliminado', $this->admin);
+            $this->pdo->prepare("UPDATE {$cfg['tabla']} SET activo = ? WHERE {$cfg['pk_col']} = ?")
+                ->execute([$nuevoEstado, $id]);
+
+            if ($e === 'instituciones' && !empty($actual['CI_usu'])) {
+                $this->pdo->prepare("UPDATE nuevo_usu SET activo = ? WHERE CI_usu = ? AND rol = 'institucion'")
+                    ->execute([$nuevoEstado, $actual['CI_usu']]);
+            }
+
+            bitacora_registrar($accion, $e, $id, ['activo' => $estadoActual], ['activo' => $nuevoEstado], $detalle, $this->admin);
             $this->pdo->commit();
         } catch (Throwable $ex) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
             error_log('[admin] ' . $ex->getMessage());
-            $this->flash('error', 'No se pudo eliminar. No se modificó nada.');
+            $this->flash('error', 'No se pudo actualizar el estado. No se modificó nada.');
             $this->ir('admin_listado', ['e' => $e]);
         }
 
-        $this->flash('ok', 'Registro eliminado (queda copia de sus datos en la bitácora).');
+        $msg = $nuevoEstado === 0
+            ? 'Registro desactivado (eliminación lógica). Puedes reactivarlo cuando lo necesites.'
+            : 'Registro reactivado correctamente.';
+        $this->flash('ok', $msg);
         $this->ir('admin_listado', ['e' => $e]);
     }
 
@@ -1255,8 +1580,8 @@ class AdminController
             $nuevaClave = null;
 
             if (!$errores) {
-                if (!preg_match('/^[0-9]{1,10}$/', $datos['telefono'])) {
-                    $errores[] = 'El teléfono debe contener solo números y máximo 10 dígitos.';
+                if (!preg_match('/^[0-9]{8}$/', $datos['telefono'])) {
+                    $errores[] = 'El celular debe contener solo números y tener exactamente 8 dígitos.';
                 }
 
                 if ($datos['rol'] === 'usuario' && $datos['fecha_nacimiento'] !== (string) ($actual['fecha_nacimiento'] ?? '')) {
@@ -1415,6 +1740,109 @@ class AdminController
 
         $ci = $ci ?? '';
         header('Location: /SISVOX/admin/moderar?id=' . urlencode($ci));
+        exit;
+    }
+
+    public function verificaciones(): void
+    {
+        $usuariosDocs = $this->pdo->query(
+            "SELECT CI_usu, nombre, apellido_paterno, apellido_materno, correo, doc_rostro_ci, doc_ci_anverso_reverso, estado_documentos
+               FROM nuevo_usu
+              WHERE rol = 'usuario'
+                AND (doc_rostro_ci IS NOT NULL OR doc_ci_anverso_reverso IS NOT NULL OR estado_documentos = 'pendiente')
+              ORDER BY FIELD(estado_documentos, 'pendiente', 'rechazado', 'aprobado'), CI_usu DESC"
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $institucionesDocs = $this->pdo->query(
+            "SELECT u.CI_usu, u.nombre, u.correo, u.estado_documentos,
+                    i.nombre_institucion, i.doc_seprec, i.doc_nit, i.doc_licencia_funcionamiento, i.doc_testimonio_constitucion
+               FROM nuevo_usu u
+               JOIN instituciones i ON i.CI_usu = u.CI_usu
+              WHERE u.rol = 'institucion'
+                AND (i.doc_seprec IS NOT NULL OR i.doc_nit IS NOT NULL OR i.doc_licencia_funcionamiento IS NOT NULL OR i.doc_testimonio_constitucion IS NOT NULL OR u.estado_documentos = 'pendiente')
+              ORDER BY FIELD(u.estado_documentos, 'pendiente', 'rechazado', 'aprobado'), u.CI_usu DESC"
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $admin = $this->admin;
+        require __DIR__ . '/../../VIEWS/ADMIN/verificaciones.php';
+    }
+
+    public function resolverVerificacion(): void
+    {
+        $this->exigirPost();
+
+        $ci     = trim($_POST['ci'] ?? '');
+        $accion = $_POST['accion'] ?? '';
+        $motivo = trim($_POST['motivo'] ?? '');
+
+        if ($ci === '' || !in_array($accion, ['aprobar', 'rechazar'], true)) {
+            $this->flash('error', 'Solicitud de verificación no válida.');
+            header('Location: /SISVOX/admin/verificaciones');
+            exit;
+        }
+
+        $nuevoEstado = ($accion === 'aprobar') ? 'aprobado' : 'rechazado';
+
+        $stmt = $this->pdo->prepare("SELECT CI_usu, nombre, apellido_paterno, apellido_materno, correo, rol FROM nuevo_usu WHERE CI_usu = ? LIMIT 1");
+        $stmt->execute([$ci]);
+        $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$usuario) {
+            $this->flash('error', 'No se encontró la cuenta solicitada.');
+            header('Location: /SISVOX/admin/verificaciones');
+            exit;
+        }
+
+        $this->pdo->prepare("UPDATE nuevo_usu SET estado_documentos = ? WHERE CI_usu = ?")
+                  ->execute([$nuevoEstado, $ci]);
+
+        if (($usuario['rol'] ?? '') === 'institucion') {
+            $this->pdo->prepare("UPDATE instituciones SET verificado = ? WHERE CI_usu = ?")
+                      ->execute([$accion === 'aprobar' ? 1 : 0, $ci]);
+        }
+
+        bitacora_registrar(
+            $accion === 'aprobar' ? 'aprobar_documentos' : 'rechazar_documentos',
+            'usuarios',
+            $ci,
+            [],
+            ['estado_documentos' => $nuevoEstado],
+            $motivo !== '' ? $motivo : null,
+            $this->admin
+        );
+
+        require_once __DIR__ . '/../HELPERS/mailer.php';
+        $cfg            = configCorreo();
+        $nombreCompleto = trim(implode(' ', array_filter([$usuario['nombre'] ?? '', $usuario['apellido_paterno'] ?? '', $usuario['apellido_materno'] ?? ''])));
+        $urlLogin       = rtrim($cfg['base_url'], '/') . (($usuario['rol'] ?? '') === 'institucion' ? '/login_institucion' : '/login');
+
+        $cuerpo = renderizarCorreo('documentos_resultado', [
+            'nombre'   => $nombreCompleto !== '' ? $nombreCompleto : $ci,
+            'aprobado' => ($accion === 'aprobar'),
+            'urlLogin' => $urlLogin,
+            'motivo'   => $motivo,
+        ]);
+
+        $asunto = ($accion === 'aprobar')
+            ? '¡Tu cuenta en SISVO ha sido aprobada!'
+            : 'Documentos de verificación no aprobados - SISVO';
+
+        $enviado = false;
+        if (!empty($usuario['correo'])) {
+            $enviado = enviarCorreo($usuario['correo'], $nombreCompleto !== '' ? $nombreCompleto : $ci, $asunto, $cuerpo);
+        }
+
+        if ($accion === 'aprobar') {
+            $this->flash('ok', $enviado
+                ? 'Cuenta aprobada correctamente y usuario notificado por Gmail.'
+                : 'Cuenta aprobada correctamente (no se pudo enviar la notificación por correo).');
+        } else {
+            $this->flash('ok', $enviado
+                ? 'Documentos rechazados y usuario notificado por Gmail.'
+                : 'Documentos rechazados (no se pudo enviar la notificación por correo).');
+        }
+
+        header('Location: /SISVOX/admin/verificaciones');
         exit;
     }
 }

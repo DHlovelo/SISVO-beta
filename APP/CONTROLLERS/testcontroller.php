@@ -30,6 +30,24 @@ class TestController {
             }
         }
 
+        // Preguntas del test: se leen desde la tabla test_preguntas
+        $preguntasTest = [];
+        try {
+            global $pdo;
+            if (!isset($pdo) || !($pdo instanceof PDO)) {
+                require_once __DIR__ . '/../../CONFIG/sisvo_conexion.php';
+            }
+            if (isset($pdo) && $pdo instanceof PDO) {
+                $preguntasTest = $pdo->query(
+                    "SELECT id, dim, texto, op_a AS opA, op_b AS opB, val_a AS valA, val_b AS valB
+                     FROM test_preguntas WHERE activo = 1 ORDER BY orden, id"
+                )->fetchAll(PDO::FETCH_ASSOC);
+            }
+        } catch (Throwable $e) {
+            error_log('[SISVO TestController::index preguntas] ' . $e->getMessage());
+        }
+        $GLOBALS['testPreguntas'] = $preguntasTest;
+
         $GLOBALS['testGuardado'] = $testGuardado;
         $_GET['route'] = 'test';
         require_once __DIR__ . '/../../views/layouts/app_layout.php';

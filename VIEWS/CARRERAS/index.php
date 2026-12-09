@@ -24,6 +24,7 @@ if ($listaCarreras === null) {
                 LEFT JOIN sedes s ON c.id_sede = s.id_sede 
                 LEFT JOIN instituciones i ON c.CI_usu = i.CI_usu
                 LEFT JOIN nuevo_usu u ON c.CI_usu = u.CI_usu
+                WHERE c.activo = 1 AND (i.activo IS NULL OR i.activo = 1)
                 ORDER BY c.id_carrera DESC
             ");
             $stmt->execute();
@@ -37,7 +38,7 @@ if ($listaCarreras === null) {
 }
 ?>
 
-<div style="max-width: 1150px; margin: 0 auto; width: 100%; padding: 10px 0 40px 0;">
+<div style="max-width: 1400px; margin: 0 auto; width: 100%; padding: 10px 0 40px 0;">
     <div style="text-align: center; margin-bottom: 35px;">
         <span style="background: var(--primary-soft); color: var(--primary-400); font-size: 12px; font-weight: 700; padding: 5px 16px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid rgba(59, 130, 246, 0.25); display: inline-block; margin-bottom: 12px;">
             🎓 Catálogo Universitario y Técnico

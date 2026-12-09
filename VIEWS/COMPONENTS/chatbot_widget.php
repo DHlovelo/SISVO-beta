@@ -94,9 +94,6 @@ $sisvoEsInstitucion = ($sisvoRol === 'institucion');
     </div>
 
     <div class="chat-footer p-2 bg-white border-top d-flex align-items-center gap-2">
-        <button id="voice-btn" type="button" class="btn btn-light text-danger rounded-circle" title="Usar Micrófono">
-            <i class="bi bi-mic-fill"></i>
-        </button>
         <input type="text" id="user-input" class="form-control rounded-pill" placeholder="Escribe tu consulta aquí..." autocomplete="off" maxlength="500" aria-label="Escribe tu consulta">
         <button id="send-btn" type="button" class="btn btn-primary rounded-circle" title="Enviar mensaje">
             <i class="bi bi-send-fill"></i>

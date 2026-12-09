@@ -68,13 +68,26 @@
     <div class="register-box">
         <h3>Iniciar Sesión</h3>
 
+        <?php
+            $bloqueoSegundos = (int) ($bloqueoSegundos ?? 0);
+            $estaBloqueado   = $bloqueoSegundos > 0 || (($_GET['error'] ?? '') === 'bloqueado_24h' && $bloqueoSegundos > 0);
+        ?>
+
         <?php if (isset($_GET['exito']) && $_GET['exito'] === 'registrado'): ?>
             <div class="auth-alert success">
                 ✓ ¡Cuenta creada con éxito! Ya puedes iniciar sesión.
             </div>
         <?php endif; ?>
 
-        <?php if (isset($_GET['error'])): ?>
+        <?php if ($estaBloqueado): ?>
+            <div class="auth-alert error" id="lockoutAlert">
+                <strong>⛔ Acceso bloqueado temporalmente</strong><br>
+                Has superado el límite de 3 intentos fallidos. Podrás volver a iniciar sesión en 24 horas.<br>
+                <div style="margin-top: 8px; font-size: 1rem; font-weight: 800; letter-spacing: 0.5px;">
+                    Tiempo restante: <span id="lockoutTimer">--:--:--</span>
+                </div>
+            </div>
+        <?php elseif (isset($_GET['error'])): ?>
             <div class="auth-alert error">
                 <?php
                     switch ($_GET['error']) {
@@ -83,6 +96,12 @@
                             break;
                         case 'credenciales_incorrectas':
                             echo 'El correo o la contraseña son incorrectos.';
+                            if (isset($intentosRestantes) && (int) $intentosRestantes > 0) {
+                                echo '<br><small>Te quedan ' . (int) $intentosRestantes . ' intento(s) antes del bloqueo de 24 horas.</small>';
+                            }
+                            break;
+                        case 'bloqueado_24h':
+                            echo 'Has superado el límite de 3 intentos fallidos. Podrás volver a iniciar sesión 24 horas después.';
                             break;
                         case 'usar_portal_institucion':
                             echo 'Esta cuenta es institucional. Ingresa por el portal de instituciones.';
@@ -96,6 +115,12 @@
                         case 'correo_no_verificado':
                             echo 'Tu correo aún no ha sido verificado.';
                             break;
+                        case 'pendiente_aprobacion':
+                            echo '⏳ Tu petición aún no ha sido aprobada por un administrador. Te notificaremos por correo cuando tus documentos sean aprobados.';
+                            break;
+                        case 'documentos_rechazados':
+                            echo '❌ Tu solicitud fue rechazada porque los documentos enviados no pudieron ser validados.';
+                            break;
                         default:
                             echo 'Ocurrió un error al intentar iniciar sesión.';
                     }
@@ -103,20 +128,20 @@
             </div>
         <?php endif; ?>
 
-        <form action="/SISVOX/authenticate" method="POST">
+        <form action="/SISVOX/authenticate" method="POST" id="loginForm">
             <input type="hidden" name="tipo_acceso" value="<?= htmlspecialchars($tipoAcceso ?? 'usuario') ?>">
 
             <div class="input-group">
                 <label for="correo">Correo electrónico</label>
-                <input type="email" id="correo" name="correo" required placeholder="correo@domain.com">
+                <input type="email" id="correo" name="correo" required placeholder="correo@domain.com" <?= $estaBloqueado ? 'disabled' : '' ?>>
             </div>
 
             <div class="input-group">
                 <label for="password">Contraseña</label>
-                <input type="password" id="password" name="password" placeholder="••••••••" required>
+                <input type="password" id="password" name="password" placeholder="••••••••" required <?= $estaBloqueado ? 'disabled' : '' ?>>
             </div>
 
-            <button type="submit" class="register-btn">Iniciar sesión →</button>
+            <button type="submit" class="register-btn" id="loginBtn" <?= $estaBloqueado ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : '' ?>>Iniciar sesión →</button>
         </form>
 
         <div class="login-footer">
@@ -127,6 +152,48 @@
     <div class="btn-volver-esquina">
          <a href="/SISVOX/home" class="btn-volver-pill">← Volver al inicio</a>
     </div>
+
+    <?php if ($estaBloqueado): ?>
+    <script>
+        (function() {
+            var remaining = <?= (int) $bloqueoSegundos ?>;
+            var timerEl = document.getElementById('lockoutTimer');
+            var alertEl = document.getElementById('lockoutAlert');
+            var form = document.getElementById('loginForm');
+            var btn = document.getElementById('loginBtn');
+
+            function formatTime(sec) {
+                var h = Math.floor(sec / 3600);
+                var m = Math.floor((sec % 3600) / 60);
+                var s = sec % 60;
+                return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            }
+
+            function tick() {
+                if (remaining <= 0) {
+                    if (timerEl) timerEl.textContent = '00:00:00';
+                    if (alertEl) {
+                        alertEl.className = 'auth-alert success';
+                        alertEl.innerHTML = '✓ El tiempo de espera ha terminado. Ya puedes intentar iniciar sesión nuevamente.';
+                    }
+                    if (form) {
+                        form.querySelectorAll('input').forEach(function(inp) { inp.disabled = false; });
+                    }
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.style.opacity = '';
+                        btn.style.cursor = '';
+                    }
+                    return;
+                }
+                if (timerEl) timerEl.textContent = formatTime(remaining);
+                remaining--;
+                setTimeout(tick, 1000);
+            }
+            tick();
+        })();
+    </script>
+    <?php endif; ?>
 
 </body>
 </html>

@@ -31,9 +31,17 @@ $nombreInstitucion = $nombreInstitucion ?? ($_SESSION['nombre'] ?? $_SESSION['no
         text-decoration: none;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         flex-shrink: 0;
         white-space: nowrap;
+    }
+    .inst-logo-img {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        object-fit: cover;
+        display: block;
+        box-shadow: 0 4px 14px var(--primary-glow);
     }
     .inst-logo span.inst-logo-accent {
         background: var(--brand-gradient);
@@ -140,6 +148,7 @@ $nombreInstitucion = $nombreInstitucion ?? ($_SESSION['nombre'] ?? $_SESSION['no
 <header class="inst-navbar-wrap">
     <div class="inst-navbar">
         <a href="/SISVOX/institucion/dashboard" class="inst-logo">
+            <img src="/SISVOX/imgs/logo_sisvo.jpg" alt="SISVO" class="inst-logo-img">
             <span>SIS<span class="inst-logo-accent">VO</span></span>
             <span class="inst-logo-tag">Institucional</span>
         </a>

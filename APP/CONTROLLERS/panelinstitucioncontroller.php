@@ -45,7 +45,7 @@ class PanelInstitucionController
         $convocatorias = [];
         try {
             if (!empty($ciUsu)) {
-                $stmtConv = $pdo->prepare("SELECT c.*, i.nombre_institucion FROM convocatorias c JOIN instituciones i ON c.CI_usu = i.CI_usu WHERE c.CI_usu = ? ORDER BY c.created_at DESC");
+                $stmtConv = $pdo->prepare("SELECT c.*, i.nombre_institucion FROM convocatorias c JOIN instituciones i ON c.CI_usu = i.CI_usu WHERE c.CI_usu = ? AND c.activo = 1 ORDER BY c.created_at DESC");
                 $stmtConv->execute([$ciUsu]);
                 $convocatorias = $stmtConv->fetchAll(PDO::FETCH_ASSOC);
             }
@@ -72,7 +72,7 @@ class PanelInstitucionController
         $becas = [];
         try {
             if (!empty($ciUsu)) {
-                $stmtBecas = $pdo->prepare("SELECT b.*, i.nombre_institucion FROM becas b JOIN instituciones i ON b.CI_usu = i.CI_usu WHERE b.CI_usu = ? ORDER BY b.created_at DESC");
+                $stmtBecas = $pdo->prepare("SELECT b.*, i.nombre_institucion FROM becas b JOIN instituciones i ON b.CI_usu = i.CI_usu WHERE b.CI_usu = ? AND b.activo = 1 ORDER BY b.created_at DESC");
                 $stmtBecas->execute([$ciUsu]);
                 $becas = $stmtBecas->fetchAll(PDO::FETCH_ASSOC);
             }
@@ -161,7 +161,7 @@ class PanelInstitucionController
 
         if ($ciUsu && $id) {
             $pdo = $this->obtenerConexion();
-            $stmt = $pdo->prepare("DELETE FROM convocatorias WHERE id = ? AND CI_usu = ?");
+            $stmt = $pdo->prepare("UPDATE convocatorias SET activo = 0 WHERE id = ? AND CI_usu = ?");
             $stmt->execute([$id, $ciUsu]);
             header("Location: /SISVOX/institucion/convocatorias?exito=eliminado");
             exit();
@@ -205,7 +205,7 @@ class PanelInstitucionController
 
         if ($ciUsu && $id) {
             $pdo = $this->obtenerConexion();
-            $stmt = $pdo->prepare("DELETE FROM becas WHERE id = ? AND CI_usu = ?");
+            $stmt = $pdo->prepare("UPDATE becas SET activo = 0 WHERE id = ? AND CI_usu = ?");
             $stmt->execute([$id, $ciUsu]);
             header("Location: /SISVOX/institucion/becas?exito=eliminado");
             exit();
@@ -446,7 +446,7 @@ class PanelInstitucionController
 
         $nombreInstitucion = $institucion['nombre_institucion'] ?? ($_SESSION['nombre'] ?? 'Institución');
 
-        $stmtAnuncios = $pdo->prepare("SELECT * FROM institucion_anuncios WHERE CI_usu = ? ORDER BY fecha DESC");
+        $stmtAnuncios = $pdo->prepare("SELECT * FROM institucion_anuncios WHERE CI_usu = ? AND activo = 1 ORDER BY fecha DESC");
         $stmtAnuncios->execute([$ciUsu]);
         $anuncios = $stmtAnuncios->fetchAll(PDO::FETCH_ASSOC);
 
@@ -592,7 +592,7 @@ class PanelInstitucionController
                 }
             }
 
-            $stmtDel = $pdo->prepare("DELETE FROM institucion_anuncios WHERE id = ? AND CI_usu = ?");
+            $stmtDel = $pdo->prepare("UPDATE institucion_anuncios SET activo = 0 WHERE id = ? AND CI_usu = ?");
             $stmtDel->execute([$id, $ciUsu]);
 
             header("Location: /SISVOX/institucion/cuenta?exito=anuncio_eliminado");

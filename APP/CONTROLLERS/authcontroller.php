@@ -23,6 +23,83 @@ class AuthController
         return enviarCorreo($email, $nombre, 'Verifica tu correo en SISVO', $cuerpo);
     }
 
+    private function enviarNotificacionDocumentosRevision(string $email, string $nombre, array $documentosLista): bool
+    {
+        $cuerpo = renderizarCorreo('documentos_revision', [
+            'nombre'          => $nombre,
+            'documentosLista' => $documentosLista,
+        ]);
+
+        return enviarCorreo($email, $nombre, 'Documentos recibidos - En revisión por un administrador (SISVO)', $cuerpo);
+    }
+
+    private function procesarDocumentosSubidos(array $campos, string $subcarpeta, string $prefijo): array
+    {
+        $dirBase = __DIR__ . '/../../PUBLIC/UPLOADS/documentos/' . $subcarpeta;
+        if (!is_dir($dirBase) && !mkdir($dirBase, 0775, true)) {
+            return ['ok' => false, 'error' => 'fallo_registro'];
+        }
+
+        $maxBytes    = 5 * 1024 * 1024; // 5 MB
+        $extPermitidas = ['jpg', 'jpeg', 'pdf'];
+        $mimesPermitidos = ['image/jpeg', 'application/pdf'];
+        $finfo = class_exists('finfo') ? new finfo(FILEINFO_MIME_TYPE) : null;
+
+        $rutasGuardadas = [];
+        $archivosFisicos = [];
+
+        foreach ($campos as $campo) {
+            if (!isset($_FILES[$campo]) || $_FILES[$campo]['error'] === UPLOAD_ERR_NO_FILE) {
+                foreach ($archivosFisicos as $f) {
+                    @unlink($f);
+                }
+                return ['ok' => false, 'error' => 'documentos_faltantes'];
+            }
+
+            $file = $_FILES[$campo];
+            if ($file['error'] !== UPLOAD_ERR_OK || (int) $file['size'] <= 0 || (int) $file['size'] > $maxBytes) {
+                foreach ($archivosFisicos as $f) {
+                    @unlink($f);
+                }
+                return ['ok' => false, 'error' => 'documento_invalido'];
+            }
+
+            $ext = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
+            if (!in_array($ext, $extPermitidas, true)) {
+                foreach ($archivosFisicos as $f) {
+                    @unlink($f);
+                }
+                return ['ok' => false, 'error' => 'documento_invalido'];
+            }
+
+            if ($finfo !== null) {
+                $mime = $finfo->file($file['tmp_name']);
+                if ($mime === false || !in_array($mime, $mimesPermitidos, true)) {
+                    foreach ($archivosFisicos as $f) {
+                        @unlink($f);
+                    }
+                    return ['ok' => false, 'error' => 'documento_invalido'];
+                }
+            }
+
+            $prefijoLimpio = preg_replace('/[^a-zA-Z0-9_-]/', '_', $prefijo);
+            $nombreArchivo = $prefijoLimpio . '_' . $campo . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
+            $rutaFisica    = $dirBase . '/' . $nombreArchivo;
+
+            if (!move_uploaded_file($file['tmp_name'], $rutaFisica)) {
+                foreach ($archivosFisicos as $f) {
+                    @unlink($f);
+                }
+                return ['ok' => false, 'error' => 'fallo_registro'];
+            }
+
+            $archivosFisicos[]      = $rutaFisica;
+            $rutasGuardadas[$campo] = 'UPLOADS/documentos/' . $subcarpeta . '/' . $nombreArchivo;
+        }
+
+        return ['ok' => true, 'rutas' => $rutasGuardadas, 'fisicos' => $archivosFisicos];
+    }
+
     // ---- Pantalla "revisa tu correo"
     public function verificacionPendiente()
     {
@@ -30,9 +107,11 @@ class AuthController
             session_start();
         }
 
-        $estado = 'pendiente';
-        $correo = $_SESSION['verificacion_correo'] ?? '';
-        $aviso  = '';
+        $estado         = 'pendiente';
+        $correo         = $_SESSION['verificacion_correo'] ?? '';
+        $docsPendientes = !empty($_SESSION['verificacion_docs_pendiente']);
+        $docsTipo       = $_SESSION['verificacion_docs_tipo'] ?? 'usuario';
+        $aviso          = '';
 
         if (isset($_GET['reenviado'])) {
             $aviso = 'Si el correo existe y falta verificarlo, te enviamos un nuevo enlace.';
@@ -123,6 +202,31 @@ class AuthController
         exit();
     }
 
+    private function obtenerIpCliente(): string
+    {
+        return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    }
+
+    private function obtenerSegundosBloqueoActivo(): int
+    {
+        $ip = $this->obtenerIpCliente();
+        $correoBloqueado = $_SESSION['login_bloqueo_correo'] ?? '';
+        if ($correoBloqueado !== '') {
+            $seg = Usuario::obtenerBloqueoLogin($correoBloqueado, $ip);
+            if ($seg > 0) {
+                $_SESSION['login_bloqueo_hasta'] = time() + $seg;
+                return $seg;
+            }
+            unset($_SESSION['login_bloqueo_hasta'], $_SESSION['login_bloqueo_correo']);
+        }
+        $hasta = (int) ($_SESSION['login_bloqueo_hasta'] ?? 0);
+        if ($hasta > time()) {
+            return $hasta - time();
+        }
+        unset($_SESSION['login_bloqueo_hasta'], $_SESSION['login_bloqueo_correo']);
+        return 0;
+    }
+
     public function login()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -133,6 +237,10 @@ class AuthController
         if (!in_array($tipoAcceso, ['usuario', 'institucion'])) {
             $tipoAcceso = 'usuario';
         }
+
+        $bloqueoSegundos = $this->obtenerSegundosBloqueoActivo();
+        $intentosRestantes = $_SESSION['login_intentos_restantes'] ?? null;
+        unset($_SESSION['login_intentos_restantes']);
 
         require_once __DIR__ . '/../../VIEWS/AUTH/login.php';
     }
@@ -153,9 +261,18 @@ class AuthController
         $email      = trim($_POST['correo'] ?? $_POST['email'] ?? '');
         $password   = trim($_POST['password'] ?? '');
         $tipoAcceso = trim($_POST['tipo_acceso'] ?? 'usuario');
+        $ip         = $this->obtenerIpCliente();
 
         if (empty($email) || empty($password)) {
             header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=campos_vacios");
+            exit();
+        }
+
+        $segundosBloqueo = Usuario::obtenerBloqueoLogin($email, $ip);
+        if ($segundosBloqueo > 0) {
+            $_SESSION['login_bloqueo_hasta']  = time() + $segundosBloqueo;
+            $_SESSION['login_bloqueo_correo'] = $email;
+            header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=bloqueado_24h");
             exit();
         }
 
@@ -179,6 +296,23 @@ class AuthController
                 $_SESSION['verificacion_correo'] = $usuario['correo'];
                 header("Location: /SISVOX/verificacion_pendiente?error=correo_no_verificado");
                 exit();
+            }
+
+            // No dejar entrar si sus documentos aún no fueron aprobados por un administrador
+            if ($rolReal !== 'admin') {
+                $estadoDocs = $usuario['estado_documentos'] ?? 'aprobado';
+                if ($estadoDocs === 'pendiente') {
+                    bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
+                        'Cuenta pendiente de aprobación de documentos', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', 'rol' => $rolReal]);
+                    header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=pendiente_aprobacion");
+                    exit();
+                }
+                if ($estadoDocs === 'rechazado') {
+                    bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
+                        'Documentos rechazados por administración', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', 'rol' => $rolReal]);
+                    header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=documentos_rechazados");
+                    exit();
+                }
             }
 
             // Verificar suspensión temporal (con auto-reactivación al expirar)
@@ -212,6 +346,9 @@ class AuthController
                 exit();
             }
 
+            Usuario::limpiarIntentosLogin($email, $ip);
+            unset($_SESSION['login_bloqueo_hasta'], $_SESSION['login_bloqueo_correo'], $_SESSION['login_intentos_restantes']);
+
             $nombreSesion = $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '';
             session_regenerate_id(true);
             $_SESSION['CI_usu']   = $usuario['CI_usu'];
@@ -227,6 +364,18 @@ class AuthController
             bitacora_registrar_seguro('login_ok', 'usuarios', $usuario['CI_usu']);
             $this->redirigirSegunRol($rolReal);
         } else {
+            $resultadoIntento = Usuario::registrarIntentoFallido($email, $ip, 3, 24);
+            if ($resultadoIntento['bloqueado']) {
+                $_SESSION['login_bloqueo_hasta']  = time() + $resultadoIntento['segundos_restantes'];
+                $_SESSION['login_bloqueo_correo'] = $email;
+                unset($_SESSION['login_intentos_restantes']);
+                bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'] ?? null, null, null,
+                    'Bloqueo 24h por 3 intentos fallidos. Correo: ' . mb_substr($email, 0, 100), ['ci' => $usuario['CI_usu'] ?? null, 'nombre' => null, 'rol' => null]);
+                header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=bloqueado_24h");
+                exit();
+            }
+
+            $_SESSION['login_intentos_restantes'] = $resultadoIntento['restantes'];
             bitacora_registrar_seguro('login_fallido', 'usuarios', $usuario['CI_usu'] ?? null, null, null,
                 'Correo intentado: ' . mb_substr($email, 0, 100), ['ci' => $usuario['CI_usu'] ?? null, 'nombre' => null, 'rol' => null]);
             header("Location: /SISVOX/login?tipo=" . urlencode($tipoAcceso) . "&error=credenciales_incorrectas");
@@ -249,7 +398,16 @@ class AuthController
             session_start();
         }
 
-        $ci               = trim($_POST['CI_usu'] ?? '');
+        $ciNumero         = trim($_POST['ci_numero'] ?? $_POST['CI_usu'] ?? '');
+        $ciExtension      = trim($_POST['ci_extension'] ?? '');
+
+        // Formar el CI combinando número y extensión (ej: 1234567 LP)
+        if ($ciExtension !== '' && $ciExtension !== 'S/E') {
+            $ci = $ciNumero . ' ' . $ciExtension;
+        } else {
+            $ci = $ciNumero;
+        }
+
         $nombre           = trim($_POST['nombre'] ?? $_POST['nombre_c_usu'] ?? '');
         $apellidoPaterno  = trim($_POST['apellido_paterno'] ?? '');
         $apellidoMaterno  = trim($_POST['apellido_materno'] ?? '');
@@ -260,12 +418,17 @@ class AuthController
         $rol              = 'usuario';
         $nombreCompleto   = trim(implode(' ', array_filter([$nombre, $apellidoPaterno, $apellidoMaterno])));
 
-        if (empty($ci) || empty($nombre) || empty($email) || empty($password) || empty($telefono) || empty($fecha_nacimiento)) {
+        if (empty($ciNumero) || empty($nombre) || empty($email) || empty($password) || empty($telefono) || empty($fecha_nacimiento)) {
             header("Location: /SISVOX/registro?error=campos_vacios");
             exit();
         }
 
-        if (!preg_match('/^[0-9]{1,10}$/', $telefono)) {
+        if (!preg_match('/^[0-9]{4,10}$/', $ciNumero)) {
+            header("Location: /SISVOX/registro?error=ci_invalido");
+            exit();
+        }
+
+        if (!preg_match('/^[0-9]{8}$/', $telefono)) {
             header("Location: /SISVOX/registro?error=telefono_invalido");
             exit();
         }
@@ -282,12 +445,29 @@ class AuthController
             exit();
         }
 
+        if (Usuario::buscarPorCI($ci)) {
+            header("Location: /SISVOX/registro?error=ci_duplicado");
+            exit();
+        }
+
+        $subida = $this->procesarDocumentosSubidos(['doc_rostro_ci', 'doc_ci_anverso_reverso'], 'usuarios', $ciNumero);
+        if (!$subida['ok']) {
+            header("Location: /SISVOX/registro?error=" . urlencode($subida['error']));
+            exit();
+        }
+
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
         try {
             $creado = Usuario::crear($ci, $nombre, $apellidoPaterno, $apellidoMaterno, $telefono, $email, $fecha_nacimiento, $passwordHash, $rol);
 
             if ($creado) {
+                Usuario::guardarDocumentosUsuario(
+                    $ci,
+                    $subida['rutas']['doc_rostro_ci'],
+                    $subida['rutas']['doc_ci_anverso_reverso']
+                );
+
                 bitacora_registrar_seguro('registro_usuario', 'usuarios', $ci, null, null, null, [
                     'ci'     => $ci,
                     'nombre' => $nombreCompleto,
@@ -297,14 +477,28 @@ class AuthController
                 if (!$this->enviarVerificacion($ci, $nombre, $email)) {
                     error_log("Usuario registrado pero falló el correo de verificación: " . $email);
                 }
-                $_SESSION['verificacion_correo'] = $email;
+                if (!$this->enviarNotificacionDocumentosRevision($email, $nombreCompleto !== '' ? $nombreCompleto : $nombre, [
+                    'Foto de rostro sosteniendo su CI',
+                    'Carnet de Identidad (Anverso y Reverso)',
+                ])) {
+                    error_log("Usuario registrado pero falló el correo de documentos en revisión: " . $email);
+                }
+                $_SESSION['verificacion_correo']         = $email;
+                $_SESSION['verificacion_docs_pendiente'] = true;
+                $_SESSION['verificacion_docs_tipo']      = 'usuario';
                 header("Location: /SISVOX/verificacion_pendiente");
                 exit();
             } else {
+                foreach ($subida['fisicos'] ?? [] as $f) {
+                    @unlink($f);
+                }
                 header("Location: /SISVOX/registro?error=fallo_registro");
                 exit();
             }
         } catch (PDOException $e) {
+            foreach ($subida['fisicos'] ?? [] as $f) {
+                @unlink($f);
+            }
             error_log('[SISVO AuthController::store] ' . $e->getMessage());
             header("Location: /SISVOX/registro?error=fallo_registro");
             exit();
@@ -354,6 +548,9 @@ class AuthController
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
+        $bloqueoSegundos = $this->obtenerSegundosBloqueoActivo();
+        $intentosRestantes = $_SESSION['login_intentos_restantes'] ?? null;
+        unset($_SESSION['login_intentos_restantes']);
         require_once __DIR__ . '/../../VIEWS/AUTH/login_instituciones.php';
     }
 
@@ -365,9 +562,18 @@ class AuthController
 
         $email    = trim($_POST['correo'] ?? '');
         $password = trim($_POST['password'] ?? '');
+        $ip       = $this->obtenerIpCliente();
 
         if (empty($email) || empty($password)) {
             header("Location: /SISVOX/login_institucion?error=campos_vacios");
+            exit();
+        }
+
+        $segundosBloqueo = Usuario::obtenerBloqueoLogin($email, $ip);
+        if ($segundosBloqueo > 0) {
+            $_SESSION['login_bloqueo_hasta']  = time() + $segundosBloqueo;
+            $_SESSION['login_bloqueo_correo'] = $email;
+            header("Location: /SISVOX/login_institucion?error=bloqueado_24h");
             exit();
         }
 
@@ -382,6 +588,21 @@ class AuthController
             if ((int) ($usuario['email_verificado'] ?? 0) !== 1) {
                 $_SESSION['verificacion_correo'] = $usuario['correo'];
                 header("Location: /SISVOX/verificacion_pendiente?error=correo_no_verificado");
+                exit();
+            }
+
+            // No dejar entrar si los documentos institucionales aún no fueron aprobados
+            $estadoDocsInst = $usuario['estado_documentos'] ?? 'aprobado';
+            if ($estadoDocsInst === 'pendiente') {
+                bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
+                    'Institución pendiente de aprobación de documentos', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', 'rol' => 'institucion']);
+                header("Location: /SISVOX/login_institucion?error=pendiente_aprobacion");
+                exit();
+            }
+            if ($estadoDocsInst === 'rechazado') {
+                bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'], null, null,
+                    'Documentos institucionales rechazados', ['ci' => $usuario['CI_usu'], 'nombre' => $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '', 'rol' => 'institucion']);
+                header("Location: /SISVOX/login_institucion?error=documentos_rechazados");
                 exit();
             }
 
@@ -413,6 +634,9 @@ class AuthController
                 exit();
             }
 
+            Usuario::limpiarIntentosLogin($email, $ip);
+            unset($_SESSION['login_bloqueo_hasta'], $_SESSION['login_bloqueo_correo'], $_SESSION['login_intentos_restantes']);
+
             $nombreSesionInst = $usuario['nombre_completo'] ?? $usuario['nombre'] ?? '';
             session_regenerate_id(true);
             $_SESSION['CI_usu']   = $usuario['CI_usu'];
@@ -429,6 +653,18 @@ class AuthController
             header("Location: /SISVOX/institucion/dashboard");
             exit();
         } else {
+            $resultadoIntento = Usuario::registrarIntentoFallido($email, $ip, 3, 24);
+            if ($resultadoIntento['bloqueado']) {
+                $_SESSION['login_bloqueo_hasta']  = time() + $resultadoIntento['segundos_restantes'];
+                $_SESSION['login_bloqueo_correo'] = $email;
+                unset($_SESSION['login_intentos_restantes']);
+                bitacora_registrar_seguro('login_bloqueado', 'usuarios', $usuario['CI_usu'] ?? null, null, null,
+                    'Bloqueo 24h por 3 intentos fallidos. Correo: ' . mb_substr($email, 0, 100), ['ci' => $usuario['CI_usu'] ?? null, 'nombre' => null, 'rol' => null]);
+                header("Location: /SISVOX/login_institucion?error=bloqueado_24h");
+                exit();
+            }
+
+            $_SESSION['login_intentos_restantes'] = $resultadoIntento['restantes'];
             bitacora_registrar_seguro('login_fallido', 'usuarios', $usuario['CI_usu'] ?? null, null, null,
                 'Correo intentado: ' . mb_substr($email, 0, 100), ['ci' => $usuario['CI_usu'] ?? null, 'nombre' => null, 'rol' => null]);
             header("Location: /SISVOX/login_institucion?error=credenciales_incorrectas");
@@ -454,17 +690,27 @@ class AuthController
         $infoVerificacion = trim($_POST['info_verificacion'] ?? '');
 
         if (empty($nombreInstitucion) || empty($correo) || empty($password)) {
-            header("Location: /SISVOX/login_institucion?error=campos_vacios");
+            header("Location: /SISVOX/registro_instituciones?tipo=" . urlencode($tipoInstitucion) . "&error=campos_vacios");
             exit();
         }
 
         if (Usuario::buscarPorEmail($correo)) {
-            header("Location: /SISVOX/login_institucion?error=email_duplicado");
+            header("Location: /SISVOX/registro_instituciones?tipo=" . urlencode($tipoInstitucion) . "&error=email_duplicado");
             exit();
         }
 
         // Generamos un identificador único temporal para la institución
         $ciUsu          = 'INS' . rand(10000, 99999);
+        $subidaInst     = $this->procesarDocumentosSubidos(
+            ['doc_seprec', 'doc_nit', 'doc_licencia_funcionamiento', 'doc_testimonio_constitucion'],
+            'instituciones',
+            $ciUsu
+        );
+        if (!$subidaInst['ok']) {
+            header("Location: /SISVOX/registro_instituciones?tipo=" . urlencode($tipoInstitucion) . "&error=" . urlencode($subidaInst['error']));
+            exit();
+        }
+
         $telefono       = '';
         $contrasenaHash = password_hash($password, PASSWORD_DEFAULT);
         $rol            = 'institucion';
@@ -477,13 +723,25 @@ class AuthController
         try {
             $db->beginTransaction();
 
-            // 1. Insertar en la tabla nuevo_usu
-            $stmtUsuario = $db->prepare("INSERT INTO nuevo_usu (CI_usu, nombre, telefono, correo, fecha_nacimiento, contrasena, rol) VALUES (?, ?, ?, ?, CURDATE(), ?, ?)");
+            // 1. Insertar en la tabla nuevo_usu (pendiente de aprobación de documentos)
+            $stmtUsuario = $db->prepare("INSERT INTO nuevo_usu (CI_usu, nombre, telefono, correo, fecha_nacimiento, contrasena, rol, estado_documentos) VALUES (?, ?, ?, ?, CURDATE(), ?, ?, 'pendiente')");
             $stmtUsuario->execute([$ciUsu, $nombreInstitucion, $telefono, $correo, $contrasenaHash, $rol]);
 
-            // 2. Insertar en la tabla instituciones (con verificado = 0 por defecto)
-            $stmtInst = $db->prepare("INSERT INTO instituciones (CI_usu, nombre_institucion, nit, info_verificacion, verificado) VALUES (?, ?, ?, ?, 0)");
-            $stmtInst->execute([$ciUsu, $nombreInstitucion, $infoVerificacion, $infoVerificacion]);
+            // 2. Insertar en la tabla instituciones (con verificado = 0 por defecto) y sus documentos
+            $stmtInst = $db->prepare(
+                "INSERT INTO instituciones (CI_usu, nombre_institucion, nit, info_verificacion, verificado, doc_seprec, doc_nit, doc_licencia_funcionamiento, doc_testimonio_constitucion)
+                 VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?)"
+            );
+            $stmtInst->execute([
+                $ciUsu,
+                $nombreInstitucion,
+                $infoVerificacion,
+                $infoVerificacion,
+                $subidaInst['rutas']['doc_seprec'],
+                $subidaInst['rutas']['doc_nit'],
+                $subidaInst['rutas']['doc_licencia_funcionamiento'],
+                $subidaInst['rutas']['doc_testimonio_constitucion'],
+            ]);
 
             $db->commit();
 
@@ -497,15 +755,28 @@ class AuthController
             if (!$this->enviarVerificacion($ciUsu, $nombreInstitucion, $correo)) {
                 error_log("Institución registrada pero falló el correo de verificación: " . $correo);
             }
-            $_SESSION['verificacion_correo'] = $correo;
+            if (!$this->enviarNotificacionDocumentosRevision($correo, $nombreInstitucion, [
+                'Matrícula de Comercio (SEPREC)',
+                'NIT',
+                'Licencia de Funcionamiento',
+                'Testimonio de Constitución',
+            ])) {
+                error_log("Institución registrada pero falló el correo de documentos en revisión: " . $correo);
+            }
+            $_SESSION['verificacion_correo']         = $correo;
+            $_SESSION['verificacion_docs_pendiente'] = true;
+            $_SESSION['verificacion_docs_tipo']      = 'institucion';
             header("Location: /SISVOX/verificacion_pendiente");
             exit();
         } catch (Exception $e) {
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
+            foreach ($subidaInst['fisicos'] ?? [] as $f) {
+                @unlink($f);
+            }
             error_log('[SISVO AuthController::procesarRegistroInstitucion] ' . $e->getMessage());
-            header("Location: /SISVOX/login_institucion?error=fallo_registro");
+            header("Location: /SISVOX/registro_instituciones?tipo=" . urlencode($tipoInstitucion) . "&error=fallo_registro");
             exit();
         }
     }

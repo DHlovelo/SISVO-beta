@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 ?>
 
 <nav class="navbar">
-    <a href="<?php echo url('home'); ?>" class="logo">SISVO</a>
+    <a href="<?php echo url('home'); ?>" class="logo" style="display: inline-flex; align-items: center; gap: 10px;"><img src="/SISVOX/imgs/logo_sisvo.jpg" alt="SISVO" style="width: 50px; height: 50px; border-radius: 12px; object-fit: cover; display: block;"><span>SISVO</span></a>
 
     <div class="nav-links">
         <a href="<?php echo url('home'); ?>">Inicio</a>

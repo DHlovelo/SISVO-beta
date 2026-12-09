@@ -29,12 +29,14 @@ class ConvocatoriaController {
             $stmtConv = $pdo->query("SELECT c.*, COALESCE(i.nombre_institucion, 'Institución Aliada') AS nombre_institucion 
                                      FROM convocatorias c 
                                      LEFT JOIN instituciones i ON c.ci_usu = i.CI_usu 
+                                     WHERE c.activo = 1 AND (i.activo IS NULL OR i.activo = 1)
                                      ORDER BY c.created_at DESC");
             $convocatorias = $stmtConv->fetchAll(PDO::FETCH_ASSOC);
 
             $stmtBecas = $pdo->query("SELECT b.*, COALESCE(i.nombre_institucion, 'Institución Aliada') AS nombre_institucion 
                                       FROM becas b 
                                       LEFT JOIN instituciones i ON b.CI_usu = i.CI_usu 
+                                      WHERE b.activo = 1 AND (i.activo IS NULL OR i.activo = 1)
                                       ORDER BY b.created_at DESC");
             $becas = $stmtBecas->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {

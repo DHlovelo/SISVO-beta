@@ -166,7 +166,22 @@ $esUniversidad = ($tipoInstitucion === 'universidad');
         <h2><?php echo $esUniversidad ? 'Registro de Universidad' : 'Registro de Instituto o Escuela'; ?></h2>
         <p class="subtitle">Completa la información oficial para verificar tu institución en SISVO.</p>
 
-        <form action="/SISVOX/procesar_registro_institucion" method="POST">
+        <?php
+        $errInst = $_GET['error'] ?? '';
+        $erroresInstMap = [
+            'campos_vacios'        => 'Por favor, completa todos los campos obligatorios.',
+            'email_duplicado'      => 'Ese correo electrónico ya está registrado.',
+            'documentos_faltantes' => 'Debes subir los 4 documentos institucionales requeridos (SEPREC, NIT, Licencia de Funcionamiento y Testimonio de Constitución).',
+            'documento_invalido'   => 'Los documentos deben estar en formato JPG o PDF y no superar los 5 MB cada uno.',
+            'fallo_registro'       => 'Ocurrió un error al registrar la institución. Intenta nuevamente.',
+        ];
+        if (isset($erroresInstMap[$errInst])): ?>
+            <div style="background:rgba(244,63,94,.14); border:1px solid rgba(244,63,94,.4); color:#fda4af; padding:11px 14px; border-radius:12px; font-size:13px; font-weight:600; margin-bottom:18px;">
+                <?= htmlspecialchars($erroresInstMap[$errInst], ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
+        <form action="/SISVOX/procesar_registro_institucion" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="tipo_institucion" value="<?php echo htmlspecialchars($tipoInstitucion); ?>">
 
             <div class="form-group">
@@ -187,6 +202,31 @@ $esUniversidad = ($tipoInstitucion === 'universidad');
             <div class="form-group">
                 <label>Información Verídica de Verificación</label>
                 <textarea name="info_verificacion" class="form-control" required placeholder="<?php echo $esUniversidad ? 'Indique resolución ministerial, sitio web oficial o datos de acreditación.' : 'Indique código de autorización, NIT o datos legales del instituto.'; ?>"></textarea>
+            </div>
+
+            <div class="form-group" style="padding-top:10px; border-top:1px solid var(--border-subtle);">
+                <label style="color:var(--primary-400); font-weight:700; font-size:13.5px; margin-bottom:4px;">📄 Documentos Institucionales (Obligatorio · JPG o PDF)</label>
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Sube los siguientes 4 documentos legales para que un administrador verifique tu institución:</p>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_seprec">1. Matrícula de Comercio (SEPREC) (JPG o PDF)</label>
+                <input type="file" id="doc_seprec" name="doc_seprec" class="form-control" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" required>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_nit">2. NIT (JPG o PDF)</label>
+                <input type="file" id="doc_nit" name="doc_nit" class="form-control" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" required>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_licencia_funcionamiento">3. Licencia de Funcionamiento (JPG o PDF)</label>
+                <input type="file" id="doc_licencia_funcionamiento" name="doc_licencia_funcionamiento" class="form-control" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" required>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_testimonio_constitucion">4. Testimonio de Constitución (JPG o PDF)</label>
+                <input type="file" id="doc_testimonio_constitucion" name="doc_testimonio_constitucion" class="form-control" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" required>
             </div>
 
             <button type="submit" class="btn-submit">Registrar Institución &rarr;</button>
